@@ -1,0 +1,278 @@
+// Prisma Schema for Rasheqa - Arabic Diet PDF Platform
+// Database: PostgreSQL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Products Table - Diet PDF Catalog
+model Product {
+  id              String   @id @default(uuid())
+  slug            String   @unique
+  isActive        Boolean  @default(true) @map("is_active")
+  displayOrder    Int      @default(0) @map("display_order")
+  
+  // Arabic Content
+  nameAr          String   @map("name_ar")
+  nameEn          String?  @map("name_en")
+  shortDescAr     String   @map("short_desc_ar") @db.Text
+  longDescAr      String   @map("long_desc_ar") @db.Text
+  taglineAr       String?  @map("tagline_ar")
+  benefitsListAr  Json?    @map("benefits_list_ar")
+  whoItsForAr     String?  @map("who_its_for_ar") @db.Text
+  
+  // Pricing (stored in piastres, 1 EGP = 100 piastres)
+  priceAmount     Int      @map("price_amount")
+  priceCurrency   String   @default("EGP") @map("price_currency")
+  compareAtPrice  Int?     @map("compare_at_price")
+  
+  // File Storage
+  pdfFilePath     String   @map("pdf_file_path")
+  fileSizeMb      Float?   @map("file_size_mb")
+  pageCount       Int?     @map("page_count")
+  coverImageUrl   String?  @map("cover_image_url")
+  previewImages   Json?    @map("preview_images")
+  
+  // Social Proof & SEO
+  averageRating   Float?   @map("average_rating")
+  reviewCount     Int      @default(0) @map("review_count")
+  metaTitleAr     String?  @map("meta_title_ar")
+  metaDescAr      String?  @map("meta_desc_ar")
+  
+  // Category
+  category        String   @default("general")
+  
+  // Timestamps
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  
+  // Relations
+  orders          Order[]
+  
+  @@index([isActive, displayOrder])
+  @@map("products")
+}
+
+// Orders Table - Payment & Purchase Records
+model Order {
+  id              String      @id @default(uuid())
+  orderNumber     String      @unique @map("order_number")
+  
+  // Customer Info
+  customerPhone   String      @map("customer_phone")
+  customerName    String      @map("customer_name")
+  customerCountry String?     @map("customer_country")
+  
+  // Product Snapshot
+  productId       String      @map("product_id")
+  product         Product     @relation(fields: [productId], references: [id])
+  productNameSnapshot String  @map("product_name_snapshot")
+  
+  // Pricing
+  subtotal        Int
+  discount        Int         @default(0)
+  total           Int
+  currency        String      @default("EGP")
+  
+  // Payment Status
+  paymentStatus   PaymentStatus @default(PENDING_PAYMENT) @map("payment_status")
+  paymentProvider String?     @map("payment_provider")
+  paymentTransactionId String? @map("payment_transaction_id")
+  paymentMethod   String?     @map("payment_method")
+  paidAt          DateTime?   @map("paid_at")
+  
+  // Download Tracking
+  downloaded      Boolean     @default(false)
+  downloadCount   Int         @default(0) @map("download_count")
+  firstDownloadAt DateTime?   @map("first_download_at")
+  lastDownloadAt  DateTime?   @map("last_download_at")
+  
+  // Marketing Attribution
+  utmSource       String?     @map("utm_source")
+  utmMedium       String?     @map("utm_medium")
+  utmCampaign     String?     @map("utm_campaign")
+  referrer        String?
+  
+  // Fraud Prevention
+  ipAddress       String?     @map("ip_address")
+  userAgent       String?     @map("user_agent") @db.Text
+  
+  // Timestamps
+  createdAt       DateTime    @default(now()) @map("created_at")
+  updatedAt       DateTime    @updatedAt @map("updated_at")
+  
+  // Relations
+  downloadLinks   DownloadLink[]
+  refunds         Refund[]
+  
+  @@index([customerPhone])
+  @@index([paymentStatus])
+  @@index([createdAt(sort: Desc)])
+  @@map("orders")
+}
+
+// Download Links Table - Device-Bound Secure Access
+model DownloadLink {
+  id                    String    @id @default(uuid())
+  orderId               String    @map("order_id")
+  order                 Order     @relation(fields: [orderId], references: [id])
+  
+  // Security Token
+  secureToken           String    @unique @map("secure_token") @db.Char(64)
+  
+  // Device Binding
+  deviceFingerprintHash String?   @map("device_fingerprint_hash")
+  deviceBoundAt         DateTime? @map("device_bound_at")
+  
+  // IP Tracking
+  ipAddressFirstAccess  String?   @map("ip_address_first_access")
+  ipAddressLastAccess   String?   @map("ip_address_last_access")
+  
+  // Access Control
+  viewCount             Int       @default(0) @map("view_count")
+  expiresAt             DateTime  @map("expires_at")
+  isActive              Boolean   @default(true) @map("is_active")
+  
+  // First Access Device Metadata
+  firstAccessDeviceMeta Json?     @map("first_access_device_meta")
+  
+  // Timestamps
+  createdAt             DateTime  @default(now()) @map("created_at")
+  lastAccessedAt        DateTime? @map("last_accessed_at")
+  
+  // Relations
+  violations            AccessViolation[]
+  
+  @@index([secureToken])
+  @@index([expiresAt])
+  @@map("download_links")
+}
+
+// Access Violations Table - Security Logging
+model AccessViolation {
+  id                        String       @id @default(uuid())
+  downloadLinkId            String       @map("download_link_id")
+  downloadLink              DownloadLink @relation(fields: [downloadLinkId], references: [id])
+  
+  attemptedDeviceFingerprint String      @map("attempted_device_fingerprint")
+  ipAddress                 String       @map("ip_address")
+  userAgent                 String       @map("user_agent") @db.Text
+  violationType             ViolationType @map("violation_type")
+  redirectUrl               String?      @map("redirect_url")
+  
+  createdAt                 DateTime     @default(now()) @map("created_at")
+  
+  @@map("access_violations")
+}
+
+// Customers Table - Future Email Marketing
+model Customer {
+  id              String    @id @default(uuid())
+  phone           String    @unique
+  name            String?
+  
+  // Purchase Analytics
+  totalOrders     Int       @default(0) @map("total_orders")
+  totalSpent      Int       @default(0) @map("total_spent")
+  
+  // Purchase Timestamps
+  firstPurchaseAt DateTime? @map("first_purchase_at")
+  lastPurchaseAt  DateTime? @map("last_purchase_at")
+  
+  // Email Marketing
+  emailSubscribed Boolean   @default(true) @map("email_subscribed")
+  emailVerified   Boolean   @default(false) @map("email_verified")
+  
+  // Timestamps
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+  
+  @@map("customers")
+}
+
+// Refunds Table - Refund Request Management
+model Refund {
+  id              String       @id @default(uuid())
+  orderId         String       @map("order_id")
+  order           Order        @relation(fields: [orderId], references: [id])
+  
+  amount          Int
+  reason          String       @db.Text
+  status          RefundStatus @default(REQUESTED)
+  
+  // Admin Processing
+  processedBy     String?      @map("processed_by")
+  processedAt     DateTime?    @map("processed_at")
+  adminNotes      String?      @map("admin_notes") @db.Text
+  
+  // Timestamps
+  createdAt       DateTime     @default(now()) @map("created_at")
+  updatedAt       DateTime     @updatedAt @map("updated_at")
+  
+  @@map("refunds")
+}
+
+// Analytics Events Table - Conversion Funnel Tracking
+model AnalyticsEvent {
+  id              String   @id @default(uuid())
+  eventType       String   @map("event_type")
+  eventProperties Json?    @map("event_properties")
+  sessionId       String?  @map("session_id")
+  
+  // UTM Attribution
+  utmSource       String?  @map("utm_source")
+  utmMedium       String?  @map("utm_medium")
+  utmCampaign     String?  @map("utm_campaign")
+  
+  // Device Context
+  deviceType      String?  @map("device_type")
+  browser         String?
+  os              String?
+  country         String?
+  
+  createdAt       DateTime @default(now()) @map("created_at")
+  
+  @@index([eventType, createdAt])
+  @@map("analytics_events")
+}
+
+// Admin Users Table
+model AdminUser {
+  id              String   @id @default(uuid())
+  email           String   @unique
+  name            String
+  passwordHash    String   @map("password_hash")
+  isActive        Boolean  @default(true) @map("is_active")
+  
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  
+  @@map("admin_users")
+}
+
+// Enums
+enum PaymentStatus {
+  PENDING_PAYMENT
+  PAID
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum RefundStatus {
+  REQUESTED
+  APPROVED
+  REJECTED
+  COMPLETED
+}
+
+enum ViolationType {
+  DEVICE_MISMATCH
+  EXPIRED_LINK
+  INACTIVE_LINK
+}
