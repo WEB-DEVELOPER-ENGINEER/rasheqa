@@ -157,7 +157,7 @@ export default function FAQSection() {
               <p className="text-gray-600 text-sm">نحن هنا لمساعدتك</p>
             </div>
             <a
-              href="mailto:info@rasheqa.shoprasheqa.com"
+              href="mailto:info@rasheqa.shop"
               className="inline-flex items-center gap-2 px-6 py-3 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-xl transition-colors shadow-lg shadow-primary-500/20"
             >
               <span>تواصل معنا</span>

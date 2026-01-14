@@ -1,0 +1,772 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import Image from 'next/image';
+import toast, { Toaster } from 'react-hot-toast';
+import { 
+  ArrowRight, 
+  Save, 
+  Plus, 
+  X, 
+  Loader2,
+  ImageIcon,
+  FileText,
+  DollarSign,
+  List,
+  Settings,
+  Star
+} from 'lucide-react';
+
+const categories = [
+  { value: 'weight-loss', label: 'برامج إنقاص الوزن' },
+  { value: 'healthy-lifestyle', label: 'أدلة الحياة الصحية' },
+  { value: 'recipes', label: 'كتب الوصفات' },
+  { value: 'energy', label: 'برامج الطاقة والنشاط' },
+  { value: 'natural', label: 'التغذية الطبيعية' },
+  { value: 'educational', label: 'الكتيبات التعليمية' },
+  { value: 'general', label: 'عام' },
+];
+
+export default function NewProductPage() {
+  const router = useRouter();
+  const [saving, setSaving] = useState(false);
+  
+  // Form states
+  const [formData, setFormData] = useState({
+    slug: '',
+    nameAr: '',
+    nameEn: '',
+    shortDescAr: '',
+    longDescAr: '',
+    taglineAr: '',
+    whoItsForAr: '',
+    priceAmount: 0,
+    compareAtPrice: '',
+    pdfFilePath: '',
+    fileSizeMb: '',
+    pageCount: '',
+    coverImageUrl: '',
+    metaTitleAr: '',
+    metaDescAr: '',
+    category: 'general',
+    isActive: true,
+    displayOrder: 0,
+    averageRating: '',
+    reviewCount: 0,
+  });
+  
+  const [benefitsList, setBenefitsList] = useState<string[]>([]);
+  const [newBenefit, setNewBenefit] = useState('');
+  const [previewImages, setPreviewImages] = useState<string[]>([]);
+  const [newPreviewImage, setNewPreviewImage] = useState('');
+  const [activeTab, setActiveTab] = useState<'basic' | 'content' | 'pricing' | 'media' | 'seo'>('basic');
+
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
+    const { name, value, type } = e.target;
+    
+    if (type === 'checkbox') {
+      const checked = (e.target as HTMLInputElement).checked;
+      setFormData(prev => ({ ...prev, [name]: checked }));
+    } else if (type === 'number') {
+      setFormData(prev => ({ ...prev, [name]: parseFloat(value) || 0 }));
+    } else {
+      setFormData(prev => ({ ...prev, [name]: value }));
+    }
+  };
+
+  // Auto-generate slug from Arabic name
+  const generateSlug = () => {
+    const slug = formData.nameAr
+      .toLowerCase()
+      .replace(/\s+/g, '-')
+      .replace(/[^\w\u0600-\u06FF-]/g, '')
+      .substring(0, 50);
+    setFormData(prev => ({ ...prev, slug }));
+  };
+
+  const addBenefit = () => {
+    if (newBenefit.trim()) {
+      setBenefitsList(prev => [...prev, newBenefit.trim()]);
+      setNewBenefit('');
+    }
+  };
+
+  const removeBenefit = (index: number) => {
+    setBenefitsList(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const addPreviewImage = () => {
+    if (newPreviewImage.trim()) {
+      setPreviewImages(prev => [...prev, newPreviewImage.trim()]);
+      setNewPreviewImage('');
+    }
+  };
+
+  const removePreviewImage = (index: number) => {
+    setPreviewImages(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    // Validation
+    if (!formData.nameAr.trim()) {
+      toast.error('الرجاء إدخال اسم المنتج');
+      return;
+    }
+    if (!formData.slug.trim()) {
+      toast.error('الرجاء إدخال الرابط (slug)');
+      return;
+    }
+    if (!formData.shortDescAr.trim()) {
+      toast.error('الرجاء إدخال الوصف المختصر');
+      return;
+    }
+    if (!formData.longDescAr.trim()) {
+      toast.error('الرجاء إدخال الوصف الكامل');
+      return;
+    }
+    if (!formData.pdfFilePath.trim()) {
+      toast.error('الرجاء إدخال مسار ملف PDF');
+      return;
+    }
+    if (formData.priceAmount <= 0) {
+      toast.error('الرجاء إدخال سعر صحيح');
+      return;
+    }
+
+    setSaving(true);
+
+    try {
+      const payload = {
+        ...formData,
+        priceAmount: Math.round(formData.priceAmount),
+        compareAtPrice: formData.compareAtPrice ? parseInt(formData.compareAtPrice) : null,
+        fileSizeMb: formData.fileSizeMb ? parseFloat(formData.fileSizeMb) : null,
+        pageCount: formData.pageCount ? parseInt(formData.pageCount) : null,
+        averageRating: formData.averageRating ? parseFloat(formData.averageRating) : null,
+        benefitsListAr: benefitsList,
+        previewImages: previewImages,
+      };
+
+      const response = await fetch('/api/admin/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to create product');
+      }
+
+      const newProduct = await response.json();
+      toast.success('تم إنشاء المنتج بنجاح');
+      router.push(`/admin/products/${newProduct.id}`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'حدث خطأ في إنشاء المنتج');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const tabs = [
+    { id: 'basic', label: 'معلومات أساسية', icon: FileText },
+    { id: 'content', label: 'المحتوى', icon: List },
+    { id: 'pricing', label: 'التسعير', icon: DollarSign },
+    { id: 'media', label: 'الوسائط', icon: ImageIcon },
+    { id: 'seo', label: 'SEO والإعدادات', icon: Settings },
+  ] as const;
+
+  return (
+    <div className="min-h-screen bg-gray-100" dir="rtl">
+      <Toaster position="top-center" />
+      
+      {/* Header */}
+      <header className="bg-white shadow-sm sticky top-0 z-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <Link
+                href="/admin/products"
+                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              >
+                <ArrowRight className="w-5 h-5" />
+              </Link>
+              <div>
+                <h1 className="text-xl font-bold text-gray-900">إضافة منتج جديد</h1>
+                <p className="text-sm text-gray-500">أدخل تفاصيل المنتج</p>
+              </div>
+            </div>
+            
+            <button
+              onClick={handleSubmit}
+              disabled={saving}
+              className="inline-flex items-center gap-2 px-6 py-2 bg-[#7DD6A5] hover:bg-[#5FC994] disabled:bg-gray-300 text-white rounded-lg font-medium transition-colors"
+            >
+              {saving ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Save className="w-4 h-4" />
+              )}
+              <span>إنشاء المنتج</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Tabs */}
+        <div className="bg-white rounded-xl shadow-sm mb-6 overflow-hidden">
+          <div className="flex border-b overflow-x-auto">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-2 px-6 py-4 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
+                  activeTab === tab.id
+                    ? 'border-[#286CAF] text-[#286CAF] bg-blue-50/50'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+                }`}
+              >
+                <tab.icon className="w-4 h-4" />
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit}>
+          {/* Basic Info Tab */}
+          {activeTab === 'basic' && (
+            <div className="bg-white rounded-xl shadow-sm p-6 space-y-6">
+              <h2 className="text-lg font-bold text-gray-900 mb-4">معلومات أساسية</h2>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    الاسم بالعربية *
+                  </label>
+                  <input
+                    type="text"
+                    name="nameAr"
+                    value={formData.nameAr}
+                    onChange={handleInputChange}
+                    onBlur={() => !formData.slug && generateSlug()}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent"
+                    required
+                  />
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    الاسم بالإنجليزية
+                  </label>
+                  <input
+                    type="text"
+                    name="nameEn"
+                    value={formData.nameEn}
+                    onChange={handleInputChange}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent"
+                    dir="ltr"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Slug (الرابط) *
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    name="slug"
+                    value={formData.slug}
+                    onChange={handleInputChange}
+                    className="flex-1 px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent font-mono"
+                    dir="ltr"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={generateSlug}
+                    className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl transition-colors text-sm"
+                  >
+                    توليد تلقائي
+                  </button>
+                </div>
+                <p className="text-xs text-gray-500 mt-1">
+                  سيظهر في الرابط: /products/{formData.slug || 'your-slug'}
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  الشعار / Tagline
+                </label>
+                <input
+                  type="text"
+                  name="taglineAr"
+                  value={formData.taglineAr}
+                  onChange={handleInputChange}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent"
+                  placeholder="مثال: غير جسمك… وغير حياتك 💪"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    التصنيف
+                  </label>
+                  <select
+                    name="category"
+                    value={formData.category}
+                    onChange={handleInputChange}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent"
+                  >
+                    {categories.map(cat => (
+                      <option key={cat.value} value={cat.value}>{cat.label}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    ترتيب العرض
+                  </label>
+                  <input
+                    type="number"
+                    name="displayOrder"
+                    value={formData.displayOrder}
+                    onChange={handleInputChange}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent"
+                    min="0"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  name="isActive"
+                  id="isActive"
+                  checked={formData.isActive}
+                  onChange={handleInputChange}
+                  className="w-5 h-5 text-[#7DD6A5] rounded focus:ring-[#7DD6A5]"
+                />
+                <label htmlFor="isActive" className="text-sm font-medium text-gray-700">
+                  المنتج نشط ومتاح للبيع
+                </label>
+              </div>
+            </div>
+          )}
+
+          {/* Content Tab */}
+          {activeTab === 'content' && (
+            <div className="space-y-6">
+              <div className="bg-white rounded-xl shadow-sm p-6">
+                <h2 className="text-lg font-bold text-gray-900 mb-4">الوصف</h2>
+                
+                <div className="space-y-6">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      الوصف المختصر *
+                    </label>
+                    <textarea
+                      name="shortDescAr"
+                      value={formData.shortDescAr}
+                      onChange={handleInputChange}
+                      rows={3}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent resize-none"
+                      placeholder="وصف مختصر يظهر في قائمة المنتجات"
+                      required
+                    />
+                    <p className="text-xs text-gray-500 mt-1">
+                      {formData.shortDescAr.length}/500 حرف
+                    </p>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      الوصف الكامل *
+                    </label>
+                    <textarea
+                      name="longDescAr"
+                      value={formData.longDescAr}
+                      onChange={handleInputChange}
+                      rows={8}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent resize-none"
+                      placeholder="الوصف الكامل للمنتج..."
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      لمن هذا المنتج؟
+                    </label>
+                    <textarea
+                      name="whoItsForAr"
+                      value={formData.whoItsForAr}
+                      onChange={handleInputChange}
+                      rows={3}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent resize-none"
+                      placeholder="وصف الفئة المستهدفة..."
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Benefits List - "ماذا ستحصل عليه؟" */}
+              <div className="bg-white rounded-xl shadow-sm p-6">
+                <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+                  <Star className="w-5 h-5 text-[#7DD6A5]" />
+                  ماذا ستحصل عليه؟ (المميزات)
+                </h2>
+                <p className="text-sm text-gray-500 mb-4">
+                  قائمة المميزات والفوائد التي سيحصل عليها المشتري
+                </p>
+                
+                {/* Benefits List */}
+                <div className="space-y-3 mb-4">
+                  {benefitsList.map((benefit, index) => (
+                    <div key={index} className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg">
+                      <span className="w-6 h-6 flex items-center justify-center bg-[#7DD6A5] text-white text-xs font-bold rounded-full">
+                        {index + 1}
+                      </span>
+                      <span className="flex-1 text-gray-800">{benefit}</span>
+                      <button
+                        type="button"
+                        onClick={() => removeBenefit(index)}
+                        className="p-1 text-red-500 hover:bg-red-50 rounded"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                
+                {/* Add new benefit */}
+                <div className="flex gap-3">
+                  <input
+                    type="text"
+                    value={newBenefit}
+                    onChange={(e) => setNewBenefit(e.target.value)}
+                    className="flex-1 px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent"
+                    placeholder="أضف ميزة جديدة..."
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addBenefit();
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={addBenefit}
+                    className="px-4 py-3 bg-[#7DD6A5] hover:bg-[#5FC994] text-white rounded-xl font-medium transition-colors flex items-center gap-2"
+                  >
+                    <Plus className="w-4 h-4" />
+                    إضافة
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Pricing Tab */}
+          {activeTab === 'pricing' && (
+            <div className="bg-white rounded-xl shadow-sm p-6 space-y-6">
+              <h2 className="text-lg font-bold text-gray-900 mb-4">التسعير والملف</h2>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    السعر (بالقروش) *
+                  </label>
+                  <input
+                    type="number"
+                    name="priceAmount"
+                    value={formData.priceAmount}
+                    onChange={handleInputChange}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent"
+                    min="0"
+                    required
+                  />
+                  <p className="text-xs text-gray-500 mt-1">
+                    يساوي: {(formData.priceAmount / 100).toFixed(2)} ج.م
+                  </p>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    السعر قبل الخصم (بالقروش)
+                  </label>
+                  <input
+                    type="number"
+                    name="compareAtPrice"
+                    value={formData.compareAtPrice}
+                    onChange={handleInputChange}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent"
+                    min="0"
+                    placeholder="اتركه فارغاً إذا لم يوجد خصم"
+                  />
+                  {formData.compareAtPrice && (
+                    <p className="text-xs text-gray-500 mt-1">
+                      يساوي: {(parseInt(formData.compareAtPrice) / 100).toFixed(2)} ج.م
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <hr className="my-6" />
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  مسار ملف PDF *
+                </label>
+                <input
+                  type="text"
+                  name="pdfFilePath"
+                  value={formData.pdfFilePath}
+                  onChange={handleInputChange}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent font-mono text-sm"
+                  dir="ltr"
+                  required
+                  placeholder="/pdfs/product-file.pdf"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    حجم الملف (MB)
+                  </label>
+                  <input
+                    type="number"
+                    name="fileSizeMb"
+                    value={formData.fileSizeMb}
+                    onChange={handleInputChange}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent"
+                    min="0"
+                    step="0.1"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    عدد الصفحات
+                  </label>
+                  <input
+                    type="number"
+                    name="pageCount"
+                    value={formData.pageCount}
+                    onChange={handleInputChange}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent"
+                    min="0"
+                  />
+                </div>
+              </div>
+
+              <hr className="my-6" />
+
+              <h3 className="font-medium text-gray-900">التقييم والمراجعات</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    متوسط التقييم
+                  </label>
+                  <input
+                    type="number"
+                    name="averageRating"
+                    value={formData.averageRating}
+                    onChange={handleInputChange}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent"
+                    min="0"
+                    max="5"
+                    step="0.1"
+                    placeholder="4.8"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    عدد المراجعات
+                  </label>
+                  <input
+                    type="number"
+                    name="reviewCount"
+                    value={formData.reviewCount}
+                    onChange={handleInputChange}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent"
+                    min="0"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Media Tab */}
+          {activeTab === 'media' && (
+            <div className="space-y-6">
+              <div className="bg-white rounded-xl shadow-sm p-6">
+                <h2 className="text-lg font-bold text-gray-900 mb-4">صورة الغلاف</h2>
+                
+                <div className="flex gap-6 items-start">
+                  {formData.coverImageUrl && (
+                    <div className="w-32 h-40 bg-gray-100 rounded-xl overflow-hidden flex-shrink-0">
+                      <Image
+                        src={formData.coverImageUrl}
+                        alt="Cover"
+                        width={128}
+                        height={160}
+                        className="object-cover w-full h-full"
+                      />
+                    </div>
+                  )}
+                  
+                  <div className="flex-1">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      رابط صورة الغلاف
+                    </label>
+                    <input
+                      type="text"
+                      name="coverImageUrl"
+                      value={formData.coverImageUrl}
+                      onChange={handleInputChange}
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent font-mono text-sm"
+                      dir="ltr"
+                      placeholder="/images/products/cover.jpg"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Preview Images */}
+              <div className="bg-white rounded-xl shadow-sm p-6">
+                <h2 className="text-lg font-bold text-gray-900 mb-4">صور المعاينة</h2>
+                <p className="text-sm text-gray-500 mb-4">
+                  صور إضافية للمنتج تظهر في صفحة المنتج
+                </p>
+                
+                {previewImages.length > 0 && (
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                    {previewImages.map((img, index) => (
+                      <div key={index} className="relative group">
+                        <div className="aspect-square bg-gray-100 rounded-xl overflow-hidden">
+                          <Image
+                            src={img}
+                            alt={`Preview ${index + 1}`}
+                            width={200}
+                            height={200}
+                            className="object-cover w-full h-full"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removePreviewImage(index)}
+                          className="absolute top-2 left-2 p-1 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                
+                <div className="flex gap-3">
+                  <input
+                    type="text"
+                    value={newPreviewImage}
+                    onChange={(e) => setNewPreviewImage(e.target.value)}
+                    className="flex-1 px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent font-mono text-sm"
+                    dir="ltr"
+                    placeholder="/images/products/preview-1.jpg"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addPreviewImage();
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={addPreviewImage}
+                    className="px-4 py-3 bg-[#7DD6A5] hover:bg-[#5FC994] text-white rounded-xl font-medium transition-colors flex items-center gap-2"
+                  >
+                    <Plus className="w-4 h-4" />
+                    إضافة
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* SEO Tab */}
+          {activeTab === 'seo' && (
+            <div className="bg-white rounded-xl shadow-sm p-6 space-y-6">
+              <h2 className="text-lg font-bold text-gray-900 mb-4">SEO والعنوانين البحثية</h2>
+              
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  عنوان الصفحة (Meta Title)
+                </label>
+                <input
+                  type="text"
+                  name="metaTitleAr"
+                  value={formData.metaTitleAr}
+                  onChange={handleInputChange}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent"
+                  maxLength={60}
+                  placeholder="عنوان يظهر في نتائج البحث..."
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  {formData.metaTitleAr?.length || 0}/60 حرف
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  وصف الصفحة (Meta Description)
+                </label>
+                <textarea
+                  name="metaDescAr"
+                  value={formData.metaDescAr}
+                  onChange={handleInputChange}
+                  rows={3}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent resize-none"
+                  maxLength={160}
+                  placeholder="وصف يظهر في نتائج البحث..."
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  {formData.metaDescAr?.length || 0}/160 حرف
+                </p>
+              </div>
+
+              {/* Preview */}
+              <div className="p-4 bg-gray-50 rounded-xl">
+                <p className="text-sm text-gray-500 mb-3">معاينة نتيجة البحث:</p>
+                <div className="space-y-1">
+                  <p className="text-[#1a0dab] text-lg">
+                    {formData.metaTitleAr || formData.nameAr || 'عنوان المنتج'}
+                  </p>
+                  <p className="text-green-700 text-sm">
+                    rasheqa.com/products/{formData.slug || 'slug'}
+                  </p>
+                  <p className="text-gray-600 text-sm">
+                    {formData.metaDescAr || formData.shortDescAr || 'وصف المنتج...'}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+        </form>
+      </main>
+    </div>
+  );
+}

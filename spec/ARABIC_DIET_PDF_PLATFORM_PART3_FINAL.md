@@ -802,7 +802,7 @@ S3_BUCKET_NAME=diet-pdfs-production
 
 # Email (Resend)
 RESEND_API_KEY=re_...
-FROM_EMAIL=info@rasheqa.shopyourdomain.com
+FROM_EMAIL=info@rasheqa.shop
 
 # Next Auth
 NEXTAUTH_SECRET=... # Generate with: openssl rand -base64 32

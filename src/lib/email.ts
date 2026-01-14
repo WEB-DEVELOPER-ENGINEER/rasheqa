@@ -14,7 +14,7 @@ interface EmailData {
 export async function sendEmail({ to, subject, html }: EmailData): Promise<{ success: boolean; error?: string }> {
   try {
     const { error } = await resend.emails.send({
-      from: process.env.FROM_EMAIL || 'Rasheqa <info@rasheqa.shoprasheqa.com>',
+      from: process.env.FROM_EMAIL || 'Rasheqa <info@rasheqa.shop>',
       to,
       subject,
       html,

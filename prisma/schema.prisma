@@ -53,6 +53,7 @@ model Product {
   
   // Relations
   orders          Order[]
+  funnel          ProductFunnel?
   
   @@index([isActive, displayOrder])
   @@map("products")
@@ -239,6 +240,109 @@ model AnalyticsEvent {
   
   @@index([eventType, createdAt])
   @@map("analytics_events")
+}
+
+// Product Funnel Configuration - Admin-managed funnel pages
+model ProductFunnel {
+  id              String   @id @default(uuid())
+  productId       String   @unique @map("product_id")
+  product         Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  slug            String   @unique
+  isActive        Boolean  @default(true) @map("is_active")
+  
+  // Hero Section
+  heroEnabled     Boolean  @default(true) @map("hero_enabled")
+  heroHeadline    String?  @map("hero_headline")
+  heroSubheadline String?  @map("hero_subheadline") @db.Text
+  heroCtaText     String?  @map("hero_cta_text")
+  heroImages      Json?    @map("hero_images") // Array of image URLs for carousel
+  heroBgType      String   @default("gradient") @map("hero_bg_type") // gradient, image, video
+  heroBgValue     String?  @map("hero_bg_value")
+  
+  // Checkout Section
+  checkoutEnabled     Boolean  @default(true) @map("checkout_enabled")
+  checkoutHeadline    String?  @map("checkout_headline")
+  checkoutSubheadline String?  @map("checkout_subheadline")
+  promoCodesEnabled   Boolean  @default(true) @map("promo_codes_enabled")
+  
+  // Product Details Section  
+  detailsEnabled      Boolean  @default(true) @map("details_enabled")
+  detailsHeadline     String?  @map("details_headline")
+  detailsContent      String?  @map("details_content") @db.Text
+  specifications      Json?    // Array of {label, value} objects
+  
+  // Visual Storytelling Section
+  visualsEnabled      Boolean  @default(true) @map("visuals_enabled")
+  visualsHeadline     String?  @map("visuals_headline")
+  visualItems         Json?    @map("visual_items") // Array of {imageUrl, caption, ctaText}
+  
+  // Benefits Section
+  benefitsEnabled     Boolean  @default(true) @map("benefits_enabled")
+  benefitsHeadline    String?  @map("benefits_headline")
+  benefitsList        Json?    @map("benefits_list") // Array of {icon, title, description}
+  
+  // Social Proof Section
+  socialProofEnabled  Boolean  @default(true) @map("social_proof_enabled")
+  purchaseCount       Int      @default(0) @map("purchase_count")
+  verifiedBuyers      Int      @default(0) @map("verified_buyers")
+  showStarRating      Boolean  @default(true) @map("show_star_rating")
+  customBadges        Json?    @map("custom_badges") // Array of badge objects
+  
+  // Testimonials Section
+  testimonialsEnabled Boolean  @default(true) @map("testimonials_enabled")
+  testimonialsHeadline String? @map("testimonials_headline")
+  testimonials        Json?    // Array of {name, avatar, quote, rating}
+  
+  // FAQ Section
+  faqEnabled          Boolean  @default(true) @map("faq_enabled")
+  faqHeadline         String?  @map("faq_headline")
+  faqItems            Json?    @map("faq_items") // Array of {question, answer}
+  
+  // Final CTA Section
+  finalCtaEnabled     Boolean  @default(true) @map("final_cta_enabled")
+  finalCtaHeadline    String?  @map("final_cta_headline")
+  finalCtaSubheadline String?  @map("final_cta_subheadline")
+  finalCtaButtonText  String?  @map("final_cta_button_text")
+  
+  // Section Order
+  sectionOrder        Json?    @map("section_order") // Array of section IDs in display order
+  
+  // Styling
+  primaryColor        String?  @map("primary_color")
+  secondaryColor      String?  @map("secondary_color")
+  fontFamily          String?  @map("font_family")
+  
+  // SEO
+  metaTitle           String?  @map("meta_title")
+  metaDescription     String?  @map("meta_description") @db.Text
+  ogImage             String?  @map("og_image")
+  
+  // Timestamps
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+  
+  @@map("product_funnels")
+}
+
+// Promo Codes for Funnel Checkout
+model PromoCode {
+  id              String   @id @default(uuid())
+  code            String   @unique
+  discountType    String   @map("discount_type") // percentage, fixed
+  discountValue   Int      @map("discount_value") // percentage or piastres
+  minPurchase     Int?     @map("min_purchase")
+  maxUses         Int?     @map("max_uses")
+  usedCount       Int      @default(0) @map("used_count")
+  isActive        Boolean  @default(true) @map("is_active")
+  expiresAt       DateTime? @map("expires_at")
+  
+  // Restrictions
+  productIds      Json?    @map("product_ids") // null = all products
+  
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  
+  @@map("promo_codes")
 }
 
 // Admin Users Table

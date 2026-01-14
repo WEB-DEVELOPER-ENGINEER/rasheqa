@@ -195,13 +195,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
                   </div>
                 </div>
                 <div className="flex items-center gap-3 bg-gray-50 p-4 rounded-xl">
-                  <span className="text-2xl">💯</span>
-                  <div>
-                    <div className="font-semibold text-gray-900">ضمان 14 يوم</div>
-                    <div className="text-sm text-gray-500">استرجاع كامل للمبلغ</div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 bg-gray-50 p-4 rounded-xl">
                   <span className="text-2xl">📱</span>
                   <div>
                     <div className="font-semibold text-gray-900">دعم واتساب</div>
@@ -266,12 +259,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 </p>
               </div>
               <div className="bg-white border border-gray-200 rounded-xl p-6">
-                <h3 className="font-bold text-gray-900 mb-2">ماذا لو لم يناسبني المحتوى؟</h3>
-                <p className="text-gray-600">
-                  نقدم ضمان استرجاع المال خلال 14 يوماً من تاريخ الشراء. إذا لم تكن راضياً، تواصل معنا وسنرد لك المبلغ كاملاً.
-                </p>
-              </div>
-              <div className="bg-white border border-gray-200 rounded-xl p-6">
                 <h3 className="font-bold text-gray-900 mb-2">هل يمكنني الوصول من أجهزة متعددة؟</h3>
                 <p className="text-gray-600">
                   رابط الوصول مرتبط بجهاز واحد فقط لحماية المحتوى. يرجى فتح الرابط من الجهاز الذي تريد استخدامه للمشاهدة.
@@ -287,9 +274,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
             <h2 className="text-3xl font-bold text-white mb-4">
               جاهز تبدأ رحلتك؟
             </h2>
-            <p className="text-white/90 text-lg mb-8">
-              اطلب الآن واستفد من ضمان استرجاع المال خلال 14 يوماً
-            </p>
             <Link
               href={`/checkout?product=${product.id}`}
               className="inline-block bg-white text-[#286CAF] px-8 py-4 rounded-xl font-bold text-xl hover:bg-gray-100 transition-colors shadow-lg"

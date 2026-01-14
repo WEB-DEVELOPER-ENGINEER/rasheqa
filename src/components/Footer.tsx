@@ -121,7 +121,7 @@ export default function Footer() {
 
             {/* Email */}
             <a 
-              href="mailto:info@rasheqa.shoprasheqa.com" 
+              href="mailto:info@rasheqa.shop" 
               className="inline-flex items-center gap-3 px-4 py-3 rounded-xl bg-gray-800/50 border border-gray-800 hover:border-primary-500/50 hover:bg-gray-800 transition-all group"
             >
               <div className="w-10 h-10 rounded-lg bg-primary-500/20 flex items-center justify-center">
@@ -129,7 +129,7 @@ export default function Footer() {
               </div>
               <div>
                 <span className="block text-xs text-gray-500">تواصل معنا</span>
-                <span className="text-white group-hover:text-primary-400 transition-colors">info@rasheqa.shoprasheqa.com</span>
+                <span className="text-white group-hover:text-primary-400 transition-colors">info@rasheqa.shop</span>
               </div>
             </a>
 

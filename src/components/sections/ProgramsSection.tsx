@@ -42,20 +42,9 @@ function ProgramCard({ product, index }: { product: Product; index: number }) {
     ? Math.round((1 - product.priceAmount / product.compareAtPrice!) * 100) 
     : 0;
 
-  // Sample features for each product (in real app, these would come from product data)
-  const whatIsInside = [
-    'خطة غذائية مفصلة لـ 4 أسابيع',
-    'أكثر من 50 وصفة صحية',
-    'جدول تسوق أسبوعي',
-    'دليل السعرات الحرارية',
-    'نصائح للتحفيز والاستمرار',
-  ];
-
-  const whoIsItFor = [
-    'من يريد إنقاص الوزن بطريقة صحية',
-    'من يبحث عن نظام غذائي متوازن',
-    'من يريد تحسين عاداته الغذائية',
-  ];
+  // Use product data from database
+  const whatIsInside = product.benefitsListAr || [];
+  const whoIsItFor = product.whoItsForAr || '';
 
   return (
     <motion.div
@@ -170,36 +159,36 @@ function ProgramCard({ product, index }: { product: Product; index: number }) {
                 >
                   <div className="pt-2 pb-4 space-y-4">
                     {/* What's inside */}
-                    <div className="bg-gray-50 rounded-xl p-4">
-                      <h4 className="text-sm font-bold text-gray-900 mb-3 flex items-center gap-2">
-                        <BookOpen className="w-4 h-4 text-secondary-500" />
-                        محتويات البرنامج
-                      </h4>
-                      <ul className="space-y-2">
-                        {whatIsInside.map((item, i) => (
-                          <li key={i} className="flex items-start gap-2 text-sm text-gray-600">
-                            <CheckCircle className="w-4 h-4 text-primary-500 mt-0.5 flex-shrink-0" />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                    {whatIsInside.length > 0 && (
+                      <div className="bg-gray-50 rounded-xl p-4">
+                        <h4 className="text-sm font-bold text-gray-900 mb-3 flex items-center gap-2">
+                          <BookOpen className="w-4 h-4 text-secondary-500" />
+                          محتويات البرنامج
+                        </h4>
+                        <ul className="space-y-2">
+                          {whatIsInside.map((item, i) => (
+                            <li key={i} className="flex items-start gap-2 text-sm text-gray-600">
+                              <CheckCircle className="w-4 h-4 text-primary-500 mt-0.5 flex-shrink-0" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
 
                     {/* Who is it for */}
-                    <div className="bg-secondary-50/50 rounded-xl p-4">
-                      <h4 className="text-sm font-bold text-gray-900 mb-3 flex items-center gap-2">
-                        <Users className="w-4 h-4 text-secondary-500" />
-                        مناسب لـ
-                      </h4>
-                      <ul className="space-y-2">
-                        {whoIsItFor.map((item, i) => (
-                          <li key={i} className="flex items-start gap-2 text-sm text-gray-600">
-                            <Award className="w-4 h-4 text-secondary-500 mt-0.5 flex-shrink-0" />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                    {whoIsItFor && (
+                      <div className="bg-secondary-50/50 rounded-xl p-4">
+                        <h4 className="text-sm font-bold text-gray-900 mb-3 flex items-center gap-2">
+                          <Users className="w-4 h-4 text-secondary-500" />
+                          مناسب لـ
+                        </h4>
+                        <div className="flex items-start gap-2 text-sm text-gray-600">
+                          <Award className="w-4 h-4 text-secondary-500 mt-0.5 flex-shrink-0" />
+                          <span>{whoIsItFor}</span>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </motion.div>
               )}
