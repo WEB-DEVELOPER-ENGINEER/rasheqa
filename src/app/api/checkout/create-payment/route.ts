@@ -6,6 +6,106 @@ import { createPaymentSession } from '@/services/payments/kashier';
 import { addHours } from 'date-fns';
 
 /**
+ * GET /api/checkout/create-payment?orderNumber=xxx
+ * Creates a Kashier payment session for an existing order.
+ * Returns redirect to the Kashier hosted checkout URL.
+ */
+export async function GET(request: NextRequest) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const orderNumber = searchParams.get('orderNumber');
+
+    if (!orderNumber) {
+      return NextResponse.json(
+        { error: 'رقم الطلب مطلوب' },
+        { status: 400 }
+      );
+    }
+
+    // Fetch existing order
+    const order = await prisma.order.findUnique({
+      where: { orderNumber },
+      include: { product: true },
+    });
+
+    if (!order) {
+      return NextResponse.json(
+        { error: 'الطلب غير موجود' },
+        { status: 404 }
+      );
+    }
+
+    if (order.paymentStatus === 'PAID') {
+      // Order already paid - redirect to success page
+      return NextResponse.redirect(
+        `${process.env.NEXT_PUBLIC_APP_URL}/payment-instructions/${order.orderNumber}?status=already-paid`
+      );
+    }
+
+    // Build Kashier payment session
+    const amountEgp = (order.total / 100).toFixed(2); // convert from piastres to EGP
+    const webhookUrl = `${process.env.NEXT_PUBLIC_APP_URL}/api/webhooks/kashier`;
+    const redirectUrl = `${process.env.NEXT_PUBLIC_APP_URL}/payment-instructions/${order.orderNumber}?status=success`;
+    const expireAt = addHours(new Date(), 2).toISOString();
+    
+    // Use unique order ID for each payment attempt (Kashier requires unique order per session)
+    const kashierOrderId = `${order.orderNumber}-${Date.now()}`;
+
+    const session = await createPaymentSession({
+      amount: amountEgp,
+      currency: 'EGP',
+      order: kashierOrderId,
+      merchantRedirect: redirectUrl,
+      serverWebhook: webhookUrl,
+      customer: order.customerEmail 
+        ? { email: order.customerEmail, reference: order.customerPhone } 
+        : undefined,
+      expireAt,
+      metaData: { 
+        productId: order.product.id, 
+        productName: order.product.nameAr,
+        originalOrderNumber: order.orderNumber, // Store original order number for webhook
+      },
+      description: `دفع طلب ${order.orderNumber}`,
+    });
+
+    // Get sessionUrl from Kashier response (per v3 API documentation)
+    const paymentUrl = session?.sessionUrl || session?.paymentParams?.checkoutUrl || null;
+
+    if (!paymentUrl) {
+      console.error('Kashier session response did not include sessionUrl', session);
+      return NextResponse.json(
+        { error: 'فشل إنشاء جلسة الدفع' },
+        { status: 500 }
+      );
+    }
+
+    // Log analytics event
+    await prisma.analyticsEvent.create({
+      data: {
+        eventType: 'KASHIER_SESSION_CREATED',
+        eventProperties: {
+          orderId: order.id,
+          orderNumber: order.orderNumber,
+          productId: order.product.id,
+          productName: order.product.nameAr,
+          amount: order.total,
+        },
+      },
+    }).catch(console.error);
+
+    // Redirect user to Kashier payment page
+    return NextResponse.redirect(paymentUrl);
+  } catch (error) {
+    console.error('Error creating payment session from existing order:', error);
+    return NextResponse.json(
+      { error: 'حدث خطأ في إنشاء جلسة الدفع' },
+      { status: 500 }
+    );
+  }
+}
+
+/**
  * POST /api/checkout/create-payment
  * Creates an order (or reuses existing pending order) and initiates a Kashier payment session.
  * Returns the Kashier hosted checkout URL.
@@ -97,23 +197,31 @@ export async function POST(request: NextRequest) {
     const webhookUrl = `${process.env.NEXT_PUBLIC_APP_URL}/api/webhooks/kashier`;
     const redirectUrl = `${process.env.NEXT_PUBLIC_APP_URL}/payment-instructions/${order.orderNumber}?status=success`;
     const expireAt = addHours(new Date(), 2).toISOString();
+    
+    // Use unique order ID for each payment attempt (Kashier requires unique order per session)
+    const kashierOrderId = `${order.orderNumber}-${Date.now()}`;
 
     const session = await createPaymentSession({
       amount: amountEgp,
       currency: 'EGP',
-      order: order.orderNumber,
-      merchantRedirect: encodeURIComponent(redirectUrl),
+      order: kashierOrderId,
+      merchantRedirect: redirectUrl,
       serverWebhook: webhookUrl,
       customer: email ? { email, reference: order.customerPhone } : undefined,
       expireAt,
-      metaData: { productId: product.id, productName: product.nameAr },
+      metaData: { 
+        productId: product.id, 
+        productName: product.nameAr,
+        originalOrderNumber: order.orderNumber, // Store original order number for webhook
+      },
+      description: `دفع طلب ${order.orderNumber}`,
     });
 
-    // session should contain the checkout URL (adjust based on actual Kashier response)
-    const paymentUrl = session?.paymentParams?.checkoutUrl || session?.checkoutUrl || session?.url || null;
+    // Get sessionUrl from Kashier response (per v3 API documentation)
+    const paymentUrl = session?.sessionUrl || session?.paymentParams?.checkoutUrl || null;
 
     if (!paymentUrl) {
-      console.error('Kashier session response did not include paymentUrl', session);
+      console.error('Kashier session response did not include sessionUrl', session);
       return NextResponse.json(
         { error: 'فشل إنشاء جلسة الدفع' },
         { status: 500 }

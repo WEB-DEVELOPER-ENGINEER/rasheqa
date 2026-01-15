@@ -1,9 +1,11 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import { Suspense } from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import PaymentMethodSelector from '@/components/payment/PaymentMethodSelector';
+import PaymentSuccessHandler from '@/components/payment/PaymentSuccessHandler';
 import { prisma } from '@/lib/db';
 import { formatPriceNumber, getWhatsAppLink } from '@/lib/utils';
 
@@ -59,6 +61,14 @@ export default async function PaymentInstructionsPage({ params }: PaymentInstruc
         </div>
 
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          {/* Payment Success Handler - processes Kashier callback */}
+          <Suspense fallback={null}>
+            <PaymentSuccessHandler 
+              orderNumber={order.orderNumber} 
+              customerEmail={order.customerEmail}
+            />
+          </Suspense>
+
           {/* Success Message */}
           <div className="bg-[#7DD6A5]/10 border border-[#7DD6A5] rounded-2xl p-6 mb-8 text-center">
             <div className="text-5xl mb-4">✅</div>

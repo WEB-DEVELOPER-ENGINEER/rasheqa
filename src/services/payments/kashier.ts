@@ -4,6 +4,18 @@ const KASHIER_MODE = process.env.KASHIER_MODE || 'test';
 const KASHIER_BASE = KASHIER_MODE === 'live' ? 'https://api.kashier.io' : 'https://test-api.kashier.io';
 const KASHIER_SECRET = process.env.KASHIER_SECRET_KEY || '';
 const KASHIER_API_KEY = process.env.KASHIER_PAYMENT_API_KEY || '';
+const KASHIER_MERCHANT_ID = process.env.KASHIER_MERCHANT_ID || '';
+
+// Debug: Log if credentials are loaded (only in dev, masked for security)
+if (process.env.NODE_ENV === 'development') {
+  console.log('[Kashier] Mode:', KASHIER_MODE);
+  console.log('[Kashier] Base URL:', KASHIER_BASE);
+  console.log('[Kashier] Merchant ID:', KASHIER_MERCHANT_ID || 'NOT SET');
+  console.log('[Kashier] Secret Key loaded:', KASHIER_SECRET ? `${KASHIER_SECRET.substring(0, 10)}...` : 'NOT SET');
+  console.log('[Kashier] Secret Key length:', KASHIER_SECRET.length);
+  console.log('[Kashier] Secret Key contains $:', KASHIER_SECRET.includes('$'));
+  console.log('[Kashier] API Key loaded:', KASHIER_API_KEY ? `${KASHIER_API_KEY.substring(0, 8)}...` : 'NOT SET');
+}
 
 export function buildSignatureFromObject(data: Record<string, unknown>, signatureKeys: string[]) {
   // Order signatureKeys alphabetically
@@ -45,32 +57,58 @@ export async function createPaymentSession(opts: {
   amount: string; // e.g. "1.00"
   currency: string; // "EGP"
   order: string; // merchant order id
-  merchantRedirect?: string;
+  merchantRedirect: string;
   serverWebhook?: string;
   customer?: { email?: string; reference?: string };
-  expireAt?: string;
+  expireAt: string;
   metaData?: Record<string, unknown>;
+  description?: string;
 }) {
   const url = `${KASHIER_BASE}/v3/payment/sessions`;
+  
+  // Build request body according to Kashier v3 API documentation
   const body: Record<string, unknown> = {
+    // Required fields
+    merchantId: KASHIER_MERCHANT_ID,
     amount: opts.amount,
     currency: opts.currency,
     order: opts.order,
     merchantRedirect: opts.merchantRedirect,
-    serverWebhook: opts.serverWebhook,
-    customer: opts.customer,
     expireAt: opts.expireAt,
-    metaData: opts.metaData ? encodeURIComponent(JSON.stringify(opts.metaData)) : undefined,
-    paymentType: 'credit',
-    display: 'ar',
+    maxFailureAttempts: 3,
     type: 'one-time',
+    display: 'ar',
+    paymentType: 'credit',
+    // Customer is required
+    customer: opts.customer || { reference: opts.order },
+    // Optional fields
+    serverWebhook: opts.serverWebhook,
+    allowedMethods: 'card,wallet',
+    failureRedirect: true,
+    enable3DS: true,
+    interactionSource: 'ECOMMERCE',
   };
+
+  // Add metadata as object (not encoded string per v3 API)
+  if (opts.metaData) {
+    body.metaData = opts.metaData;
+  }
+
+  // Add description if provided
+  if (opts.description) {
+    body.description = opts.description.substring(0, 120); // Max 120 chars
+  }
 
   const headers: Record<string, string> = {
     Authorization: KASHIER_SECRET,
     'api-key': KASHIER_API_KEY,
     'Content-Type': 'application/json',
   };
+
+  // Debug log in development
+  if (process.env.NODE_ENV === 'development') {
+    console.log('[Kashier] Creating payment session:', JSON.stringify(body, null, 2));
+  }
 
   const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
   if (!res.ok) {

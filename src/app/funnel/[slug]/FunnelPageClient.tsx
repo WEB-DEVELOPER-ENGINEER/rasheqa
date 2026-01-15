@@ -145,7 +145,7 @@ export default function FunnelPageClient({ funnel, product }: FunnelPageClientPr
             title: funnel.faqHeadline || undefined,
             layout: 'accordion',
             showContact: true,
-            contactEmail: 'support@rasheqa.com',
+            contactEmail: 'info@rasheqa.com',
           }}
         />
       )}
