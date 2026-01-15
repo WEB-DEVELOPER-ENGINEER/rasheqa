@@ -39,6 +39,9 @@ export function formatPhoneNumber(phone: string): string {
   return cleaned;
 }
 
+// Payment method enum
+export const paymentMethodSchema = z.enum(['card', 'instapay']);
+
 // Validation Schemas
 export const checkoutSchema = z.object({
   fullName: z.string()
@@ -52,6 +55,7 @@ export const checkoutSchema = z.object({
     }, 'يرجى إدخال رقم جوال مصري صحيح'),
   email: z.string().email('البريد الإلكتروني غير صحيح').optional().or(z.literal('')),
   productId: z.string().uuid('معرف المنتج غير صحيح'),
+  paymentMethod: paymentMethodSchema,
 });
 
 export const productSchema = z.object({

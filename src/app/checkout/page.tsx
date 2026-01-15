@@ -117,6 +117,7 @@ function CheckoutContent() {
           fullName: formData.fullName.trim(),
           phone: formData.phone.replace(/\s/g, ''),
           email: formData.email.trim() || undefined,
+          paymentMethod: selectedPaymentMethod,
         }),
       });
 

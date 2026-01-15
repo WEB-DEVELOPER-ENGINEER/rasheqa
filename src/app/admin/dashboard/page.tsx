@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { prisma } from '@/lib/db';
 import { formatPriceNumber, formatDateAr } from '@/lib/utils';
 import { auth } from '@/lib/auth';
@@ -57,9 +58,22 @@ export default async function AdminDashboardPage() {
   return (
     <div className="min-h-screen bg-gray-100" dir="rtl">
       {/* Header */}
-      <header className="bg-white shadow-sm">
+      <header className="bg-white shadow-sm border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
-          <h1 className="text-2xl font-bold text-gray-900">لوحة التحكم</h1>
+          <div className="flex items-center gap-4">
+            <Link href="/admin/dashboard" className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-50 to-secondary-50 flex items-center justify-center shadow-sm border border-primary-100 overflow-hidden">
+                <Image
+                  src="/logo.webp"
+                  alt="رشيقة"
+                  width={40}
+                  height={40}
+                  className="object-contain"
+                />
+              </div>
+              <h1 className="text-2xl font-bold text-gray-900">لوحة التحكم</h1>
+            </Link>
+          </div>
           <div className="flex items-center gap-4">
             <span className="text-gray-600">مرحباً، {session.user?.name}</span>
             <Link

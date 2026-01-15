@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import toast, { Toaster } from 'react-hot-toast';
 
 export default function AdminLoginPage() {
@@ -36,12 +37,23 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <main className="min-h-screen bg-gray-100 flex items-center justify-center p-4" dir="rtl">
+    <main className="min-h-screen bg-gradient-to-br from-gray-100 via-gray-50 to-white flex items-center justify-center p-4" dir="rtl">
       <Toaster position="top-center" />
       
-      <div className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md">
+      <div className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md border border-gray-100">
         <div className="text-center mb-8">
-          <div className="text-4xl mb-4">🔐</div>
+          <div className="flex justify-center mb-4">
+            <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary-50 to-secondary-50 flex items-center justify-center shadow-lg shadow-primary-500/10 border border-primary-100">
+              <Image
+                src="/logo.webp"
+                alt="رشيقة - لوحة التحكم"
+                width={64}
+                height={64}
+                className="object-contain"
+                priority
+              />
+            </div>
+          </div>
           <h1 className="text-2xl font-bold text-gray-900">لوحة التحكم</h1>
           <p className="text-gray-600 mt-2">تسجيل الدخول للوحة إدارة رشيقة</p>
         </div>

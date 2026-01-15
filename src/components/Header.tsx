@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -240,12 +241,19 @@ export default function Header() {
             {/* Logo */}
             <Link href="/" className="flex items-center gap-3 group">
               <div className={cn(
-                "w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-105",
+                "relative w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-105 overflow-hidden",
                 !useLightText 
-                  ? "bg-gradient-to-br from-primary-500 to-primary-600 shadow-lg shadow-primary-500/20" 
+                  ? "bg-white shadow-lg shadow-primary-500/20" 
                   : "bg-white/20 backdrop-blur-sm"
               )}>
-                <Sparkles className="w-6 h-6 text-white" />
+                <Image
+                  src="/logo.webp"
+                  alt="رشيقة - شعار العلامة التجارية"
+                  width={44}
+                  height={44}
+                  className="object-contain p-1"
+                  priority
+                />
               </div>
               <div className="flex flex-col">
                 <span className={cn(

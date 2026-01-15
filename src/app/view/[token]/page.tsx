@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import Image from 'next/image';
 import { prisma } from '@/lib/db';
 import ProtectedPdfViewer from './ProtectedPdfViewer';
 import { headers } from 'next/headers';
@@ -47,7 +48,16 @@ export default async function ViewPage({ params }: ViewPageProps) {
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center p-4" dir="rtl">
         <div className="bg-white rounded-2xl p-8 max-w-md w-full text-center">
-          <div className="text-6xl mb-4">⏰</div>
+          <div className="flex justify-center mb-4">
+            <Image
+              src="/logo.webp"
+              alt="رشيقة"
+              width={64}
+              height={64}
+              className="rounded-xl"
+            />
+          </div>
+          <div className="text-5xl mb-4">⏰</div>
           <h1 className="text-2xl font-bold text-gray-900 mb-2">
             انتهت صلاحية الرابط
           </h1>
@@ -72,7 +82,16 @@ export default async function ViewPage({ params }: ViewPageProps) {
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center p-4" dir="rtl">
         <div className="bg-white rounded-2xl p-8 max-w-md w-full text-center">
-          <div className="text-6xl mb-4">🚫</div>
+          <div className="flex justify-center mb-4">
+            <Image
+              src="/logo.webp"
+              alt="رشيقة"
+              width={64}
+              height={64}
+              className="rounded-xl"
+            />
+          </div>
+          <div className="text-5xl mb-4">🚫</div>
           <h1 className="text-2xl font-bold text-gray-900 mb-2">
             تم إلغاء الرابط
           </h1>
@@ -103,7 +122,16 @@ export default async function ViewPage({ params }: ViewPageProps) {
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center p-4" dir="rtl">
         <div className="bg-white rounded-2xl p-8 max-w-md w-full text-center">
-          <div className="text-6xl mb-4">📄</div>
+          <div className="flex justify-center mb-4">
+            <Image
+              src="/logo.webp"
+              alt="رشيقة"
+              width={64}
+              height={64}
+              className="rounded-xl"
+            />
+          </div>
+          <div className="text-5xl mb-4">📄</div>
           <h1 className="text-2xl font-bold text-gray-900 mb-2">
             المحتوى غير متاح
           </h1>

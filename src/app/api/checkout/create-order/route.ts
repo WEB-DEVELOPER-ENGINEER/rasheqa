@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { productId, fullName, phone, email } = validation.data;
+    const { productId, fullName, phone, email, paymentMethod } = validation.data;
     const formattedPhone = formatPhoneNumber(phone);
 
     // Get product
@@ -74,6 +74,7 @@ export async function POST(request: NextRequest) {
         total: product.priceAmount,
         currency: 'EGP',
         paymentStatus: 'PENDING_PAYMENT',
+        paymentMethod, // Store the selected payment method
         ipAddress,
         userAgent,
       },

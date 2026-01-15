@@ -22,17 +22,35 @@ export const metadata: Metadata = {
   description: "برامج غذائية احترافية بالعربي، محمية ومخصصة لك. حميات غذائية فعالة للتنحيف والصحة من خبراء التغذية.",
   keywords: ["حمية غذائية", "رجيم", "تنحيف", "كيتو", "صيام متقطع", "دايت صحي", "نظام غذائي"],
   authors: [{ name: "رشيقة" }],
+  icons: {
+    icon: [
+      { url: '/favicon.ico' },
+      { url: '/logo.webp', type: 'image/webp', sizes: '512x512' },
+    ],
+    apple: [
+      { url: '/logo.webp', sizes: '180x180', type: 'image/webp' },
+    ],
+  },
   openGraph: {
     title: "رشيقة | برامج غذائية احترافية بالعربي",
     description: "برامج غذائية احترافية بالعربي، محمية ومخصصة لك",
     siteName: "رشيقة",
     locale: "ar_EG",
     type: "website",
+    images: [
+      {
+        url: '/logo.webp',
+        width: 512,
+        height: 512,
+        alt: 'رشيقة - برامج تغذية رقمية',
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "رشيقة | برامج غذائية احترافية بالعربي",
     description: "برامج غذائية احترافية بالعربي، محمية ومخصصة لك",
+    images: ['/logo.webp'],
   },
   robots: {
     index: true,
@@ -48,7 +66,6 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl">
       <head>
-        <link rel="icon" href="/favicon.ico" />
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
         <meta name="theme-color" content="#286CAF" />
       </head>

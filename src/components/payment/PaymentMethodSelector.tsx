@@ -12,6 +12,7 @@ interface PaymentMethodSelectorProps {
     customerName: string;
     productName: string;
   };
+  initialPaymentMethod?: 'card' | 'instapay' | null;
   instapayNumber: string;
   instapayName: string;
   whatsappNumber: string;
@@ -21,11 +22,20 @@ type PaymentMethod = 'none' | 'instapay' | 'kashier';
 
 export default function PaymentMethodSelector({
   order,
+  initialPaymentMethod,
   instapayNumber,
   instapayName,
   whatsappNumber,
 }: PaymentMethodSelectorProps) {
-  const [selectedMethod, setSelectedMethod] = useState<PaymentMethod>('none');
+  // Map initial payment method: 'card' -> 'kashier', 'instapay' -> 'instapay', else 'none'
+  const getInitialMethod = (): PaymentMethod => {
+    if (initialPaymentMethod === 'card') return 'kashier';
+    if (initialPaymentMethod === 'instapay') return 'instapay';
+    return 'none';
+  };
+
+  const [selectedMethod, setSelectedMethod] = useState<PaymentMethod>(getInitialMethod);
+  const [showChangeOption, setShowChangeOption] = useState(!!initialPaymentMethod);
 
   // WhatsApp message for payment confirmation
   const whatsappMessage = `السلام عليكم 👋
@@ -37,27 +47,72 @@ export default function PaymentMethodSelector({
 
   const whatsappLink = getWhatsAppLink(whatsappNumber, whatsappMessage);
 
+  // If we have an initial method, show instructions directly without selection UI
+  const hasPreselectedMethod = showChangeOption && selectedMethod !== 'none';
+
   return (
     <div className="space-y-6">
-      {/* Payment Method Selection */}
-      <div className="bg-white border border-gray-200 rounded-2xl p-6">
-        <h2 className="text-xl font-bold text-gray-900 mb-4">اختر طريقة الدفع</h2>
-        
-        <div className="grid sm:grid-cols-2 gap-4">
-          {/* InstaPay Option */}
-          <button
-            onClick={() => setSelectedMethod(selectedMethod === 'instapay' ? 'none' : 'instapay')}
-            className={`p-4 rounded-xl border-2 transition-all text-right ${
-              selectedMethod === 'instapay'
-                ? 'border-[#286CAF] bg-[#286CAF]/5'
-                : 'border-gray-200 hover:border-gray-300'
-            }`}
-          >
+      {/* Payment Method Header - show "change" option if preselected */}
+      {hasPreselectedMethod ? (
+        <div className="bg-white border border-gray-200 rounded-2xl p-6">
+          <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
-                selectedMethod === 'instapay' ? 'bg-[#286CAF]' : 'bg-gray-100'
+                selectedMethod === 'kashier' ? 'bg-[#7DD6A5]' : 'bg-[#286CAF]'
               }`}>
-                <svg 
+                {selectedMethod === 'kashier' ? (
+                  <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                  </svg>
+                ) : (
+                  <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                  </svg>
+                )}
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">
+                  {selectedMethod === 'kashier' ? 'الدفع ببطاقة ائتمان' : 'الدفع عبر InstaPay'}
+                </h2>
+                <p className="text-sm text-gray-500">
+                  {selectedMethod === 'kashier' ? 'Visa / Mastercard' : 'محفظة إلكترونية'}
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => {
+                setShowChangeOption(false);
+                setSelectedMethod('none');
+              }}
+              className="text-[#286CAF] hover:text-[#1e5a9a] text-sm font-medium flex items-center gap-1"
+            >
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              تغيير طريقة الدفع
+            </button>
+          </div>
+        </div>
+      ) : (
+        /* Payment Method Selection - full selection UI */
+        <div className="bg-white border border-gray-200 rounded-2xl p-6">
+          <h2 className="text-xl font-bold text-gray-900 mb-4">اختر طريقة الدفع</h2>
+          
+          <div className="grid sm:grid-cols-2 gap-4">
+            {/* InstaPay Option */}
+            <button
+              onClick={() => setSelectedMethod(selectedMethod === 'instapay' ? 'none' : 'instapay')}
+              className={`p-4 rounded-xl border-2 transition-all text-right ${
+                selectedMethod === 'instapay'
+                  ? 'border-[#286CAF] bg-[#286CAF]/5'
+                  : 'border-gray-200 hover:border-gray-300'
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
+                  selectedMethod === 'instapay' ? 'bg-[#286CAF]' : 'bg-gray-100'
+                }`}>
+                  <svg 
                   className={`w-6 h-6 ${selectedMethod === 'instapay' ? 'text-white' : 'text-gray-500'}`} 
                   fill="none" 
                   viewBox="0 0 24 24" 
@@ -119,6 +174,7 @@ export default function PaymentMethodSelector({
           </button>
         </div>
       </div>
+      )}
 
       {/* InstaPay Payment Details - Only shown when selected */}
       {selectedMethod === 'instapay' && (

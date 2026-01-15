@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { motion, useInView } from 'framer-motion';
 import { 
   Heart, 
@@ -14,7 +15,6 @@ import {
   Shield,
   CheckCircle,
   ArrowUp,
-  Leaf,
   Sparkles
 } from 'lucide-react';
 
@@ -105,8 +105,14 @@ export default function Footer() {
             className="lg:col-span-4"
           >
             <Link href="/" className="inline-flex items-center gap-3 mb-6 group">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary-500 to-secondary-600 flex items-center justify-center shadow-lg shadow-primary-500/20 transition-transform group-hover:scale-105">
-                <Leaf className="w-7 h-7 text-white" />
+              <div className="w-14 h-14 rounded-2xl bg-white flex items-center justify-center shadow-lg shadow-primary-500/20 transition-transform group-hover:scale-105 overflow-hidden">
+                <Image
+                  src="/logo.webp"
+                  alt="رشيقة - شعار العلامة التجارية"
+                  width={56}
+                  height={56}
+                  className="object-contain p-1.5"
+                />
               </div>
               <div>
                 <span className="text-2xl font-bold text-white">رشيقة</span>

@@ -42,9 +42,9 @@ export default async function PaymentInstructionsPage({ params }: PaymentInstruc
   }
 
   // Instapay wallet number - this should be configured in environment
-  const instapayNumber = process.env.INSTAPAY_PHONE || '01000000000';
+  const instapayNumber = process.env.INSTAPAY_PHONE || '01029307157';
   const instapayName = process.env.INSTAPAY_NAME || 'رشيقة';
-  const whatsappNumber = process.env.WHATSAPP_NUMBER || '+201000000000';
+  const whatsappNumber = process.env.WHATSAPP_NUMBER || '+201029307157';
 
   return (
     <main className="min-h-screen bg-white">
@@ -109,6 +109,7 @@ export default async function PaymentInstructionsPage({ params }: PaymentInstruc
               customerName: order.customerName,
               productName: order.product.nameAr,
             }}
+            initialPaymentMethod={order.paymentMethod as 'card' | 'instapay' | null}
             instapayNumber={instapayNumber}
             instapayName={instapayName}
             whatsappNumber={whatsappNumber}

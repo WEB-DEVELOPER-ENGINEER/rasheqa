@@ -3,6 +3,61 @@ import { isSmtpConfigured, sendSmtpEmail } from './smtp';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
+// Base URL for assets - needed for email images
+const getBaseUrl = () => process.env.NEXT_PUBLIC_BASE_URL || 'https://rasheqa.shop';
+
+/**
+ * Get the logo URL for email templates
+ * Uses absolute URL for proper rendering across email clients
+ */
+const getLogoUrl = () => `${getBaseUrl()}/logo.webp`;
+
+/**
+ * Common email header with logo - compatible with major email clients
+ */
+const getEmailHeader = () => `
+  <div class="header" style="background: linear-gradient(90deg, #286CAF 0%, #7DD6A5 100%); padding: 30px; text-align: center;">
+    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+      <tr>
+        <td align="center">
+          <img 
+            src="${getLogoUrl()}" 
+            alt="رشيقة" 
+            width="60" 
+            height="60" 
+            style="display: block; margin: 0 auto 12px auto; border-radius: 12px; background: white;"
+          />
+          <h1 style="color: white; margin: 0; font-size: 28px; font-family: 'Cairo', Arial, sans-serif;">رشيقة</h1>
+          <p style="color: rgba(255,255,255,0.85); margin: 4px 0 0 0; font-size: 14px; font-family: 'Cairo', Arial, sans-serif;">برامج تغذية رقمية</p>
+        </td>
+      </tr>
+    </table>
+  </div>
+`;
+
+/**
+ * Common email footer with logo - compatible with major email clients
+ */
+const getEmailFooter = () => `
+  <div class="footer" style="background: #f3f4f6; padding: 30px; text-align: center; font-size: 14px; color: #6b7280; font-family: 'Cairo', Arial, sans-serif;">
+    <table width="100%" border="0" cellspacing="0" cellpadding="0">
+      <tr>
+        <td align="center">
+          <img 
+            src="${getLogoUrl()}" 
+            alt="رشيقة" 
+            width="40" 
+            height="40" 
+            style="display: block; margin: 0 auto 12px auto; border-radius: 8px; opacity: 0.8;"
+          />
+          <p style="margin: 0 0 8px 0; color: #374151; font-weight: 600;">رشيقة - رحلتك نحو جسم رشيق تبدأ هنا</p>
+          <p style="margin: 0; color: #9ca3af; font-size: 12px;">© ${new Date().getFullYear()} رشيقة. جميع الحقوق محفوظة.</p>
+        </td>
+      </tr>
+    </table>
+  </div>
+`;
+
 interface EmailData {
   to: string;
   subject: string;
@@ -65,56 +120,68 @@ export async function sendOrderConfirmation(
 <html dir="rtl" lang="ar">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <!--[if mso]>
+  <noscript>
+    <xml>
+      <o:OfficeDocumentSettings>
+        <o:PixelsPerInch>96</o:PixelsPerInch>
+      </o:OfficeDocumentSettings>
+    </xml>
+  </noscript>
+  <![endif]-->
   <style>
-    body { font-family: 'Cairo', Arial, sans-serif; background: #f3f4f6; padding: 20px; direction: rtl; }
-    .container { max-width: 600px; margin: 0 auto; background: white; border-radius: 12px; overflow: hidden; }
-    .header { background: linear-gradient(90deg, #286CAF 0%, #7DD6A5 100%); padding: 30px; text-align: center; }
-    .header h1 { color: white; margin: 0; font-size: 24px; }
+    body { font-family: 'Cairo', Arial, sans-serif; background: #f3f4f6; padding: 20px; direction: rtl; margin: 0; -webkit-font-smoothing: antialiased; }
+    .container { max-width: 600px; margin: 0 auto; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05); }
     .content { padding: 30px; }
     .order-box { background: #f0f9ff; border: 1px solid #286CAF; border-radius: 8px; padding: 20px; margin: 20px 0; }
     .order-detail { display: flex; justify-content: space-between; margin: 10px 0; }
     .label { color: #6b7280; }
     .value { font-weight: 600; color: #1f2937; }
-    .footer { background: #f3f4f6; padding: 20px; text-align: center; font-size: 14px; color: #6b7280; }
-    .whatsapp { background: #25D366; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; display: inline-block; margin-top: 15px; }
+    .whatsapp { background: #25D366; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; display: inline-block; margin-top: 15px; font-weight: 600; }
+    .whatsapp:hover { background: #20bd5a; }
+    @media only screen and (max-width: 600px) {
+      .container { border-radius: 0; }
+      .content { padding: 20px; }
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="header">
-      <h1>رشيقة</h1>
-    </div>
+    ${getEmailHeader()}
     <div class="content">
-      <h2>✅ تم استلام طلبك بنجاح!</h2>
-      <p>مرحباً ${orderData.customerName}،</p>
-      <p>شكراً لثقتك بنا! تم استلام طلبك بنجاح.</p>
-      <p><strong>الدفع بالبطاقة:</strong> سيتم إرسال رابط الوصول تلقائياً على بريدك الإلكتروني فور اكتمال الدفع.</p>
-      <p><strong>InstaPay:</strong> أرسل إيصال الدفع على واتساب لاستلام رابط الوصول.</p>
+      <h2 style="color: #1f2937; margin-top: 0;">✅ تم استلام طلبك بنجاح!</h2>
+      <p style="color: #4b5563;">مرحباً ${orderData.customerName}،</p>
+      <p style="color: #4b5563;">شكراً لثقتك بنا! تم استلام طلبك بنجاح.</p>
+      <p style="color: #4b5563;"><strong>الدفع بالبطاقة:</strong> سيتم إرسال رابط الوصول تلقائياً على بريدك الإلكتروني فور اكتمال الدفع.</p>
+      <p style="color: #4b5563;"><strong>InstaPay:</strong> أرسل إيصال الدفع على واتساب لاستلام رابط الوصول.</p>
       
       <div class="order-box">
-        <div class="order-detail">
-          <span class="label">رقم الطلب:</span>
-          <span class="value">${orderData.orderNumber}</span>
-        </div>
-        <div class="order-detail">
-          <span class="label">المنتج:</span>
-          <span class="value">${orderData.productName}</span>
-        </div>
-        <div class="order-detail">
-          <span class="label">المبلغ:</span>
-          <span class="value">${orderData.amount} ${orderData.currency}</span>
-        </div>
+        <table width="100%" border="0" cellspacing="0" cellpadding="8">
+          <tr>
+            <td style="color: #6b7280;">رقم الطلب:</td>
+            <td style="font-weight: 600; color: #1f2937; text-align: left;">${orderData.orderNumber}</td>
+          </tr>
+          <tr>
+            <td style="color: #6b7280;">المنتج:</td>
+            <td style="font-weight: 600; color: #1f2937; text-align: left;">${orderData.productName}</td>
+          </tr>
+          <tr>
+            <td style="color: #6b7280;">المبلغ:</td>
+            <td style="font-weight: 600; color: #286CAF; text-align: left;">${orderData.amount} ${orderData.currency}</td>
+          </tr>
+        </table>
       </div>
       
-      <p>للتواصل معنا أو إرسال إيصال الدفع:</p>
-      <a href="https://wa.me/${process.env.WHATSAPP_NUMBER?.replace('+', '')}" class="whatsapp">
-        📱 تواصل عبر واتساب
-      </a>
+      <p style="color: #4b5563;">للتواصل معنا أو إرسال إيصال الدفع:</p>
+      <div style="text-align: center;">
+        <a href="https://wa.me/${process.env.WHATSAPP_NUMBER?.replace('+', '')}" class="whatsapp">
+          📱 تواصل عبر واتساب
+        </a>
+      </div>
     </div>
-    <div class="footer">
-      <p>رشيقة - رحلتك نحو جسم رشيق تبدأ هنا</p>
-      <p>© 2026 رشيقة. جميع الحقوق محفوظة.</p>
-    </div>
+    ${getEmailFooter()}
   </div>
 </body>
 </html>
@@ -144,38 +211,50 @@ export async function sendAccessLinkEmail(
 <html dir="rtl" lang="ar">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <!--[if mso]>
+  <noscript>
+    <xml>
+      <o:OfficeDocumentSettings>
+        <o:PixelsPerInch>96</o:PixelsPerInch>
+      </o:OfficeDocumentSettings>
+    </xml>
+  </noscript>
+  <![endif]-->
   <style>
-    body { font-family: 'Cairo', Arial, sans-serif; background: #f3f4f6; padding: 20px; direction: rtl; }
-    .container { max-width: 600px; margin: 0 auto; background: white; border-radius: 12px; overflow: hidden; }
-    .header { background: linear-gradient(90deg, #286CAF 0%, #7DD6A5 100%); padding: 30px; text-align: center; }
-    .header h1 { color: white; margin: 0; font-size: 24px; }
+    body { font-family: 'Cairo', Arial, sans-serif; background: #f3f4f6; padding: 20px; direction: rtl; margin: 0; -webkit-font-smoothing: antialiased; }
+    .container { max-width: 600px; margin: 0 auto; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05); }
     .content { padding: 30px; }
     .access-btn { background: #7DD6A5; color: white; padding: 15px 30px; border-radius: 8px; text-decoration: none; display: inline-block; margin: 20px 0; font-weight: 600; font-size: 18px; }
+    .access-btn:hover { background: #6bc794; }
     .warning-box { background: #fef3c7; border: 1px solid #f59e0b; border-radius: 8px; padding: 15px; margin: 20px 0; }
     .warning-box h4 { color: #b45309; margin-top: 0; }
     .warning-box ul { color: #92400e; margin: 0; padding-right: 20px; }
-    .footer { background: #f3f4f6; padding: 20px; text-align: center; font-size: 14px; color: #6b7280; }
+    @media only screen and (max-width: 600px) {
+      .container { border-radius: 0; }
+      .content { padding: 20px; }
+      .access-btn { padding: 12px 24px; font-size: 16px; }
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="header">
-      <h1>رشيقة</h1>
-    </div>
+    ${getEmailHeader()}
     <div class="content">
-      <h2>🎉 رابط الوصول الآمن جاهز!</h2>
-      <p>مرحباً ${data.customerName}،</p>
-      <p>تم تأكيد دفعتك بنجاح! إليك رابط الوصول إلى <strong>${data.productName}</strong>:</p>
+      <h2 style="color: #1f2937; margin-top: 0;">🎉 رابط الوصول الآمن جاهز!</h2>
+      <p style="color: #4b5563;">مرحباً ${data.customerName}،</p>
+      <p style="color: #4b5563;">تم تأكيد دفعتك بنجاح! إليك رابط الوصول إلى <strong>${data.productName}</strong>:</p>
       
-      <div style="text-align: center;">
-        <a href="${data.accessLink}" class="access-btn">
+      <div style="text-align: center; margin: 30px 0;">
+        <a href="${data.accessLink}" class="access-btn" style="background: #7DD6A5; color: white; padding: 15px 30px; border-radius: 8px; text-decoration: none; display: inline-block; font-weight: 600; font-size: 18px;">
           🔒 افتح المحتوى الآن
         </a>
       </div>
       
-      <div class="warning-box">
-        <h4>⚠️ تنبيه أمني مهم:</h4>
-        <ul>
+      <div class="warning-box" style="background: #fef3c7; border: 1px solid #f59e0b; border-radius: 8px; padding: 15px; margin: 20px 0;">
+        <h4 style="color: #b45309; margin-top: 0;">⚠️ تنبيه أمني مهم:</h4>
+        <ul style="color: #92400e; margin: 0; padding-right: 20px;">
           <li>هذا الرابط يعمل فقط على جهازك الحالي</li>
           <li>لا يمكن مشاركته أو إعادة إرساله</li>
           <li>افتحه على الجهاز الذي ستستخدمه للمشاهدة</li>
@@ -184,19 +263,16 @@ export async function sendAccessLinkEmail(
         </ul>
       </div>
       
-      <p><strong>طريقة الاستخدام:</strong></p>
-      <ol>
+      <p style="color: #4b5563;"><strong>طريقة الاستخدام:</strong></p>
+      <ol style="color: #4b5563;">
         <li>افتح الرابط على جهازك (موبايل أو كمبيوتر)</li>
         <li>سيتم ربط الرابط بجهازك تلقائياً</li>
         <li>يمكنك المشاهدة في أي وقت من نفس الجهاز</li>
       </ol>
       
-      <p>شكراً لثقتك بنا! 🙏</p>
+      <p style="color: #4b5563;">شكراً لثقتك بنا! 🙏</p>
     </div>
-    <div class="footer">
-      <p>للدعم: واتساب ${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER}</p>
-      <p>© 2026 رشيقة. جميع الحقوق محفوظة.</p>
-    </div>
+    ${getEmailFooter()}
   </div>
 </body>
 </html>

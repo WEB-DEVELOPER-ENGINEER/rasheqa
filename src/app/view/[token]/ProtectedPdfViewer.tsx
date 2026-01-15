@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
+import Image from 'next/image';
 import { getDeviceFingerprint } from '@/lib/fingerprint';
 
 interface ProtectedPdfViewerProps {
@@ -116,7 +117,16 @@ export default function ProtectedPdfViewer({
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center" dir="rtl">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-4 border-[#7DD6A5] border-t-transparent mx-auto mb-4"></div>
+          <div className="w-16 h-16 rounded-2xl overflow-hidden bg-white mx-auto mb-4 shadow-lg">
+            <Image
+              src="/logo.webp"
+              alt="رشيقة"
+              width={64}
+              height={64}
+              className="object-contain"
+            />
+          </div>
+          <div className="animate-spin rounded-full h-12 w-12 border-4 border-[#7DD6A5] border-t-transparent mx-auto mb-4"></div>
           <p className="text-white text-lg">جاري تحميل المحتوى...</p>
         </div>
       </div>
@@ -127,7 +137,16 @@ export default function ProtectedPdfViewer({
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center p-4" dir="rtl">
         <div className="bg-white rounded-2xl p-8 max-w-md w-full text-center">
-          <div className="text-6xl mb-4">⚠️</div>
+          <div className="flex justify-center mb-4">
+            <Image
+              src="/logo.webp"
+              alt="رشيقة"
+              width={64}
+              height={64}
+              className="rounded-xl"
+            />
+          </div>
+          <div className="text-5xl mb-4">⚠️</div>
           <h1 className="text-2xl font-bold text-gray-900 mb-2">
             تعذر عرض المحتوى
           </h1>
@@ -151,7 +170,16 @@ export default function ProtectedPdfViewer({
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center p-4" dir="rtl">
         <div className="bg-white rounded-2xl p-8 max-w-md w-full text-center">
-          <div className="text-6xl mb-4">🔒</div>
+          <div className="flex justify-center mb-4">
+            <Image
+              src="/logo.webp"
+              alt="رشيقة"
+              width={64}
+              height={64}
+              className="rounded-xl"
+            />
+          </div>
+          <div className="text-5xl mb-4">🔒</div>
           <h1 className="text-2xl font-bold text-gray-900 mb-2">
             جاري التحقق من الجهاز
           </h1>
@@ -168,7 +196,16 @@ export default function ProtectedPdfViewer({
     <div className="min-h-screen bg-gray-900 flex flex-col" dir="rtl">
       {/* Header */}
       <header className="bg-gray-800 text-white py-3 px-4 flex items-center justify-between sticky top-0 z-10">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-lg overflow-hidden bg-white flex-shrink-0">
+            <Image
+              src="/logo.webp"
+              alt="رشيقة"
+              width={36}
+              height={36}
+              className="object-contain"
+            />
+          </div>
           <h1 className="font-bold text-lg truncate max-w-[200px] md:max-w-none">
             {productName}
           </h1>
