@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { Button } from '@/components/ui/button';
+import { useHeaderTheme } from '@/components/HeaderThemeProvider';
 
 // Map icon names to Lucide components
 const iconMap: Record<string, LucideIcon> = {
@@ -70,6 +71,43 @@ export default function Header() {
   const [sections, setSections] = useState<Section[]>([]);
   const pathname = usePathname();
   const router = useRouter();
+  const { theme: headerTheme } = useHeaderTheme();
+
+  // Check if we're on the homepage (which has a dark hero)
+  const isHomepage = pathname === '/';
+  
+  // Check if we have a custom theme from section pages
+  const hasCustomTheme = headerTheme.hasHeroBlend && headerTheme.gradientFrom;
+  
+  // Determine text color based on context:
+  // - When scrolled: always use dark text (white background)
+  // - When not scrolled on homepage: use light text (dark hero)
+  // - When not scrolled on section page with custom theme: use theme's text color
+  // - When not scrolled on other pages: use dark text (light background)
+  const useLightText = !isScrolled && (isHomepage || (hasCustomTheme && headerTheme.useLightText));
+  
+  // Build dynamic header background style
+  const getHeaderBackground = () => {
+    if (isScrolled) {
+      // Always white when scrolled
+      return {
+        background: 'rgba(255, 255, 255, 0.95)',
+        backdropFilter: 'blur(20px)',
+      };
+    }
+    
+    if (hasCustomTheme && headerTheme.gradientFrom && headerTheme.gradientTo) {
+      // Use section's gradient colors
+      return {
+        background: `linear-gradient(135deg, ${headerTheme.gradientFrom}, ${headerTheme.gradientTo})`,
+      };
+    }
+    
+    // Transparent for homepage or other pages
+    return {
+      background: 'transparent',
+    };
+  };
 
   // NUCLEAR: Direct scroll function that bypasses all browser behavior
   const scrollToSection = useCallback((sectionId: string) => {
@@ -172,14 +210,13 @@ export default function Header() {
       <header
         className={cn(
           'fixed top-0 left-0 right-0 z-50 transition-all duration-500',
-          isScrolled
-            ? 'bg-white/95 backdrop-blur-xl shadow-lg shadow-gray-900/5'
-            : 'bg-transparent'
+          isScrolled && 'shadow-lg shadow-gray-900/5'
         )}
+        style={getHeaderBackground()}
       >
         {/* Optional: Top bar for additional trust/contact info */}
         <AnimatePresence>
-          {!isScrolled && (
+          {!isScrolled && isHomepage && (
             <motion.div
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
@@ -204,7 +241,7 @@ export default function Header() {
             <Link href="/" className="flex items-center gap-3 group">
               <div className={cn(
                 "w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-105",
-                isScrolled 
+                !useLightText 
                   ? "bg-gradient-to-br from-primary-500 to-primary-600 shadow-lg shadow-primary-500/20" 
                   : "bg-white/20 backdrop-blur-sm"
               )}>
@@ -213,13 +250,13 @@ export default function Header() {
               <div className="flex flex-col">
                 <span className={cn(
                   "text-2xl font-bold transition-colors duration-300",
-                  isScrolled ? "text-gray-900" : "text-white"
+                  !useLightText ? "text-gray-900" : "text-white"
                 )}>
                   رشيقة
                 </span>
                 <span className={cn(
                   "text-xs font-medium transition-colors duration-300 -mt-1",
-                  isScrolled ? "text-gray-500" : "text-white/70"
+                  !useLightText ? "text-gray-500" : "text-white/70"
                 )}>
                   برامج تغذية رقمية
                 </span>
@@ -238,7 +275,7 @@ export default function Header() {
                       onClick={() => handleNavClick(item.href)}
                       className={cn(
                         "px-4 py-2 rounded-xl font-medium transition-all duration-300 cursor-pointer",
-                        isScrolled 
+                        !useLightText 
                           ? "text-gray-700 hover:text-primary-600 hover:bg-primary-50" 
                           : "text-white/90 hover:text-white hover:bg-white/10"
                       )}
@@ -254,7 +291,7 @@ export default function Header() {
                     href={item.href}
                     className={cn(
                       "px-4 py-2 rounded-xl font-medium transition-all duration-300",
-                      isScrolled 
+                      !useLightText 
                         ? "text-gray-700 hover:text-primary-600 hover:bg-primary-50" 
                         : "text-white/90 hover:text-white hover:bg-white/10"
                     )}
@@ -271,7 +308,7 @@ export default function Header() {
                   onMouseLeave={() => setIsProductsOpen(false)}
                   className={cn(
                     "flex items-center gap-1.5 px-4 py-2 rounded-xl font-medium transition-all duration-300",
-                    isScrolled 
+                    !useLightText 
                       ? "text-gray-700 hover:text-primary-600 hover:bg-primary-50" 
                       : "text-white/90 hover:text-white hover:bg-white/10"
                   )}
@@ -348,7 +385,7 @@ export default function Header() {
                 onClick={() => handleNavClick('/#programs')}
                 className={cn(
                   "font-medium rounded-xl transition-all duration-300 cursor-pointer",
-                  isScrolled 
+                  !useLightText 
                     ? "text-gray-700 hover:text-primary-600 hover:bg-primary-50" 
                     : "text-white hover:text-white hover:bg-white/20"
                 )}
@@ -359,7 +396,7 @@ export default function Header() {
                 onClick={() => handleNavClick('/#programs')}
                 className={cn(
                   "rounded-xl font-semibold shadow-lg transition-all duration-300 flex items-center gap-2 cursor-pointer",
-                  isScrolled
+                  !useLightText
                     ? "bg-primary-500 hover:bg-primary-600 shadow-primary-500/20"
                     : "bg-white text-secondary-700 hover:bg-white/90 shadow-white/20"
                 )}
@@ -374,7 +411,7 @@ export default function Header() {
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className={cn(
                 "lg:hidden p-2.5 rounded-xl transition-all duration-300",
-                isScrolled 
+                !useLightText 
                   ? "text-gray-700 hover:bg-gray-100" 
                   : "text-white hover:bg-white/20"
               )}

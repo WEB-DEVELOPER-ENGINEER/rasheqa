@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import StickyActionBar from '@/components/StickyActionBar';
+import SectionHeaderTheme from '@/components/SectionHeaderTheme';
 import { prisma } from '@/lib/db';
 import { formatPriceNumber, toEgp } from '@/lib/utils';
 import { Product, Section } from '@/types';
@@ -234,6 +235,10 @@ export default async function SectionPage({ params, searchParams }: SectionPageP
 
   return (
     <>
+      <SectionHeaderTheme 
+        gradientFrom={section.gradientFrom} 
+        gradientTo={section.gradientTo} 
+      />
       <Header />
       <main className="min-h-screen bg-white pt-20">
         {/* Hero Section */}
