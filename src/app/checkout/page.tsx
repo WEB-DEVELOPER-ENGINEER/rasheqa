@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, Suspense, useRef } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -35,6 +35,7 @@ function CheckoutContent() {
     email: '',
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const formStartedRef = useRef(false);
 
   useEffect(() => {
     if (!productId) {
@@ -62,6 +63,15 @@ function CheckoutContent() {
 
     fetchProduct();
   }, [productId, router]);
+
+  // Track page view and checkout initiation once product is loaded
+  useEffect(() => {
+    if (!product) return;
+    import('@/lib/analytics').then((mod) => {
+      mod.default.pageView('Checkout - ' + product.nameAr);
+      mod.default.initiateCheckout({ id: product.id, name: product.nameAr, price: product.priceAmount });
+    }).catch(() => {});
+  }, [product]);
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
@@ -99,6 +109,10 @@ function CheckoutContent() {
 
     if (!validateForm()) {
       toast.error('يرجى تصحيح الأخطاء في النموذج');
+      // Track form validation error
+      import('@/lib/analytics').then((mod) => {
+        mod.default.formError({ formId: 'checkout-form', formName: 'Checkout', errors: ['Validation failed'] });
+      }).catch(() => {});
       return;
     }
 
@@ -118,24 +132,51 @@ function CheckoutContent() {
           phone: formData.phone.replace(/\s/g, ''),
           email: formData.email.trim() || undefined,
           paymentMethod: selectedPaymentMethod,
+          sessionId: sessionStorage.getItem('analytics_session_id') || undefined,
+          utmSource: sessionStorage.getItem('utm_source') || undefined,
+          utmMedium: sessionStorage.getItem('utm_medium') || undefined,
+          utmCampaign: sessionStorage.getItem('utm_campaign') || undefined,
         }),
       });
 
       const data = await response.json();
 
       if (response.ok) {
-        router.push(`/payment-instructions/${data.orderNumber}`);
+  // Track successful form submission
+  import('@/lib/analytics').then((mod) => {
+    mod.default.formSubmit({ formId: 'checkout-form', formName: 'Checkout', success: true });
+    mod.default.pageView('Payment Instructions');
+  }).catch(() => {});
+  router.push(`/payment-instructions/${data.orderNumber}`);
       } else {
         toast.error(data.error || 'حدث خطأ في إنشاء الطلب');
+        // Track form submission failure
+        import('@/lib/analytics').then((mod) => {
+          mod.default.formError({ formId: 'checkout-form', formName: 'Checkout', errors: [data.error || 'Order creation failed'] });
+        }).catch(() => {});
       }
     } catch {
       toast.error('حدث خطأ في الاتصال بالخادم');
+      // Track network error
+      import('@/lib/analytics').then((mod) => {
+        mod.default.formError({ formId: 'checkout-form', formName: 'Checkout', errors: ['Network error'] });
+      }).catch(() => {});
     } finally {
       setSubmitting(false);
     }
   };
 
+  // Track form start when user first interacts with form
+  const trackFormStart = () => {
+    if (formStartedRef.current || !product) return;
+    formStartedRef.current = true;
+    import('@/lib/analytics').then((mod) => {
+      mod.default.formStart({ formId: 'checkout-form', formName: 'Checkout' });
+    }).catch(() => {});
+  };
+
   const handlePhoneChange = (value: string) => {
+    trackFormStart();
     // Auto-format phone number
     let formatted = value.replace(/[^0-9+]/g, '');
     
@@ -148,6 +189,11 @@ function CheckoutContent() {
     
     setFormData({ ...formData, phone: formatted });
   };
+
+  // Track payment method selection
+  useEffect(() => {
+    import('@/lib/analytics').then((mod) => mod.default.addPaymentInfo(selectedPaymentMethod)).catch(() => {});
+  }, [selectedPaymentMethod]);
 
   if (loading) {
     return (
@@ -192,7 +238,7 @@ function CheckoutContent() {
                   type="text"
                   id="fullName"
                   value={formData.fullName}
-                  onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                  onChange={(e) => { trackFormStart(); setFormData({ ...formData, fullName: e.target.value }); }}
                   className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7DD6A5] ${
                     errors.fullName ? 'border-red-500' : 'border-gray-300'
                   }`}
@@ -236,7 +282,7 @@ function CheckoutContent() {
                   type="email"
                   id="email"
                   value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  onChange={(e) => { trackFormStart(); setFormData({ ...formData, email: e.target.value }); }}
                   className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7DD6A5] ${
                     errors.email ? 'border-red-500' : 'border-gray-300'
                   }`}

@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import TrackPageView from '@/components/TrackPageView';
 
 export default function NotFound() {
   return (
     <main className="min-h-screen bg-white">
       <Header />
+      <TrackPageView pageName="404 - الصفحة غير موجودة" pageType="error" />
       
       <div className="pt-20 min-h-[60vh] flex items-center justify-center">
         <div className="text-center px-4">

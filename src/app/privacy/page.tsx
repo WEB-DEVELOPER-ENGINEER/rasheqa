@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import TrackPageView from '@/components/TrackPageView';
 
 export const metadata: Metadata = {
   title: 'سياسة الخصوصية | رشيقة',
@@ -11,6 +12,7 @@ export default function PrivacyPage() {
   return (
     <main className="min-h-screen bg-white">
       <Header />
+      <TrackPageView pageName="سياسة الخصوصية" pageType="legal" />
       
       <div className="pt-20">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">

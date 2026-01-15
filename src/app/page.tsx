@@ -10,6 +10,7 @@ import TestimonialsSection from '@/components/sections/TestimonialsSection';
 import HowItWorksSection from '@/components/sections/HowItWorksSection';
 import FAQSection from '@/components/sections/FAQSection';
 import CTASection from '@/components/sections/CTASection';
+import TrackPageView from '@/components/TrackPageView';
 import { prisma } from '@/lib/db';
 import { Product, Section } from '@/types';
 
@@ -57,6 +58,8 @@ export default async function HomePage() {
   return (
     <>
       <Header />
+      {/* Track homepage view */}
+      <TrackPageView pageName="الرئيسية - رشيقة" pageType="homepage" />
       <main id="main-content" className="min-h-screen">
         <HeroSection />
         <FeaturesSection />

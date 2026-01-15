@@ -352,14 +352,24 @@ export default function SecureInstapayQR({
                     rel="noopener noreferrer"
                     className="flex items-center gap-2 text-[#286CAF] hover:text-[#1e5289] text-sm font-medium transition-colors"
                     onClick={() => {
+                      // internal log
                       fetch('/api/analytics/log', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
                           eventType: 'INSTAPAY_LINK_CLICKED',
                           eventProperties: { orderNumber },
+                          sessionId: typeof window !== 'undefined' ? sessionStorage.getItem('analytics_session_id') : undefined,
+                          utmSource: typeof window !== 'undefined' ? sessionStorage.getItem('utm_source') : undefined,
+                          utmMedium: typeof window !== 'undefined' ? sessionStorage.getItem('utm_medium') : undefined,
+                          utmCampaign: typeof window !== 'undefined' ? sessionStorage.getItem('utm_campaign') : undefined,
                         }),
                       }).catch(console.error);
+
+                      // external pixels
+                      import('@/lib/analytics').then((mod) => {
+                        mod.default.initiateCheckout({ id: orderNumber, name: 'InstaPay', price: 0 });
+                      }).catch(() => {});
                     }}
                   >
                     <ExternalLink className="w-4 h-4" />
@@ -449,15 +459,25 @@ export default function SecureInstapayQR({
                   rel="noopener noreferrer"
                   className="mt-6 w-full py-4 bg-gradient-to-r from-[#7DD6A5] to-[#5bc48a] hover:from-[#6bc996] hover:to-[#4ab37a] text-white font-bold text-lg rounded-xl shadow-lg shadow-[#7DD6A5]/25 transition-all duration-300 flex items-center justify-center gap-2"
                   onClick={() => {
-                    // Log payment link usage
+                    // internal log
                     fetch('/api/analytics/log', {
                       method: 'POST',
                       headers: { 'Content-Type': 'application/json' },
                       body: JSON.stringify({
                         eventType: 'INSTAPAY_PAYMENT_LINK_CLICKED',
                         eventProperties: { orderNumber },
+                        sessionId: typeof window !== 'undefined' ? sessionStorage.getItem('analytics_session_id') : undefined,
+                        utmSource: typeof window !== 'undefined' ? sessionStorage.getItem('utm_source') : undefined,
+                        utmMedium: typeof window !== 'undefined' ? sessionStorage.getItem('utm_medium') : undefined,
+                        utmCampaign: typeof window !== 'undefined' ? sessionStorage.getItem('utm_campaign') : undefined,
                       }),
                     }).catch(console.error);
+
+                    // external pixels - signal begin checkout / add payment
+                    import('@/lib/analytics').then((mod) => {
+                      mod.default.initiateCheckout({ id: orderNumber, name: 'InstaPay', price: qrData?.amount || 0 });
+                      mod.default.addPaymentInfo('instapay');
+                    }).catch(() => {});
                   }}
                 >
                   <ExternalLink className="w-5 h-5" />

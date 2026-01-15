@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useEffect } from 'react';
 import FunnelHero from '@/components/funnel/FunnelHero';
 import FunnelCheckout from '@/components/funnel/FunnelCheckout';
 import FunnelProductDetails from '@/components/funnel/FunnelProductDetails';
@@ -18,9 +18,18 @@ interface FunnelPageClientProps {
 
 export default function FunnelPageClient({ funnel, product }: FunnelPageClientProps) {
   const checkoutRef = useRef<HTMLDivElement>(null);
+  // Track page view and product view
+  useEffect(() => {
+    import('@/lib/analytics').then((mod) => {
+      mod.default.pageView(funnel.heroHeadline || product.nameAr);
+      mod.default.viewContent({ id: product.id, name: product.nameAr, price: product.priceAmount });
+    }).catch(() => {});
+  }, [funnel, product]);
 
   const scrollToCheckout = () => {
     checkoutRef.current?.scrollIntoView({ behavior: 'smooth' });
+  // Track user initiating checkout from CTA
+  import('@/lib/analytics').then((mod) => mod.default.initiateCheckout({ id: product.id, name: product.nameAr, price: product.priceAmount })).catch(() => {});
   };
 
   // Parse JSON arrays safely

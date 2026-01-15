@@ -255,10 +255,6 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
                 {/* Trust badges */}
                 <div className="mt-6 pt-4 border-t border-gray-100 space-y-3">
                   <div className="flex items-center gap-3 text-sm text-gray-600">
-                    <Shield className="w-5 h-5 text-primary-500" />
-                    <span>ضمان استرجاع 30 يوم</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-sm text-gray-600">
                     <Lock className="w-5 h-5 text-primary-500" />
                     <span>دفع آمن 100%</span>
                   </div>

@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    // Log analytics event
+    // Log analytics event (include optional session and UTM from client)
     await prisma.analyticsEvent.create({
       data: {
         eventType: 'ORDER_CREATED',
@@ -91,6 +91,10 @@ export async function POST(request: NextRequest) {
           productName: product.nameAr,
           amount: product.priceAmount,
         },
+        sessionId: body.sessionId || undefined,
+        utmSource: body.utmSource || undefined,
+        utmMedium: body.utmMedium || undefined,
+        utmCampaign: body.utmCampaign || undefined,
       },
     }).catch(console.error); // Don't fail if analytics fails
 

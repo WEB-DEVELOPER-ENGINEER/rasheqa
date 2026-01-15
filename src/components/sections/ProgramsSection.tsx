@@ -279,7 +279,6 @@ export default function ProgramsSection({ products }: ProgramsSectionProps) {
           >
             {[
               { icon: Download, text: 'وصول فوري' },
-              { icon: ShieldCheck, text: 'ضمان استرجاع 30 يوم' },
               { icon: Clock, text: 'متاح مدى الحياة' },
             ].map((item, i) => (
               <div key={i} className="flex items-center gap-2 text-gray-600">
@@ -325,7 +324,6 @@ export default function ProgramsSection({ products }: ProgramsSectionProps) {
               { value: '+10,000', label: 'تحميل ناجح', icon: Download },
               { value: '5+', label: 'برنامج رقمي', icon: BookOpen },
               { value: '98%', label: 'نسبة الرضا', icon: Star },
-              { value: '100%', label: 'ضمان الاسترجاع', icon: ShieldCheck },
             ].map((stat, index) => (
               <motion.div 
                 key={index} 

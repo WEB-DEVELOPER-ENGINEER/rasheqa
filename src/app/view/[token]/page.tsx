@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import Image from 'next/image';
 import { prisma } from '@/lib/db';
 import ProtectedPdfViewer from './ProtectedPdfViewer';
+import TrackPageView from '@/components/TrackPageView';
 import { headers } from 'next/headers';
 
 interface ViewPageProps {
@@ -152,12 +153,23 @@ export default async function ViewPage({ params }: ViewPageProps) {
   }
 
   return (
-    <ProtectedPdfViewer
-      token={token}
-      productName={link.order.product.nameAr}
-      customerName={link.order.customerName}
-      deviceFingerprintHash={link.deviceFingerprintHash}
-      userAgent={userAgent}
-    />
+    <>
+      <TrackPageView 
+        pageName="عرض المحتوى" 
+        pageType="content_view" 
+        additionalData={{ 
+          product_id: link.order.product.id,
+          product_name: link.order.product.nameAr,
+          order_id: link.order.id
+        }}
+      />
+      <ProtectedPdfViewer
+        token={token}
+        productName={link.order.product.nameAr}
+        customerName={link.order.customerName}
+        deviceFingerprintHash={link.deviceFingerprintHash}
+        userAgent={userAgent}
+      />
+    </>
   );
 }

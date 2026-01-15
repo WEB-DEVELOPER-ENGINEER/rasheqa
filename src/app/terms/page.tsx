@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import TrackPageView from '@/components/TrackPageView';
 
 export const metadata: Metadata = {
   title: 'شروط الاستخدام | رشيقة',
@@ -11,6 +12,7 @@ export default function TermsPage() {
   return (
     <main className="min-h-screen bg-white">
       <Header />
+      <TrackPageView pageName="شروط الاستخدام" pageType="legal" />
       
       <div className="pt-20">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -72,13 +74,6 @@ export default function TermsPage() {
                 <li>الدفع بالبطاقة: يتم تسليم المنتج فوراً وتلقائياً على البريد الإلكتروني</li>
                 <li>الدفع عبر InstaPay: يتم تسليم المنتج عبر واتساب بعد تأكيد الدفع</li>
               </ul>
-            </section>
-
-            <section>
-              <h2 className="text-xl font-bold text-gray-900 mb-4">سياسة الاسترجاع</h2>
-              <p>
-                نقدم ضمان استرجاع المال لمدة 14 يوماً من تاريخ الشراء. للمزيد من التفاصيل، يرجى مراجعة صفحة سياسة الاسترجاع.
-              </p>
             </section>
 
             <section>

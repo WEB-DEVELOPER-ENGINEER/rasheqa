@@ -41,6 +41,10 @@ export default function PaymentSuccessHandler({ orderNumber, customerEmail }: Pa
           merchantOrderId,
           amount,
           currency,
+          sessionId: typeof window !== 'undefined' ? sessionStorage.getItem('analytics_session_id') : undefined,
+          utmSource: typeof window !== 'undefined' ? sessionStorage.getItem('utm_source') : undefined,
+          utmMedium: typeof window !== 'undefined' ? sessionStorage.getItem('utm_medium') : undefined,
+          utmCampaign: typeof window !== 'undefined' ? sessionStorage.getItem('utm_campaign') : undefined,
         }),
       })
         .then(res => res.json())
@@ -48,6 +52,10 @@ export default function PaymentSuccessHandler({ orderNumber, customerEmail }: Pa
           if (data.success) {
             setStatus('success');
             setAccessLink(data.accessLink);
+            // fire client purchase event for external pixels
+            import('@/lib/analytics').then((mod) => {
+              mod.default.purchase({ orderId: orderNumber, value: Number(amount) || 0, currency: currency || 'EGP', productId: data?.productId || '', productName: data?.productName || '' });
+            }).catch(() => {});
           } else {
             setStatus('error');
             setError(data.error || 'فشل التحقق من الدفع');

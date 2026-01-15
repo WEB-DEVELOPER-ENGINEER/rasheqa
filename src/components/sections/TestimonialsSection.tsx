@@ -50,15 +50,6 @@ const testimonials = [
     verified: true,
     program: 'تكميم بلا تكميم',
   },
-  {
-    name: 'محمد الدوسري',
-    result: 'خسر 20 كيلو',
-    duration: '4 أشهر',
-    content: 'ضمان الاسترجاع أعطاني الثقة للشراء، والنتيجة فاقت توقعاتي! برنامج شامل ومتكامل.',
-    rating: 5,
-    verified: true,
-    program: 'الحمية المائية',
-  },
 ];
 
 export default function TestimonialsSection() {

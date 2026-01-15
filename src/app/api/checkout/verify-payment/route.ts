@@ -115,6 +115,10 @@ export async function POST(request: NextRequest) {
               email: order.customerEmail,
               method: 'KASHIER_REDIRECT',
             },
+            sessionId: body.sessionId || undefined,
+            utmSource: body.utmSource || undefined,
+            utmMedium: body.utmMedium || undefined,
+            utmCampaign: body.utmCampaign || undefined,
           },
         }).catch(console.error);
       } catch (emailError) {
@@ -135,6 +139,10 @@ export async function POST(request: NextRequest) {
           currency,
           provider: 'KASHIER',
         },
+        sessionId: body.sessionId || undefined,
+        utmSource: body.utmSource || undefined,
+        utmMedium: body.utmMedium || undefined,
+        utmCampaign: body.utmCampaign || undefined,
       },
     }).catch(console.error);
 

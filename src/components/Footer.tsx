@@ -33,7 +33,6 @@ const footerLinks = {
   legal: [
     { name: 'سياسة الخصوصية', href: '/privacy' },
     { name: 'الشروط والأحكام', href: '/terms' },
-    { name: 'سياسة الاسترجاع', href: '/refund-policy' },
   ],
 };
 
@@ -46,7 +45,6 @@ const socialLinks = [
 const trustBadges = [
   { icon: Download, text: 'وصول فوري', subtext: 'خلال دقائق' },
   { icon: Star, text: 'تقييم 4.9/5', subtext: '+1,200 تقييم' },
-  { icon: CheckCircle, text: 'ضمان 30 يوم', subtext: 'استرجاع كامل' },
   { icon: Shield, text: 'دفع آمن', subtext: 'مشفر 100%' },
 ];
 

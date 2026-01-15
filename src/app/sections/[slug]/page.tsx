@@ -6,6 +6,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import StickyActionBar from '@/components/StickyActionBar';
 import SectionHeaderTheme from '@/components/SectionHeaderTheme';
+import TrackPageView from '@/components/TrackPageView';
 import { prisma } from '@/lib/db';
 import { formatPriceNumber, toEgp } from '@/lib/utils';
 import { Product, Section } from '@/types';
@@ -238,6 +239,11 @@ export default async function SectionPage({ params, searchParams }: SectionPageP
       <SectionHeaderTheme 
         gradientFrom={section.gradientFrom} 
         gradientTo={section.gradientTo} 
+      />
+      <TrackPageView 
+        pageName={section.nameAr} 
+        pageType="section" 
+        additionalData={{ section_id: section.id, section_slug: section.slug }}
       />
       <Header />
       <main className="min-h-screen bg-white pt-20">

@@ -3,6 +3,8 @@ import { Cairo, Inter } from "next/font/google";
 import { Toaster } from "react-hot-toast";
 import ScrollHandler from "@/components/ScrollHandler";
 import { HeaderThemeProvider } from "@/components/HeaderThemeProvider";
+import AnalyticsLoader from '@/components/AnalyticsLoader';
+import RouteTracker from '@/components/RouteTracker';
 import "./globals.css";
 
 const cairo = Cairo({
@@ -73,8 +75,21 @@ export default function RootLayout({
         className={`${cairo.variable} ${inter.variable} antialiased bg-white text-gray-900`}
         style={{ fontFamily: "'Cairo', 'Inter', Arial, sans-serif" }}
       >
+        {/* Google Tag Manager (noscript) - immediately after opening body tag */}
+        {process.env.NEXT_PUBLIC_GTM_ID && (
+          <noscript>
+            <iframe
+              src={`https://www.googletagmanager.com/ns.html?id=${process.env.NEXT_PUBLIC_GTM_ID}`}
+              height="0"
+              width="0"
+              style={{ display: 'none', visibility: 'hidden' }}
+            />
+          </noscript>
+        )}
         <HeaderThemeProvider>
           <ScrollHandler />
+          <AnalyticsLoader />
+          <RouteTracker />
           {children}
           <Toaster 
             position="top-center"

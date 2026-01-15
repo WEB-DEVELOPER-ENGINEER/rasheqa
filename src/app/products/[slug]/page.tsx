@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import TrackProductView from '@/components/TrackProductView';
 import { prisma } from '@/lib/db';
 import { formatPriceNumber, toEgp } from '@/lib/utils';
 import { Product } from '@/types';
@@ -62,6 +63,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
   return (
     <main className="min-h-screen bg-white">
       <Header />
+      {/* Client-side tracking for pixel and internal analytics */}
+      <TrackProductView id={product.id} name={product.nameAr} price={product.priceAmount} />
       
       <div className="pt-20">
         {/* Breadcrumb */}

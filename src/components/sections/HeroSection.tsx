@@ -24,7 +24,6 @@ const stats = [
 ];
 
 const trustMarkers = [
-  { icon: ShieldCheck, text: 'ضمان استرجاع 30 يوم' },
   { icon: Download, text: 'تحميل فوري' },
   { icon: Clock, text: 'وصول مدى الحياة' },
 ];

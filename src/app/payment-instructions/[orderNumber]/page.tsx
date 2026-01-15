@@ -6,6 +6,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import PaymentMethodSelector from '@/components/payment/PaymentMethodSelector';
 import PaymentSuccessHandler from '@/components/payment/PaymentSuccessHandler';
+import TrackPageView from '@/components/TrackPageView';
 import { prisma } from '@/lib/db';
 import { formatPriceNumber, getWhatsAppLink } from '@/lib/utils';
 
@@ -49,6 +50,16 @@ export default async function PaymentInstructionsPage({ params }: PaymentInstruc
   return (
     <main className="min-h-screen bg-white">
       <Header />
+      <TrackPageView 
+        pageName="تعليمات الدفع" 
+        pageType="checkout" 
+        additionalData={{ 
+          order_number: order.orderNumber, 
+          product_id: order.product.id,
+          product_name: order.product.nameAr,
+          value: order.total
+        }}
+      />
       
       <div className="pt-20">
         {/* Breadcrumb */}
@@ -130,10 +141,6 @@ export default async function PaymentInstructionsPage({ params }: PaymentInstruc
               <li className="flex items-start gap-2">
                 <span className="text-blue-600">•</span>
                 <span>رابط الوصول سيعمل على <strong>جهاز واحد فقط</strong></span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-blue-600">•</span>
-                <span>لديك <strong>ضمان استرجاع المال لمدة 14 يوم</strong></span>
               </li>
             </ul>
           </div>
