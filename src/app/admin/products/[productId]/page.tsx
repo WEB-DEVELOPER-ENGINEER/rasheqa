@@ -48,13 +48,14 @@ interface Product {
   category: string;
 }
 
-const categories = [
-  { value: 'weight-loss', label: 'برامج إنقاص الوزن' },
-  { value: 'healthy-lifestyle', label: 'أدلة الحياة الصحية' },
-  { value: 'recipes', label: 'كتب الوصفات' },
-  { value: 'energy', label: 'برامج الطاقة والنشاط' },
-  { value: 'natural', label: 'التغذية الطبيعية' },
-  { value: 'educational', label: 'الكتيبات التعليمية' },
+interface Section {
+  id: string;
+  slug: string;
+  nameAr: string;
+}
+
+// Fallback categories in case no sections exist in the database
+const fallbackCategories = [
   { value: 'general', label: 'عام' },
 ];
 
@@ -66,6 +67,7 @@ export default function EditProductPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [product, setProduct] = useState<Product | null>(null);
+  const [sections, setSections] = useState<Section[]>([]);
   
   // Form states
   const [formData, setFormData] = useState({
@@ -143,6 +145,27 @@ export default function EditProductPage() {
   useEffect(() => {
     fetchProduct();
   }, [fetchProduct]);
+
+  // Fetch sections from database
+  useEffect(() => {
+    const fetchSections = async () => {
+      try {
+        const response = await fetch('/api/sections?products=false');
+        if (response.ok) {
+          const data = await response.json();
+          setSections(Array.isArray(data) ? data : []);
+        }
+      } catch (error) {
+        console.error('Failed to fetch sections:', error);
+      }
+    };
+    fetchSections();
+  }, []);
+
+  // Get categories list - use sections from DB or fallback
+  const categories = sections.length > 0 
+    ? sections.map(s => ({ value: s.slug, label: s.nameAr }))
+    : fallbackCategories;
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>

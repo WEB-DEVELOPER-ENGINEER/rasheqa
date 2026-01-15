@@ -19,7 +19,7 @@ export async function GET() {
             nameAr: true,
             slug: true,
             coverImageUrl: true,
-            priceInCents: true,
+            priceAmount: true,
           }
         }
       },

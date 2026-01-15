@@ -18,6 +18,8 @@ interface Product {
   coverImageUrl: string | null;
 }
 
+type PaymentMethod = 'instapay' | 'card';
+
 function CheckoutContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -26,6 +28,7 @@ function CheckoutContent() {
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethod>('card');
   const [formData, setFormData] = useState({
     fullName: '',
     phone: '',
@@ -76,7 +79,14 @@ function CheckoutContent() {
       newErrors.phone = 'يرجى إدخال رقم هاتف مصري صحيح (مثال: +201234567890)';
     }
 
-    if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    // Email is required for card payments (Kashier)
+    if (selectedPaymentMethod === 'card') {
+      if (!formData.email.trim()) {
+        newErrors.email = 'البريد الإلكتروني مطلوب للدفع بالبطاقة';
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+        newErrors.email = 'البريد الإلكتروني غير صحيح';
+      }
+    } else if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       newErrors.email = 'البريد الإلكتروني غير صحيح';
     }
 
@@ -216,10 +226,10 @@ function CheckoutContent() {
                 </p>
               </div>
 
-              {/* Email (Optional) */}
+              {/* Email */}
               <div>
                 <label htmlFor="email" className="block text-gray-700 font-medium mb-2">
-                  البريد الإلكتروني (اختياري)
+                  البريد الإلكتروني {selectedPaymentMethod === 'card' ? <span className="text-red-500">*</span> : <span className="text-gray-400">(اختياري)</span>}
                 </label>
                 <input
                   type="email"
@@ -235,6 +245,98 @@ function CheckoutContent() {
                 {errors.email && (
                   <p className="mt-1 text-red-500 text-sm">{errors.email}</p>
                 )}
+                {selectedPaymentMethod === 'card' && (
+                  <p className="mt-1 text-[#286CAF] text-sm flex items-center gap-1">
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    سيتم إرسال رابط المنتج تلقائياً على هذا البريد فور اكتمال الدفع
+                  </p>
+                )}
+              </div>
+
+              {/* Payment Method Selection */}
+              <div>
+                <label className="block text-gray-700 font-medium mb-3">
+                  طريقة الدفع <span className="text-red-500">*</span>
+                </label>
+                <div className="grid grid-cols-2 gap-3">
+                  {/* Card Payment Option */}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPaymentMethod('card')}
+                    className={`p-4 rounded-xl border-2 transition-all text-right ${
+                      selectedPaymentMethod === 'card'
+                        ? 'border-[#7DD6A5] bg-[#7DD6A5]/5'
+                        : 'border-gray-200 hover:border-gray-300'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
+                        selectedPaymentMethod === 'card' ? 'bg-[#7DD6A5]' : 'bg-gray-100'
+                      }`}>
+                        <svg 
+                          className={`w-5 h-5 ${selectedPaymentMethod === 'card' ? 'text-white' : 'text-gray-500'}`} 
+                          fill="none" 
+                          viewBox="0 0 24 24" 
+                          stroke="currentColor"
+                        >
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                        </svg>
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-gray-900 text-sm">بطاقة ائتمان</h4>
+                        <p className="text-xs text-gray-500">Visa / Mastercard</p>
+                      </div>
+                    </div>
+                    {selectedPaymentMethod === 'card' && (
+                      <div className="mt-2 flex items-center gap-1 text-[#7DD6A5] text-xs">
+                        <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                        </svg>
+                        <span>تسليم فوري تلقائي</span>
+                      </div>
+                    )}
+                  </button>
+
+                  {/* InstaPay Option */}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPaymentMethod('instapay')}
+                    className={`p-4 rounded-xl border-2 transition-all text-right ${
+                      selectedPaymentMethod === 'instapay'
+                        ? 'border-[#286CAF] bg-[#286CAF]/5'
+                        : 'border-gray-200 hover:border-gray-300'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
+                        selectedPaymentMethod === 'instapay' ? 'bg-[#286CAF]' : 'bg-gray-100'
+                      }`}>
+                        <svg 
+                          className={`w-5 h-5 ${selectedPaymentMethod === 'instapay' ? 'text-white' : 'text-gray-500'}`} 
+                          fill="none" 
+                          viewBox="0 0 24 24" 
+                          stroke="currentColor"
+                        >
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                        </svg>
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-gray-900 text-sm">InstaPay</h4>
+                        <p className="text-xs text-gray-500">محفظة إلكترونية</p>
+                      </div>
+                    </div>
+                    {selectedPaymentMethod === 'instapay' && (
+                      <div className="mt-2 flex items-center gap-1 text-[#286CAF] text-xs">
+                        <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                        </svg>
+                        <span>تم الاختيار</span>
+                      </div>
+                    )}
+                  </button>
+                </div>
               </div>
 
               {/* Terms */}
@@ -269,17 +371,37 @@ function CheckoutContent() {
               </button>
             </form>
 
-            {/* Payment Methods */}
-            <div className="mt-8 p-6 bg-[#286CAF]/5 rounded-xl">
+            {/* Payment Methods Info */}
+            <div className="mt-8 p-6 bg-gradient-to-br from-[#286CAF]/5 to-[#7DD6A5]/5 rounded-xl border border-gray-100">
               <h3 className="font-bold text-gray-900 mb-4">طرق الدفع المتاحة</h3>
-              <div className="flex items-center gap-4">
-                <div className="bg-white p-3 rounded-lg border border-gray-200">
-                  <span className="font-medium text-[#286CAF]">Instapay</span>
+              <div className="flex items-center gap-3 flex-wrap">
+                <div className="bg-white px-4 py-2 rounded-lg border border-gray-200 flex items-center gap-2">
+                  <svg className="w-5 h-5 text-[#7DD6A5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                  </svg>
+                  <span className="font-medium text-gray-700">Visa / Mastercard</span>
+                </div>
+                <div className="bg-white px-4 py-2 rounded-lg border border-gray-200 flex items-center gap-2">
+                  <svg className="w-5 h-5 text-[#286CAF]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                  </svg>
+                  <span className="font-medium text-gray-700">InstaPay</span>
                 </div>
               </div>
-              <p className="mt-3 text-gray-600 text-sm">
-                الدفع عبر تحويل Instapay لأي محفظة إلكترونية
-              </p>
+              <div className="mt-4 space-y-2">
+                <p className="text-gray-600 text-sm flex items-center gap-2">
+                  <svg className="w-4 h-4 text-[#7DD6A5] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                  <span><strong>بطاقة ائتمان:</strong> تسليم فوري تلقائي على البريد الإلكتروني</span>
+                </p>
+                <p className="text-gray-600 text-sm flex items-center gap-2">
+                  <svg className="w-4 h-4 text-[#286CAF] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span><strong>InstaPay:</strong> تسليم عبر واتساب بعد تأكيد الدفع</span>
+                </p>
+              </div>
             </div>
           </div>
 
@@ -347,9 +469,9 @@ function CheckoutContent() {
               <div className="mt-8 space-y-4">
                 <div className="flex items-center gap-3 text-gray-600">
                   <svg className="w-5 h-5 text-[#7DD6A5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                   </svg>
-                  <span>تسليم خلال 6 ساعات كحد أقصى</span>
+                  <span>دفع آمن ومشفر 100%</span>
                 </div>
                 <div className="flex items-center gap-3 text-gray-600">
                   <svg className="w-5 h-5 text-[#7DD6A5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">

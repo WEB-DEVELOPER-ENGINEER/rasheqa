@@ -29,7 +29,7 @@ export default function PrivacyPage() {
             <section>
               <h2 className="text-xl font-bold text-gray-900 mb-4">المعلومات التي نجمعها</h2>
               <ul className="list-disc pr-6 space-y-2">
-                <li><strong>معلومات الاتصال:</strong> الاسم، رقم الهاتف، البريد الإلكتروني (اختياري)</li>
+                <li><strong>معلومات الاتصال:</strong> الاسم، رقم الهاتف، البريد الإلكتروني</li>
                 <li><strong>معلومات الطلب:</strong> تفاصيل المنتجات المشتراة، تاريخ الطلب، المبلغ المدفوع</li>
                 <li><strong>معلومات الجهاز:</strong> نوع الجهاز، المتصفح، عنوان IP لأغراض الأمان وحماية المحتوى</li>
                 <li><strong>معلومات الاستخدام:</strong> كيفية تفاعلك مع موقعنا ومحتوانا</li>

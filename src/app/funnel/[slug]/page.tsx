@@ -53,6 +53,7 @@ export default async function FunnelPage({ params }: FunnelPageProps) {
   const product = funnel.product;
   const transformedFunnel = {
     ...funnel,
+    heroBgType: funnel.heroBgType as 'gradient' | 'image' | 'video',
     heroImages: funnel.heroImages as Array<{ url: string; alt: string; priority?: boolean }> | null,
     benefitsList: funnel.benefitsList as Array<{ icon: string; title: string; description: string }> | null,
     testimonials: funnel.testimonials as Array<{ name: string; avatar?: string; quote: string; rating?: number; location?: string; verified?: boolean }> | null,

@@ -1,4 +1,5 @@
 import { Resend } from 'resend';
+import { isSmtpConfigured, sendSmtpEmail } from './smtp';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -9,12 +10,26 @@ interface EmailData {
 }
 
 /**
- * Send an email using Resend
+ * Send an email using SMTP if configured, otherwise Resend
  */
 export async function sendEmail({ to, subject, html }: EmailData): Promise<{ success: boolean; error?: string }> {
+  const from = process.env.FROM_EMAIL || 'Rasheqa <info@rasheqa.shop>';
+
+  // Prefer SMTP if configured
+  if (isSmtpConfigured()) {
+    try {
+      await sendSmtpEmail({ from, to, subject, html });
+      return { success: true };
+    } catch (err) {
+      console.error('SMTP email send failed:', err);
+      return { success: false, error: 'Failed to send email via SMTP' };
+    }
+  }
+
+  // Fallback to Resend
   try {
     const { error } = await resend.emails.send({
-      from: process.env.FROM_EMAIL || 'Rasheqa <info@rasheqa.shop>',
+      from,
       to,
       subject,
       html,
@@ -72,7 +87,9 @@ export async function sendOrderConfirmation(
     <div class="content">
       <h2>✅ تم استلام طلبك بنجاح!</h2>
       <p>مرحباً ${orderData.customerName}،</p>
-      <p>شكراً لثقتك بنا! تم استلام طلبك وسنقوم بمراجعة الدفع وإرسال رابط الوصول خلال 6 ساعات كحد أقصى.</p>
+      <p>شكراً لثقتك بنا! تم استلام طلبك بنجاح.</p>
+      <p><strong>الدفع بالبطاقة:</strong> سيتم إرسال رابط الوصول تلقائياً على بريدك الإلكتروني فور اكتمال الدفع.</p>
+      <p><strong>InstaPay:</strong> أرسل إيصال الدفع على واتساب لاستلام رابط الوصول.</p>
       
       <div class="order-box">
         <div class="order-detail">

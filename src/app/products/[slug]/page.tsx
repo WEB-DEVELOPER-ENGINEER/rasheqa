@@ -183,8 +183,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 <div className="flex items-center gap-3 bg-gray-50 p-4 rounded-xl">
                   <span className="text-2xl">⚡</span>
                   <div>
-                    <div className="font-semibold text-gray-900">تسليم سريع</div>
-                    <div className="text-sm text-gray-500">خلال 6 ساعات كحد أقصى</div>
+                    <div className="font-semibold text-gray-900">تسليم فوري</div>
+                    <div className="text-sm text-gray-500">تلقائي للدفع بالبطاقة</div>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 bg-gray-50 p-4 rounded-xl">
@@ -249,7 +249,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
               <div className="bg-white border border-gray-200 rounded-xl p-6">
                 <h3 className="font-bold text-gray-900 mb-2">كيف سأستلم المنتج؟</h3>
                 <p className="text-gray-600">
-                  بعد إتمام عملية الشراء والدفع عبر Instapay، ستستلم رسالة واتساب تحتوي على رابط الوصول الآمن خلال 6 ساعات كحد أقصى.
+                  <strong>الدفع بالبطاقة:</strong> ستستلم رابط الوصول فوراً وتلقائياً على بريدك الإلكتروني.
+                  <br />
+                  <strong>InstaPay:</strong> أرسل إيصال الدفع على واتساب وستستلم الرابط بعد التأكيد.
                 </p>
               </div>
               <div className="bg-white border border-gray-200 rounded-xl p-6">

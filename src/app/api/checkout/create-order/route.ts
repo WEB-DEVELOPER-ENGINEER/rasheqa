@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { generateOrderNumber } from '@/lib/utils';
-import { checkoutSchema } from '@/lib/validation';
+import { checkoutSchema, formatPhoneNumber } from '@/lib/validation';
 
 export async function POST(request: NextRequest) {
   try {
@@ -16,7 +16,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { productId, fullName, phone } = validation.data;
+    const { productId, fullName, phone, email } = validation.data;
+    const formattedPhone = formatPhoneNumber(phone);
 
     // Get product
     const product = await prisma.product.findUnique({
@@ -33,7 +34,7 @@ export async function POST(request: NextRequest) {
     // Check for existing pending order with same phone and product
     const existingOrder = await prisma.order.findFirst({
       where: {
-        customerPhone: phone,
+        customerPhone: formattedPhone,
         productId: productId,
         paymentStatus: 'PENDING_PAYMENT',
         createdAt: {
@@ -63,8 +64,9 @@ export async function POST(request: NextRequest) {
     const order = await prisma.order.create({
       data: {
         orderNumber,
-        customerPhone: phone,
+        customerPhone: formattedPhone,
         customerName: fullName,
+        customerEmail: email || null,
         productId: product.id,
         productNameSnapshot: product.nameAr,
         subtotal: product.priceAmount,

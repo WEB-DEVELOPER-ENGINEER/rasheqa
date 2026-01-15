@@ -54,6 +54,7 @@ model Product {
   // Relations
   orders          Order[]
   funnel          ProductFunnel?
+  sections        SectionProduct[]
   
   @@index([isActive, displayOrder])
   @@map("products")
@@ -67,6 +68,7 @@ model Order {
   // Customer Info
   customerPhone   String      @map("customer_phone")
   customerName    String      @map("customer_name")
+  customerEmail   String?     @map("customer_email")
   customerCountry String?     @map("customer_country")
   
   // Product Snapshot
@@ -359,6 +361,69 @@ model AdminUser {
   @@map("admin_users")
 }
 
+// Sections Table - Dynamic Categories/Sections Management
+model Section {
+  id              String   @id @default(uuid())
+  slug            String   @unique
+  isActive        Boolean  @default(true) @map("is_active")
+  displayOrder    Int      @default(0) @map("display_order")
+  
+  // Arabic Content
+  nameAr          String   @map("name_ar")
+  nameEn          String?  @map("name_en")
+  descriptionAr   String?  @map("description_ar") @db.Text
+  descriptionEn   String?  @map("description_en") @db.Text
+  
+  // Visual Identity
+  iconName        String?  @map("icon_name") // Lucide icon name
+  iconColor       String?  @map("icon_color") // Hex color
+  gradientFrom    String?  @map("gradient_from") // Hex color
+  gradientTo      String?  @map("gradient_to") // Hex color
+  bgColor         String?  @map("bg_color") // Background color for cards
+  coverImageUrl   String?  @map("cover_image_url")
+  
+  // Badge/Labels
+  badgeText       String?  @map("badge_text") // e.g., "الأكثر طلباً"
+  badgeColor      String?  @map("badge_color") // Badge background color
+  
+  // SEO
+  metaTitleAr     String?  @map("meta_title_ar")
+  metaDescAr      String?  @map("meta_desc_ar") @db.Text
+  ogImage         String?  @map("og_image")
+  
+  // Display Settings
+  showOnHomepage  Boolean  @default(true) @map("show_on_homepage")
+  showProductCount Boolean @default(true) @map("show_product_count")
+  featuresListAr  Json?    @map("features_list_ar") // Array of feature strings
+  
+  // Timestamps
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+  
+  // Relations
+  products        SectionProduct[]
+  
+  @@index([isActive, displayOrder])
+  @@map("sections")
+}
+
+// Section-Product Many-to-Many Relationship
+model SectionProduct {
+  id              String   @id @default(uuid())
+  sectionId       String   @map("section_id")
+  productId       String   @map("product_id")
+  displayOrder    Int      @default(0) @map("display_order")
+  
+  section         Section  @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  product         Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  
+  createdAt       DateTime @default(now()) @map("created_at")
+  
+  @@unique([sectionId, productId])
+  @@index([sectionId, displayOrder])
+  @@map("section_products")
+}
+
 // Enums
 enum PaymentStatus {
   PENDING_PAYMENT
@@ -379,4 +444,16 @@ enum ViolationType {
   DEVICE_MISMATCH
   EXPIRED_LINK
   INACTIVE_LINK
+}
+
+// Webhook Events Table - Idempotency Tracking for Payment Webhooks
+model WebhookEvent {
+  id               String   @id @default(uuid())
+  provider         String   // e.g. KASHIER
+  providerEventId  String   @map("provider_event_id") // e.g. transactionId
+  payload          String   @db.Text
+  processedAt      DateTime @default(now()) @map("processed_at")
+
+  @@unique([provider, providerEventId])
+  @@map("webhook_events")
 }

@@ -14,25 +14,51 @@ import {
   Heart,
   Sparkles,
   Phone,
-  ArrowLeft
+  ArrowLeft,
+  Apple,
+  Scale,
+  Leaf,
+  Activity,
+  Target,
+  Flame,
+  Coffee,
+  Dumbbell,
+  type LucideIcon
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { Button } from '@/components/ui/button';
 
+// Map icon names to Lucide components
+const iconMap: Record<string, LucideIcon> = {
+  Sparkles,
+  BookOpen,
+  Utensils,
+  Salad,
+  Heart,
+  Apple,
+  Scale,
+  Leaf,
+  Activity,
+  Target,
+  Flame,
+  Coffee,
+  Dumbbell,
+};
+
+interface Section {
+  id: string;
+  slug: string;
+  nameAr: string;
+  iconName: string | null;
+}
+
 const navigation = {
   main: [
     { name: 'الرئيسية', href: '/' },
-    { name: 'البرامج', href: '#programs' },
-    { name: 'المميزات', href: '#features' },
-    { name: 'كيف يعمل', href: '#how-it-works' },
-    { name: 'الأسئلة الشائعة', href: '#faq' },
-  ],
-  products: [
-    { name: 'برامج إنقاص الوزن', href: '/products?category=weight-loss', icon: Sparkles },
-    { name: 'وصفات صحية', href: '/products?category=recipes', icon: Utensils },
-    { name: 'أنظمة غذائية', href: '/products?category=diet-plans', icon: Salad },
-    { name: 'دليل التغذية', href: '/products?category=nutrition-guides', icon: BookOpen },
-    { name: 'نمط الحياة الصحي', href: '/products?category=lifestyle', icon: Heart },
+    { name: 'البرامج', href: '/#programs' },
+    { name: 'المميزات', href: '/#features' },
+    { name: 'كيف يعمل', href: '/#how-it-works' },
+    { name: 'الأسئلة الشائعة', href: '/#faq' },
   ],
 };
 
@@ -40,6 +66,7 @@ export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProductsOpen, setIsProductsOpen] = useState(false);
+  const [sections, setSections] = useState<Section[]>([]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -48,6 +75,23 @@ export default function Header() {
 
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Fetch sections from API
+  useEffect(() => {
+    const fetchSections = async () => {
+      try {
+        const response = await fetch('/api/sections?products=false');
+        if (response.ok) {
+          const data = await response.json();
+          // API returns array directly, not { sections: [...] }
+          setSections(Array.isArray(data) ? data : []);
+        }
+      } catch (error) {
+        console.error('Failed to fetch sections:', error);
+      }
+    };
+    fetchSections();
   }, []);
 
   // Handle body scroll lock when mobile menu is open
@@ -61,6 +105,14 @@ export default function Header() {
       document.body.style.overflow = '';
     };
   }, [isMobileMenuOpen]);
+
+  // Helper to get icon component
+  const getIcon = (iconName: string | null): LucideIcon => {
+    if (iconName && iconMap[iconName]) {
+      return iconMap[iconName];
+    }
+    return Sparkles; // Default icon
+  };
 
   return (
     <>
@@ -169,30 +221,40 @@ export default function Header() {
                       className="absolute top-full right-0 mt-2 w-72 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden"
                     >
                       <div className="p-3">
-                        {navigation.products.map((item, index) => (
-                          <motion.div
-                            key={item.name}
-                            initial={{ opacity: 0, x: -10 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay: index * 0.05 }}
-                          >
-                            <Link
-                              href={item.href}
-                              className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 hover:bg-gradient-to-l hover:from-primary-50 hover:to-transparent hover:text-primary-700 transition-all duration-200 group"
-                            >
-                              <div className="w-10 h-10 rounded-xl bg-primary-100 flex items-center justify-center group-hover:bg-primary-200 transition-colors">
-                                <item.icon className="w-5 h-5 text-primary-600" />
-                              </div>
-                              <span className="font-medium">{item.name}</span>
-                            </Link>
-                          </motion.div>
-                        ))}
+                        {sections.length > 0 ? (
+                          sections.map((section, index) => {
+                            const IconComponent = getIcon(section.iconName);
+                            return (
+                              <motion.div
+                                key={section.id}
+                                initial={{ opacity: 0, x: -10 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ delay: index * 0.05 }}
+                              >
+                                <Link
+                                  href={`/sections/${section.slug}`}
+                                  className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 hover:bg-gradient-to-l hover:from-primary-50 hover:to-transparent hover:text-primary-700 transition-all duration-200 group"
+                                >
+                                  <div className="w-10 h-10 rounded-xl bg-primary-100 flex items-center justify-center group-hover:bg-primary-200 transition-colors">
+                                    <IconComponent className="w-5 h-5 text-primary-600" />
+                                  </div>
+                                  <span className="font-medium">{section.nameAr}</span>
+                                </Link>
+                              </motion.div>
+                            );
+                          })
+                        ) : (
+                          <div className="px-4 py-6 text-center text-gray-500">
+                            <Sparkles className="w-8 h-8 mx-auto mb-2 text-gray-300" />
+                            <p className="text-sm">لا توجد أقسام متاحة</p>
+                          </div>
+                        )}
                       </div>
                       
                       {/* Dropdown footer */}
                       <div className="p-3 bg-gray-50 border-t border-gray-100">
                         <Link
-                          href="#programs"
+                          href="/#programs"
                           className="flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-xl transition-colors"
                         >
                           <span>تصفح جميع البرامج</span>
@@ -217,7 +279,7 @@ export default function Header() {
                     : "text-white hover:text-white hover:bg-white/20"
                 )}
               >
-                <Link href="#programs">جميع البرامج</Link>
+                <Link href="/#programs">جميع البرامج</Link>
               </Button>
               <Button
                 asChild
@@ -228,7 +290,7 @@ export default function Header() {
                     : "bg-white text-secondary-700 hover:bg-white/90 shadow-white/20"
                 )}
               >
-                <Link href="#programs" className="flex items-center gap-2">
+                <Link href="/#programs" className="flex items-center gap-2">
                   <Download className="w-4 h-4" />
                   <span>ابدأ الآن</span>
                 </Link>
@@ -283,6 +345,42 @@ export default function Header() {
                     </Link>
                   </motion.div>
                 ))}
+
+                {/* Mobile Sections */}
+                {sections.length > 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: navigation.main.length * 0.05 }}
+                    className="pt-4 border-t border-gray-100"
+                  >
+                    <p className="px-4 py-2 text-sm font-semibold text-gray-500">الأقسام</p>
+                    <div className="space-y-1">
+                      {sections.map((section, index) => {
+                        const IconComponent = getIcon(section.iconName);
+                        return (
+                          <motion.div
+                            key={section.id}
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: (navigation.main.length + index + 1) * 0.05 }}
+                          >
+                            <Link
+                              href={`/sections/${section.slug}`}
+                              onClick={() => setIsMobileMenuOpen(false)}
+                              className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium"
+                            >
+                              <div className="w-8 h-8 rounded-lg bg-primary-100 flex items-center justify-center">
+                                <IconComponent className="w-4 h-4 text-primary-600" />
+                              </div>
+                              {section.nameAr}
+                            </Link>
+                          </motion.div>
+                        );
+                      })}
+                    </div>
+                  </motion.div>
+                )}
                 
                 {/* Mobile CTA */}
                 <motion.div
@@ -292,7 +390,7 @@ export default function Header() {
                   className="pt-4 border-t border-gray-100"
                 >
                   <Link
-                    href="#programs"
+                    href="/#programs"
                     onClick={() => setIsMobileMenuOpen(false)}
                     className="flex items-center justify-center gap-2 w-full px-6 py-4 bg-primary-500 hover:bg-primary-600 text-white font-bold rounded-xl transition-colors"
                   >

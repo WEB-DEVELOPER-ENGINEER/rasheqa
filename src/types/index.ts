@@ -202,3 +202,71 @@ export interface ProductFormData {
   isActive: boolean;
   displayOrder: number;
 }
+
+// Section types
+export interface Section {
+  id: string;
+  slug: string;
+  isActive: boolean;
+  displayOrder: number;
+  nameAr: string;
+  nameEn: string | null;
+  descriptionAr: string | null;
+  descriptionEn: string | null;
+  iconName: string | null;
+  iconColor: string | null;
+  gradientFrom: string | null;
+  gradientTo: string | null;
+  bgColor: string | null;
+  coverImageUrl: string | null;
+  badgeText: string | null;
+  badgeColor: string | null;
+  metaTitleAr: string | null;
+  metaDescAr: string | null;
+  ogImage: string | null;
+  showOnHomepage: boolean;
+  showProductCount: boolean;
+  featuresListAr: string[] | null;
+  createdAt: Date;
+  updatedAt: Date;
+  products?: SectionProduct[];
+  _count?: { products: number };
+}
+
+export interface SectionProduct {
+  id: string;
+  sectionId: string;
+  productId: string;
+  displayOrder: number;
+  createdAt: Date;
+  section?: Section;
+  product?: Product;
+}
+
+export interface SectionWithProducts extends Section {
+  products: (SectionProduct & { product: Product })[];
+}
+
+export interface SectionFormData {
+  slug: string;
+  nameAr: string;
+  nameEn?: string;
+  descriptionAr?: string;
+  descriptionEn?: string;
+  iconName?: string;
+  iconColor?: string;
+  gradientFrom?: string;
+  gradientTo?: string;
+  bgColor?: string;
+  coverImageUrl?: string;
+  badgeText?: string;
+  badgeColor?: string;
+  metaTitleAr?: string;
+  metaDescAr?: string;
+  ogImage?: string;
+  showOnHomepage?: boolean;
+  showProductCount?: boolean;
+  featuresListAr?: string[];
+  isActive?: boolean;
+  displayOrder?: number;
+}

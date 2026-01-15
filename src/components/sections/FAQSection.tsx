@@ -2,18 +2,18 @@
 
 import { useRef, useState } from 'react';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
-import { ChevronDown, HelpCircle, Download, CreditCard, RefreshCw, Shield, Smartphone, Clock, MessageCircle, CheckCircle } from 'lucide-react';
+import { ChevronDown, HelpCircle, Download, CreditCard, Clock, MessageCircle, CheckCircle } from 'lucide-react';
 
 const faqs = [
   {
     question: 'كيف أستلم البرنامج بعد الشراء؟',
-    answer: 'بعد إتمام عملية الدفع، ستتلقى رابط التحميل مباشرة على بريدك الإلكتروني أو الواتساب خلال دقائق. يمكنك فتح البرنامج فورًا والبدء في استخدامه. العملية سهلة وسريعة!',
+    answer: 'عند الدفع بالبطاقة: ستتلقى رابط المنتج فوراً وتلقائياً على بريدك الإلكتروني. عند الدفع عبر InstaPay: ستتلقى الرابط على واتساب بعد تأكيد الدفع. العملية سهلة وسريعة!',
     icon: Download,
     color: 'bg-primary-100 text-primary-600',
   },
   {
     question: 'ما هي طرق الدفع المتاحة؟',
-    answer: 'نقبل الدفع عبر المحافظ الإلكترونية وانستاباي. جميع طرق الدفع آمنة ومشفرة.',
+    answer: 'نقبل الدفع عبر بطاقات الائتمان (Visa/Mastercard) والمحافظ الإلكترونية (InstaPay). الدفع بالبطاقة يوفر تسليماً فورياً تلقائياً. جميع طرق الدفع آمنة ومشفرة.',
     icon: CreditCard,
     color: 'bg-secondary-100 text-secondary-600',
   },

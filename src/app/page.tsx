@@ -3,6 +3,7 @@ import Footer from '@/components/Footer';
 import StickyActionBar from '@/components/StickyActionBar';
 import HeroSection from '@/components/sections/HeroSection';
 import CategoriesSection from '@/components/sections/CategoriesSection';
+import DynamicCategoriesSection from '@/components/sections/DynamicCategoriesSection';
 import ProgramsSection from '@/components/sections/ProgramsSection';
 import FeaturesSection from '@/components/sections/FeaturesSection';
 import TestimonialsSection from '@/components/sections/TestimonialsSection';
@@ -10,7 +11,7 @@ import HowItWorksSection from '@/components/sections/HowItWorksSection';
 import FAQSection from '@/components/sections/FAQSection';
 import CTASection from '@/components/sections/CTASection';
 import { prisma } from '@/lib/db';
-import { Product } from '@/types';
+import { Product, Section } from '@/types';
 
 async function getProducts(): Promise<Product[]> {
   try {
@@ -25,8 +26,33 @@ async function getProducts(): Promise<Product[]> {
   }
 }
 
+async function getSections(): Promise<Section[]> {
+  try {
+    const sections = await prisma.section.findMany({
+      where: { 
+        isActive: true,
+        showOnHomepage: true,
+      },
+      orderBy: { displayOrder: 'asc' },
+      include: {
+        _count: { select: { products: true } },
+      },
+    });
+    return sections as Section[];
+  } catch (error) {
+    console.error('Error fetching sections:', error);
+    return [];
+  }
+}
+
 export default async function HomePage() {
-  const products = await getProducts();
+  const [products, sections] = await Promise.all([
+    getProducts(),
+    getSections(),
+  ]);
+
+  // Use dynamic sections if available, otherwise fall back to static
+  const hasDynamicSections = sections.length > 0;
 
   return (
     <>
@@ -37,7 +63,11 @@ export default async function HomePage() {
         <ProgramsSection products={products} />
         <HowItWorksSection />
         <TestimonialsSection />
-        <CategoriesSection />
+        {hasDynamicSections ? (
+          <DynamicCategoriesSection sections={sections} />
+        ) : (
+          <CategoriesSection />
+        )}
         <FAQSection />
         <CTASection />
       </main>

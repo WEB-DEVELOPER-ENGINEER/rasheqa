@@ -68,9 +68,9 @@ export default function TermsPage() {
               <h2 className="text-xl font-bold text-gray-900 mb-4">الدفع والأسعار</h2>
               <ul className="list-disc pr-6 space-y-2">
                 <li>جميع الأسعار بالجنيه المصري (EGP)</li>
-                <li>الدفع يتم عبر تحويل Instapay</li>
-                <li>يتم تأكيد الطلب بعد التحقق من الدفع يدوياً</li>
-                <li>يتم إرسال رابط الوصول خلال 6 ساعات من تأكيد الدفع</li>
+                <li>نقبل الدفع عبر بطاقات الائتمان (Visa/Mastercard) وInstaPay</li>
+                <li>الدفع بالبطاقة: يتم تسليم المنتج فوراً وتلقائياً على البريد الإلكتروني</li>
+                <li>الدفع عبر InstaPay: يتم تسليم المنتج عبر واتساب بعد تأكيد الدفع</li>
               </ul>
             </section>
 

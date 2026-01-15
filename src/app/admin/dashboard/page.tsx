@@ -95,6 +95,12 @@ export default async function AdminDashboardPage() {
               المنتجات
             </Link>
             <Link
+              href="/admin/sections"
+              className="py-4 border-b-2 border-transparent hover:border-gray-300 text-gray-600"
+            >
+              الأقسام
+            </Link>
+            <Link
               href="/admin/funnels"
               className="py-4 border-b-2 border-transparent hover:border-gray-300 text-gray-600"
             >
