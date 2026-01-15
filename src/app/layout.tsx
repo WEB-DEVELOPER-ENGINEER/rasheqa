@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Cairo, Inter } from "next/font/google";
 import { Toaster } from "react-hot-toast";
+import ScrollHandler from "@/components/ScrollHandler";
 import "./globals.css";
 
 const cairo = Cairo({
@@ -54,6 +55,7 @@ export default function RootLayout({
         className={`${cairo.variable} ${inter.variable} antialiased bg-white text-gray-900`}
         style={{ fontFamily: "'Cairo', 'Inter', Arial, sans-serif" }}
       >
+        <ScrollHandler />
         {children}
         <Toaster 
           position="top-center"

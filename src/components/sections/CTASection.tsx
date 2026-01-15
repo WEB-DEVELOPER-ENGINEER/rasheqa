@@ -2,8 +2,7 @@
 
 import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
-import Link from 'next/link';
-import { Download, ArrowLeft, Sparkles, Shield, Clock, Gift, Star, CheckCircle } from 'lucide-react';
+import { Download, ArrowLeft, Sparkles, Clock, Gift, Star, CheckCircle } from 'lucide-react';
 
 const benefits = [
   { icon: Download, text: 'وصول فوري بعد الشراء' },
@@ -16,6 +15,28 @@ const guarantees = [
   'محتوى عربي أصيل',
   'دعم فني متواصل',
 ];
+
+// Nuclear scroll function - bypasses all browser navigation
+const scrollToSection = (sectionId: string) => {
+  const element = document.getElementById(sectionId);
+  if (element) {
+    const headerOffset = 100;
+    const elementPosition = element.getBoundingClientRect().top;
+    const offsetPosition = elementPosition + window.scrollY - headerOffset;
+    
+    // Force scroll with instant behavior
+    if (window.scrollY === 0) {
+      window.scrollTo({ top: 1, behavior: 'instant' as ScrollBehavior });
+    }
+    
+    requestAnimationFrame(() => {
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: 'smooth'
+      });
+    });
+  }
+};
 
 export default function CTASection() {
   const ref = useRef(null);
@@ -108,9 +129,9 @@ export default function CTASection() {
             transition={{ duration: 0.6, delay: 0.5 }}
             className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12"
           >
-            <Link
-              href="#programs"
-              className="group relative inline-flex items-center gap-3 px-10 py-5 bg-white text-secondary-700 rounded-2xl font-bold text-lg shadow-2xl shadow-black/20 hover:shadow-xl hover:scale-[1.02] transition-all duration-300 overflow-hidden"
+            <button
+              onClick={() => scrollToSection('programs')}
+              className="group relative inline-flex items-center gap-3 px-10 py-5 bg-white text-secondary-700 rounded-2xl font-bold text-lg shadow-2xl shadow-black/20 hover:shadow-xl hover:scale-[1.02] transition-all duration-300 overflow-hidden cursor-pointer"
             >
               <Download className="w-5 h-5" />
               <span>تصفح البرامج</span>
@@ -118,14 +139,14 @@ export default function CTASection() {
               
               {/* Shimmer effect */}
               <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-l from-transparent via-white/30 to-transparent" />
-            </Link>
+            </button>
             
-            <Link
-              href="#features"
-              className="inline-flex items-center gap-2 px-8 py-4 bg-white/10 backdrop-blur-sm text-white rounded-2xl font-semibold text-lg border border-white/20 hover:bg-white/20 hover:border-white/30 transition-all duration-300"
+            <button
+              onClick={() => scrollToSection('features')}
+              className="inline-flex items-center gap-2 px-8 py-4 bg-white/10 backdrop-blur-sm text-white rounded-2xl font-semibold text-lg border border-white/20 hover:bg-white/20 hover:border-white/30 transition-all duration-300 cursor-pointer"
             >
               اكتشف المميزات
-            </Link>
+            </button>
           </motion.div>
 
           {/* Guarantees */}

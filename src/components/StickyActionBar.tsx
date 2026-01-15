@@ -1,9 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ShoppingCart, ArrowLeft, X, Sparkles } from 'lucide-react';
-import Link from 'next/link';
 
 interface StickyActionBarProps {
   showAfterScroll?: number; // Show after scrolling this many pixels
@@ -16,6 +15,29 @@ export default function StickyActionBar({
 }: StickyActionBarProps) {
   const [isVisible, setIsVisible] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
+
+  // NUCLEAR: Direct scroll function
+  const scrollToSection = useCallback((sectionId: string) => {
+    const element = document.getElementById(sectionId);
+    if (!element) return;
+
+    const headerOffset = 100;
+    const elementRect = element.getBoundingClientRect();
+    const absoluteTop = elementRect.top + window.pageYOffset;
+    const targetPosition = absoluteTop - headerOffset;
+
+    const currentPos = window.pageYOffset;
+    window.scrollTo({ top: currentPos === 0 ? 1 : currentPos - 1, behavior: 'auto' });
+
+    requestAnimationFrame(() => {
+      window.scrollTo({
+        top: Math.max(0, targetPosition),
+        behavior: 'smooth'
+      });
+    });
+
+    window.history.pushState(null, '', `/#${sectionId}`);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -78,14 +100,14 @@ export default function StickyActionBar({
 
                 {/* Right side - Actions */}
                 <div className="flex items-center gap-3">
-                  <Link
-                    href="#programs"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 bg-gradient-to-l from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-semibold rounded-xl transition-all duration-300 shadow-lg shadow-primary-500/25 hover:shadow-xl hover:shadow-primary-500/30 hover:-translate-y-0.5 text-sm sm:text-base"
+                  <button
+                    onClick={() => scrollToSection('programs')}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 bg-gradient-to-l from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-semibold rounded-xl transition-all duration-300 shadow-lg shadow-primary-500/25 hover:shadow-xl hover:shadow-primary-500/30 hover:-translate-y-0.5 text-sm sm:text-base cursor-pointer"
                   >
                     <ShoppingCart className="w-4 h-4" />
                     <span>تصفح البرامج</span>
                     <ArrowLeft className="w-4 h-4" />
-                  </Link>
+                  </button>
                   
                   {/* Dismiss button */}
                   <button

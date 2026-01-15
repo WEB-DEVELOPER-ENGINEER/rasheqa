@@ -1,8 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import Link from 'next/link';
 import { 
   Download, 
   Star, 
@@ -39,6 +38,32 @@ const heroPromises = [
 export default function HeroSection() {
   const [currentPromise, setCurrentPromise] = useState(0);
   const [isScrolled, setIsScrolled] = useState(false);
+
+  // NUCLEAR: Direct scroll function that bypasses all browser behavior
+  const scrollToSection = useCallback((sectionId: string) => {
+    const element = document.getElementById(sectionId);
+    if (!element) return;
+
+    const headerOffset = 100;
+    const elementRect = element.getBoundingClientRect();
+    const absoluteTop = elementRect.top + window.pageYOffset;
+    const targetPosition = absoluteTop - headerOffset;
+
+    // Force scroll by first moving to a different position
+    const currentPos = window.pageYOffset;
+    window.scrollTo({ top: currentPos === 0 ? 1 : currentPos - 1, behavior: 'auto' });
+
+    // Use RAF to ensure first scroll is processed
+    requestAnimationFrame(() => {
+      window.scrollTo({
+        top: Math.max(0, targetPosition),
+        behavior: 'smooth'
+      });
+    });
+
+    // Update URL
+    window.history.pushState(null, '', `/#${sectionId}`);
+  }, []);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -139,23 +164,23 @@ export default function HeroSection() {
               className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-12"
             >
               {/* Primary CTA */}
-              <Link
-                href="#programs"
-                className="group relative inline-flex items-center justify-center gap-3 px-8 py-4 bg-primary-500 hover:bg-primary-400 text-white font-bold text-lg rounded-2xl transition-all duration-300 shadow-xl shadow-primary-500/30 hover:shadow-2xl hover:shadow-primary-500/40 hover:-translate-y-0.5 overflow-hidden"
+              <button
+                onClick={() => scrollToSection('programs')}
+                className="group relative inline-flex items-center justify-center gap-3 px-8 py-4 bg-primary-500 hover:bg-primary-400 text-white font-bold text-lg rounded-2xl transition-all duration-300 shadow-xl shadow-primary-500/30 hover:shadow-2xl hover:shadow-primary-500/40 hover:-translate-y-0.5 overflow-hidden cursor-pointer"
               >
                 <span className="relative z-10">اكتشف البرامج</span>
                 <ArrowLeft className="w-5 h-5 relative z-10 transition-transform group-hover:-translate-x-1" />
                 <div className="absolute inset-0 bg-gradient-to-l from-primary-400 to-primary-500 opacity-0 group-hover:opacity-100 transition-opacity" />
-              </Link>
+              </button>
               
               {/* Secondary CTA */}
-              <Link
-                href="#how-it-works"
-                className="group inline-flex items-center justify-center gap-3 px-8 py-4 bg-white/10 hover:bg-white/20 text-white font-semibold text-lg rounded-2xl border border-white/20 hover:border-white/30 backdrop-blur-sm transition-all duration-300"
+              <button
+                onClick={() => scrollToSection('how-it-works')}
+                className="group inline-flex items-center justify-center gap-3 px-8 py-4 bg-white/10 hover:bg-white/20 text-white font-semibold text-lg rounded-2xl border border-white/20 hover:border-white/30 backdrop-blur-sm transition-all duration-300 cursor-pointer"
               >
                 <Play className="w-5 h-5" />
                 <span>كيف يعمل؟</span>
-              </Link>
+              </button>
             </motion.div>
 
             {/* Trust markers - Reassurance */}

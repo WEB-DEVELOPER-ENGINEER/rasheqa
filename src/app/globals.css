@@ -170,7 +170,7 @@
    Base Styles
    ============================================ */
 html {
-  scroll-behavior: smooth;
+  /* scroll-behavior: smooth; - DISABLED: Handled by ScrollHandler.tsx */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

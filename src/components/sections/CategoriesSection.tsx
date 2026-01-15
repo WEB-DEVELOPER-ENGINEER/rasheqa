@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, useCallback } from 'react';
 import { motion, useInView } from 'framer-motion';
 import Link from 'next/link';
 import { 
@@ -224,6 +224,29 @@ export default function CategoriesSection() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, amount: 0.1 });
 
+  // NUCLEAR: Direct scroll function
+  const scrollToSection = useCallback((sectionId: string) => {
+    const element = document.getElementById(sectionId);
+    if (!element) return;
+
+    const headerOffset = 100;
+    const elementRect = element.getBoundingClientRect();
+    const absoluteTop = elementRect.top + window.pageYOffset;
+    const targetPosition = absoluteTop - headerOffset;
+
+    const currentPos = window.pageYOffset;
+    window.scrollTo({ top: currentPos === 0 ? 1 : currentPos - 1, behavior: 'auto' });
+
+    requestAnimationFrame(() => {
+      window.scrollTo({
+        top: Math.max(0, targetPosition),
+        behavior: 'smooth'
+      });
+    });
+
+    window.history.pushState(null, '', `/#${sectionId}`);
+  }, []);
+
   return (
     <section 
       ref={ref}
@@ -282,13 +305,13 @@ export default function CategoriesSection() {
           <p className="text-gray-600 mb-4">
             لا تعرف من أين تبدأ؟
           </p>
-          <Link 
-            href="#programs"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-l from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-bold rounded-xl transition-all duration-300 shadow-lg shadow-primary-500/25 hover:shadow-xl hover:shadow-primary-500/30 hover:-translate-y-0.5"
+          <button 
+            onClick={() => scrollToSection('programs')}
+            className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-l from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-bold rounded-xl transition-all duration-300 shadow-lg shadow-primary-500/25 hover:shadow-xl hover:shadow-primary-500/30 hover:-translate-y-0.5 cursor-pointer"
           >
             <span>تصفح جميع البرامج</span>
             <ArrowLeft className="w-5 h-5" />
-          </Link>
+          </button>
         </motion.div>
       </div>
     </section>

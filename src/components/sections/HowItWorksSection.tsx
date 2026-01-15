@@ -1,9 +1,8 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useCallback } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Search, CreditCard, Download, Rocket, ArrowLeft, CheckCircle } from 'lucide-react';
-import Link from 'next/link';
 
 const steps = [
   {
@@ -51,6 +50,29 @@ const steps = [
 export default function HowItWorksSection() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, amount: 0.2 });
+
+  // NUCLEAR: Direct scroll function
+  const scrollToSection = useCallback((sectionId: string) => {
+    const element = document.getElementById(sectionId);
+    if (!element) return;
+
+    const headerOffset = 100;
+    const elementRect = element.getBoundingClientRect();
+    const absoluteTop = elementRect.top + window.pageYOffset;
+    const targetPosition = absoluteTop - headerOffset;
+
+    const currentPos = window.pageYOffset;
+    window.scrollTo({ top: currentPos === 0 ? 1 : currentPos - 1, behavior: 'auto' });
+
+    requestAnimationFrame(() => {
+      window.scrollTo({
+        top: Math.max(0, targetPosition),
+        behavior: 'smooth'
+      });
+    });
+
+    window.history.pushState(null, '', `/#${sectionId}`);
+  }, []);
 
   return (
     <section 
@@ -188,13 +210,13 @@ export default function HowItWorksSection() {
           transition={{ duration: 0.6, delay: 0.8 }}
           className="text-center"
         >
-          <Link
-            href="#programs"
-            className="group inline-flex items-center gap-3 px-10 py-5 bg-gradient-to-br from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-bold text-lg rounded-2xl transition-all duration-300 shadow-xl shadow-primary-500/25 hover:shadow-2xl hover:shadow-primary-500/35 hover:-translate-y-1"
+          <button
+            onClick={() => scrollToSection('programs')}
+            className="group inline-flex items-center gap-3 px-10 py-5 bg-gradient-to-br from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-bold text-lg rounded-2xl transition-all duration-300 shadow-xl shadow-primary-500/25 hover:shadow-2xl hover:shadow-primary-500/35 hover:-translate-y-1 cursor-pointer"
           >
             <span>ابدأ الآن</span>
             <ArrowLeft className="w-5 h-5 transition-transform group-hover:-translate-x-1" />
-          </Link>
+          </button>
           
           <p className="mt-6 text-gray-500 text-sm">
             انضم لأكثر من <span className="font-bold text-primary-600">10,000+</span> عميل حققوا أهدافهم

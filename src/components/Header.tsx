@@ -1,7 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Menu, 
@@ -67,6 +68,58 @@ export default function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProductsOpen, setIsProductsOpen] = useState(false);
   const [sections, setSections] = useState<Section[]>([]);
+  const pathname = usePathname();
+  const router = useRouter();
+
+  // NUCLEAR: Direct scroll function that bypasses all browser behavior
+  const scrollToSection = useCallback((sectionId: string) => {
+    const element = document.getElementById(sectionId);
+    if (!element) return;
+
+    const headerOffset = 100;
+    const elementRect = element.getBoundingClientRect();
+    const absoluteTop = elementRect.top + window.pageYOffset;
+    const targetPosition = absoluteTop - headerOffset;
+
+    // Force scroll by first moving to a different position
+    const currentPos = window.pageYOffset;
+    window.scrollTo({ top: currentPos === 0 ? 1 : currentPos - 1, behavior: 'auto' });
+
+    // Use RAF to ensure first scroll is processed
+    requestAnimationFrame(() => {
+      window.scrollTo({
+        top: Math.max(0, targetPosition),
+        behavior: 'smooth'
+      });
+    });
+
+    // Update URL
+    window.history.pushState(null, '', `/#${sectionId}`);
+  }, []);
+
+  // NUCLEAR: Handle navigation that might need to go to homepage first
+  const handleNavClick = useCallback((href: string) => {
+    // Close mobile menu if open
+    setIsMobileMenuOpen(false);
+
+    // Check if it's a hash link
+    if (href.startsWith('/#')) {
+      const sectionId = href.substring(2);
+      
+      if (pathname === '/') {
+        // Already on homepage, just scroll
+        scrollToSection(sectionId);
+      } else {
+        // Need to navigate to homepage first, then scroll
+        sessionStorage.setItem('scrollTarget', sectionId);
+        router.push('/');
+      }
+    } else if (href.startsWith('#')) {
+      const sectionId = href.substring(1);
+      scrollToSection(sectionId);
+    }
+    // For other links, let them be handled normally
+  }, [pathname, router, scrollToSection]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -175,20 +228,41 @@ export default function Header() {
 
             {/* Desktop Navigation */}
             <div className="hidden lg:flex items-center gap-1">
-              {navigation.main.map((item) => (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  className={cn(
-                    "px-4 py-2 rounded-xl font-medium transition-all duration-300",
-                    isScrolled 
-                      ? "text-gray-700 hover:text-primary-600 hover:bg-primary-50" 
-                      : "text-white/90 hover:text-white hover:bg-white/10"
-                  )}
-                >
-                  {item.name}
-                </Link>
-              ))}
+              {navigation.main.map((item) => {
+                const isHashLink = item.href.includes('#');
+                
+                if (isHashLink) {
+                  return (
+                    <button
+                      key={item.name}
+                      onClick={() => handleNavClick(item.href)}
+                      className={cn(
+                        "px-4 py-2 rounded-xl font-medium transition-all duration-300 cursor-pointer",
+                        isScrolled 
+                          ? "text-gray-700 hover:text-primary-600 hover:bg-primary-50" 
+                          : "text-white/90 hover:text-white hover:bg-white/10"
+                      )}
+                    >
+                      {item.name}
+                    </button>
+                  );
+                }
+                
+                return (
+                  <Link
+                    key={item.name}
+                    href={item.href}
+                    className={cn(
+                      "px-4 py-2 rounded-xl font-medium transition-all duration-300",
+                      isScrolled 
+                        ? "text-gray-700 hover:text-primary-600 hover:bg-primary-50" 
+                        : "text-white/90 hover:text-white hover:bg-white/10"
+                    )}
+                  >
+                    {item.name}
+                  </Link>
+                );
+              })}
 
               {/* Products Dropdown */}
               <div className="relative">
@@ -253,13 +327,13 @@ export default function Header() {
                       
                       {/* Dropdown footer */}
                       <div className="p-3 bg-gray-50 border-t border-gray-100">
-                        <Link
-                          href="/#programs"
-                          className="flex items-center justify-center gap-2 px-4 py-2.5 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-xl transition-colors"
+                        <button
+                          onClick={() => handleNavClick('/#programs')}
+                          className="flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-xl transition-colors cursor-pointer"
                         >
                           <span>تصفح جميع البرامج</span>
                           <ArrowLeft className="w-4 h-4" />
-                        </Link>
+                        </button>
                       </div>
                     </motion.div>
                   )}
@@ -270,30 +344,28 @@ export default function Header() {
             {/* CTA Buttons */}
             <div className="hidden lg:flex items-center gap-3">
               <Button
-                asChild
                 variant="ghost"
+                onClick={() => handleNavClick('/#programs')}
                 className={cn(
-                  "font-medium rounded-xl transition-all duration-300",
+                  "font-medium rounded-xl transition-all duration-300 cursor-pointer",
                   isScrolled 
                     ? "text-gray-700 hover:text-primary-600 hover:bg-primary-50" 
                     : "text-white hover:text-white hover:bg-white/20"
                 )}
               >
-                <Link href="/#programs">جميع البرامج</Link>
+                جميع البرامج
               </Button>
               <Button
-                asChild
+                onClick={() => handleNavClick('/#programs')}
                 className={cn(
-                  "rounded-xl font-semibold shadow-lg transition-all duration-300",
+                  "rounded-xl font-semibold shadow-lg transition-all duration-300 flex items-center gap-2 cursor-pointer",
                   isScrolled
                     ? "bg-primary-500 hover:bg-primary-600 shadow-primary-500/20"
                     : "bg-white text-secondary-700 hover:bg-white/90 shadow-white/20"
                 )}
               >
-                <Link href="/#programs" className="flex items-center gap-2">
-                  <Download className="w-4 h-4" />
-                  <span>ابدأ الآن</span>
-                </Link>
+                <Download className="w-4 h-4" />
+                <span>ابدأ الآن</span>
               </Button>
             </div>
 
@@ -328,23 +400,37 @@ export default function Header() {
               className="lg:hidden bg-white border-t border-gray-100 shadow-xl overflow-hidden"
             >
               <div className="container-clinical py-6 space-y-2">
-                {navigation.main.map((item, index) => (
-                  <motion.div
-                    key={item.name}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.05 }}
-                  >
-                    <Link
-                      href={item.href}
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex items-center justify-between px-4 py-3 rounded-xl text-gray-700 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium"
+                {navigation.main.map((item, index) => {
+                  const isHashLink = item.href.includes('#');
+                  
+                  return (
+                    <motion.div
+                      key={item.name}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: index * 0.05 }}
                     >
-                      {item.name}
-                      <ArrowLeft className="w-4 h-4 text-gray-400" />
-                    </Link>
-                  </motion.div>
-                ))}
+                      {isHashLink ? (
+                        <button
+                          onClick={() => handleNavClick(item.href)}
+                          className="flex items-center justify-between w-full px-4 py-3 rounded-xl text-gray-700 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium cursor-pointer"
+                        >
+                          {item.name}
+                          <ArrowLeft className="w-4 h-4 text-gray-400" />
+                        </button>
+                      ) : (
+                        <Link
+                          href={item.href}
+                          onClick={() => setIsMobileMenuOpen(false)}
+                          className="flex items-center justify-between px-4 py-3 rounded-xl text-gray-700 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium"
+                        >
+                          {item.name}
+                          <ArrowLeft className="w-4 h-4 text-gray-400" />
+                        </Link>
+                      )}
+                    </motion.div>
+                  );
+                })}
 
                 {/* Mobile Sections */}
                 {sections.length > 0 && (
@@ -389,14 +475,13 @@ export default function Header() {
                   transition={{ delay: 0.3 }}
                   className="pt-4 border-t border-gray-100"
                 >
-                  <Link
-                    href="/#programs"
-                    onClick={() => setIsMobileMenuOpen(false)}
-                    className="flex items-center justify-center gap-2 w-full px-6 py-4 bg-primary-500 hover:bg-primary-600 text-white font-bold rounded-xl transition-colors"
+                  <button
+                    onClick={() => handleNavClick('/#programs')}
+                    className="flex items-center justify-center gap-2 w-full px-6 py-4 bg-primary-500 hover:bg-primary-600 text-white font-bold rounded-xl transition-colors cursor-pointer"
                   >
                     <Download className="w-5 h-5" />
                     <span>تصفح البرامج</span>
-                  </Link>
+                  </button>
                 </motion.div>
               </div>
             </motion.div>

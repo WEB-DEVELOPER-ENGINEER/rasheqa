@@ -22,6 +22,28 @@ import {
 } from 'lucide-react';
 import { Section } from '@/types';
 
+// Nuclear scroll function - bypasses all browser navigation
+const scrollToSection = (sectionId: string) => {
+  const element = document.getElementById(sectionId);
+  if (element) {
+    const headerOffset = 100;
+    const elementPosition = element.getBoundingClientRect().top;
+    const offsetPosition = elementPosition + window.scrollY - headerOffset;
+    
+    // Force scroll with instant behavior
+    if (window.scrollY === 0) {
+      window.scrollTo({ top: 1, behavior: 'instant' as ScrollBehavior });
+    }
+    
+    requestAnimationFrame(() => {
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: 'smooth'
+      });
+    });
+  }
+};
+
 // Map icon names to Lucide icons
 const iconMap: Record<string, LucideIcon> = {
   Scale,
@@ -254,13 +276,13 @@ export default function DynamicCategoriesSection({ sections }: DynamicCategories
           <p className="text-gray-600 mb-4">
             لا تعرف من أين تبدأ؟
           </p>
-          <Link 
-            href="#programs"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-l from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-bold rounded-xl transition-all duration-300 shadow-lg shadow-primary-500/25 hover:shadow-xl hover:shadow-primary-500/30 hover:-translate-y-0.5"
+          <button 
+            onClick={() => scrollToSection('programs')}
+            className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-l from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-bold rounded-xl transition-all duration-300 shadow-lg shadow-primary-500/25 hover:shadow-xl hover:shadow-primary-500/30 hover:-translate-y-0.5 cursor-pointer"
           >
             <span>تصفح جميع البرامج</span>
             <ArrowLeft className="w-5 h-5" />
-          </Link>
+          </button>
         </motion.div>
       </div>
     </section>
