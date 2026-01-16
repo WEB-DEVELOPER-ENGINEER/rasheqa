@@ -4,10 +4,10 @@ import { useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
-import { 
-  ArrowLeft, 
-  Star, 
-  Clock, 
+import {
+  ArrowLeft,
+  Star,
+  Clock,
   Users,
   CheckCircle,
   BookOpen,
@@ -36,10 +36,10 @@ function formatPrice(amount: number): string {
 // Program card with expandable content
 function ProgramCard({ product, index }: { product: Product; index: number }) {
   const [isExpanded, setIsExpanded] = useState(false);
-  
+
   const hasDiscount = product.compareAtPrice && product.compareAtPrice > product.priceAmount;
-  const discountPercent = hasDiscount 
-    ? Math.round((1 - product.priceAmount / product.compareAtPrice!) * 100) 
+  const discountPercent = hasDiscount
+    ? Math.round((1 - product.priceAmount / product.compareAtPrice!) * 100)
     : 0;
 
   // Use product data from database
@@ -56,7 +56,7 @@ function ProgramCard({ product, index }: { product: Product; index: number }) {
       <Card className="h-full overflow-hidden group relative bg-white hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 border-gray-100 hover:border-primary-200">
         {/* Gradient overlay on hover */}
         <div className="absolute inset-0 bg-gradient-to-br from-primary-500/5 to-secondary-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
-        
+
         {/* Image */}
         <div className="relative aspect-[4/3] bg-gradient-to-br from-primary-50 to-secondary-50 overflow-hidden">
           {product.coverImageUrl ? (
@@ -103,8 +103,8 @@ function ProgramCard({ product, index }: { product: Product; index: number }) {
         <CardContent className="p-6 relative">
           {/* Category */}
           <Badge variant="subtle" className="mb-3">
-            {product.category === 'DIET_PROGRAM' ? 'برنامج غذائي' : 
-             product.category === 'MEAL_PLAN' ? 'خطة وجبات' : 'كتيب علاجي'}
+            {product.category === 'DIET_PROGRAM' ? 'برنامج غذائي' :
+              product.category === 'MEAL_PLAN' ? 'خطة وجبات' : 'كتيب علاجي'}
           </Badge>
 
           {/* Title */}
@@ -230,15 +230,15 @@ export default function ProgramsSection({ products }: ProgramsSectionProps) {
   const isInView = useInView(ref, { once: true, amount: 0.1 });
 
   return (
-    <section 
+    <section
       ref={ref}
-      id="programs" 
+      id="programs"
       className="py-24 lg:py-32 relative overflow-hidden bg-gradient-to-b from-white via-primary-50/30 to-white"
     >
       {/* Decorative elements */}
       <div className="absolute top-0 left-0 w-96 h-96 bg-primary-200/20 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
       <div className="absolute bottom-0 right-0 w-96 h-96 bg-secondary-200/20 rounded-full blur-3xl translate-x-1/2 translate-y-1/2" />
-      
+
       <div className="container-clinical relative">
         {/* Section Header */}
         <motion.div
@@ -264,9 +264,9 @@ export default function ProgramsSection({ products }: ProgramsSectionProps) {
               يناسبك
             </span>
           </h2>
-          
+
           <p className="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
-            برامج تغذية رقمية مُعدّة بعناية من متخصصين. 
+            برامج تغذية رقمية مُعدّة بعناية من متخصصين.
             انقر على &quot;ماذا ستحصل عليه&quot; لاستكشاف محتوى كل برنامج.
           </p>
 
@@ -325,8 +325,8 @@ export default function ProgramsSection({ products }: ProgramsSectionProps) {
               { value: '5+', label: 'برنامج رقمي', icon: BookOpen },
               { value: '98%', label: 'نسبة الرضا', icon: Star },
             ].map((stat, index) => (
-              <motion.div 
-                key={index} 
+              <motion.div
+                key={index}
                 className="text-center group"
                 initial={{ opacity: 0, y: 20 }}
                 animate={isInView ? { opacity: 1, y: 0 } : {}}

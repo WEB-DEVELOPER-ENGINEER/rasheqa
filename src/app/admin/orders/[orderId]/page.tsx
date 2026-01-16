@@ -41,7 +41,7 @@ export default function AdminOrderDetailPage() {
 
   useEffect(() => {
     fetchOrder();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orderId]);
 
   const fetchOrder = async () => {
@@ -186,16 +186,15 @@ export default function AdminOrderDetailPage() {
             <div className="bg-white rounded-xl shadow-sm p-6">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="font-bold text-gray-900 text-xl">معلومات الطلب</h2>
-                <span className={`px-3 py-1 rounded-full text-sm font-medium ${
-                  order.paymentStatus === 'PAID' ? 'bg-green-100 text-green-800' :
-                  order.paymentStatus === 'PENDING_PAYMENT' ? 'bg-yellow-100 text-yellow-800' :
-                  order.paymentStatus === 'REFUNDED' ? 'bg-red-100 text-red-800' :
-                  'bg-gray-100 text-gray-800'
-                }`}>
+                <span className={`px-3 py-1 rounded-full text-sm font-medium ${order.paymentStatus === 'PAID' ? 'bg-green-100 text-green-800' :
+                    order.paymentStatus === 'PENDING_PAYMENT' ? 'bg-yellow-100 text-yellow-800' :
+                      order.paymentStatus === 'REFUNDED' ? 'bg-red-100 text-red-800' :
+                        'bg-gray-100 text-gray-800'
+                  }`}>
                   {order.paymentStatus === 'PAID' ? 'مدفوع' :
-                   order.paymentStatus === 'PENDING_PAYMENT' ? 'معلق' :
-                   order.paymentStatus === 'REFUNDED' ? 'مسترجع' :
-                   order.paymentStatus}
+                    order.paymentStatus === 'PENDING_PAYMENT' ? 'معلق' :
+                      order.paymentStatus === 'REFUNDED' ? 'مسترجع' :
+                        order.paymentStatus}
                 </span>
               </div>
 
@@ -279,9 +278,8 @@ export default function AdminOrderDetailPage() {
                   {order.downloadLinks.map((link) => (
                     <div key={link.id} className="border rounded-lg p-4">
                       <div className="flex items-center justify-between mb-3">
-                        <span className={`px-2 py-1 rounded text-xs font-medium ${
-                          link.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
-                        }`}>
+                        <span className={`px-2 py-1 rounded text-xs font-medium ${link.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                          }`}>
                           {link.isActive ? 'نشط' : 'ملغي'}
                         </span>
                         <span className="text-gray-500 text-sm">

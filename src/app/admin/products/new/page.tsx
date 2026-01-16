@@ -5,11 +5,11 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import toast, { Toaster } from 'react-hot-toast';
-import { 
-  ArrowRight, 
-  Save, 
-  Plus, 
-  X, 
+import {
+  ArrowRight,
+  Save,
+  Plus,
+  X,
   Loader2,
   ImageIcon,
   FileText,
@@ -34,7 +34,7 @@ export default function NewProductPage() {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [sections, setSections] = useState<Section[]>([]);
-  
+
   // Form states
   const [formData, setFormData] = useState({
     slug: '',
@@ -56,7 +56,7 @@ export default function NewProductPage() {
     averageRating: '',
     reviewCount: 0,
   });
-  
+
   const [benefitsList, setBenefitsList] = useState<string[]>([]);
   const [newBenefit, setNewBenefit] = useState('');
   const [previewImages, setPreviewImages] = useState<string[]>([]);
@@ -80,7 +80,7 @@ export default function NewProductPage() {
   }, []);
 
   // Get categories list - use sections from DB or fallback
-  const categories = sections.length > 0 
+  const categories = sections.length > 0
     ? sections.map(s => ({ value: s.slug, label: s.nameAr }))
     : fallbackCategories;
 
@@ -88,7 +88,7 @@ export default function NewProductPage() {
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     const { name, value, type } = e.target;
-    
+
     if (type === 'checkbox') {
       const checked = (e.target as HTMLInputElement).checked;
       setFormData(prev => ({ ...prev, [name]: checked }));
@@ -133,7 +133,7 @@ export default function NewProductPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // Validation
     if (!formData.nameAr.trim()) {
       toast.error('الرجاء إدخال اسم المنتج');
@@ -202,7 +202,7 @@ export default function NewProductPage() {
   return (
     <div className="min-h-screen bg-gray-100" dir="rtl">
       <Toaster position="top-center" />
-      
+
       {/* Header */}
       <header className="bg-white shadow-sm sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
@@ -219,7 +219,7 @@ export default function NewProductPage() {
                 <p className="text-sm text-gray-500">أدخل تفاصيل المنتج</p>
               </div>
             </div>
-            
+
             <button
               onClick={handleSubmit}
               disabled={saving}
@@ -244,11 +244,10 @@ export default function NewProductPage() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-6 py-4 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
-                  activeTab === tab.id
+                className={`flex items-center gap-2 px-6 py-4 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${activeTab === tab.id
                     ? 'border-[#286CAF] text-[#286CAF] bg-blue-50/50'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
-                }`}
+                  }`}
               >
                 <tab.icon className="w-4 h-4" />
                 {tab.label}
@@ -262,7 +261,7 @@ export default function NewProductPage() {
           {activeTab === 'basic' && (
             <div className="bg-white rounded-xl shadow-sm p-6 space-y-6">
               <h2 className="text-lg font-bold text-gray-900 mb-4">معلومات أساسية</h2>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -278,7 +277,7 @@ export default function NewProductPage() {
                     required
                   />
                 </div>
-                
+
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     الاسم بالإنجليزية
@@ -388,7 +387,7 @@ export default function NewProductPage() {
             <div className="space-y-6">
               <div className="bg-white rounded-xl shadow-sm p-6">
                 <h2 className="text-lg font-bold text-gray-900 mb-4">الوصف</h2>
-                
+
                 <div className="space-y-6">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -448,7 +447,7 @@ export default function NewProductPage() {
                 <p className="text-sm text-gray-500 mb-4">
                   قائمة المميزات والفوائد التي سيحصل عليها المشتري
                 </p>
-                
+
                 {/* Benefits List */}
                 <div className="space-y-3 mb-4">
                   {benefitsList.map((benefit, index) => (
@@ -467,7 +466,7 @@ export default function NewProductPage() {
                     </div>
                   ))}
                 </div>
-                
+
                 {/* Add new benefit */}
                 <div className="flex gap-3">
                   <input
@@ -500,7 +499,7 @@ export default function NewProductPage() {
           {activeTab === 'pricing' && (
             <div className="bg-white rounded-xl shadow-sm p-6 space-y-6">
               <h2 className="text-lg font-bold text-gray-900 mb-4">التسعير</h2>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -610,7 +609,7 @@ export default function NewProductPage() {
             <div className="space-y-6">
               <div className="bg-white rounded-xl shadow-sm p-6">
                 <h2 className="text-lg font-bold text-gray-900 mb-4">صورة الغلاف</h2>
-                
+
                 <div className="flex gap-6 items-start">
                   {formData.coverImageUrl && (
                     <div className="w-32 h-40 bg-gray-100 rounded-xl overflow-hidden flex-shrink-0">
@@ -623,7 +622,7 @@ export default function NewProductPage() {
                       />
                     </div>
                   )}
-                  
+
                   <div className="flex-1">
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       رابط صورة الغلاف
@@ -647,7 +646,7 @@ export default function NewProductPage() {
                 <p className="text-sm text-gray-500 mb-4">
                   صور إضافية للمنتج تظهر في صفحة المنتج
                 </p>
-                
+
                 {previewImages.length > 0 && (
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
                     {previewImages.map((img, index) => (
@@ -672,7 +671,7 @@ export default function NewProductPage() {
                     ))}
                   </div>
                 )}
-                
+
                 <div className="flex gap-3">
                   <input
                     type="text"
@@ -705,7 +704,7 @@ export default function NewProductPage() {
           {activeTab === 'seo' && (
             <div className="bg-white rounded-xl shadow-sm p-6 space-y-6">
               <h2 className="text-lg font-bold text-gray-900 mb-4">SEO والعنوانين البحثية</h2>
-              
+
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   عنوان الصفحة (Meta Title)
