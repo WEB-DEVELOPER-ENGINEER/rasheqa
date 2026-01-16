@@ -3,12 +3,12 @@
 import { useState, useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import Image from 'next/image';
-import { 
-  Shield, 
-  Lock, 
-  CreditCard, 
-  Tag, 
-  CheckCircle, 
+import {
+  Shield,
+  Lock,
+  CreditCard,
+  Tag,
+  CheckCircle,
   Loader2,
   AlertCircle,
   Sparkles,
@@ -34,46 +34,71 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(containerRef, { once: true, amount: 0.2 });
-  
+
   const [formData, setFormData] = useState<FormData>({
     fullName: '',
     phone: '',
     email: '',
     promoCode: '',
   });
-  
+
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [promoApplied, setPromoApplied] = useState(false);
   const [promoLoading, setPromoLoading] = useState(false);
   const [discount, setDiscount] = useState(0);
   const [promoError, setPromoError] = useState('');
-  
+
   const headline = funnel.checkoutHeadline || 'أكمل طلبك الآن';
   const subheadline = funnel.checkoutSubheadline || 'ادفع بأمان واحصل على المنتج فوراً';
-  
+
   const originalPrice = product.priceAmount;
   const finalPrice = originalPrice - discount;
-  
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
-    
+
     // Clear error on change
     if (errors[name]) {
       setErrors(prev => ({ ...prev, [name]: '' }));
     }
   };
-  
+
+  // Real-time form validity check (without setting errors)
+  const checkFormValidity = (): boolean => {
+    // Name validation
+    if (!formData.fullName.trim() || formData.fullName.trim().length < 3) {
+      return false;
+    }
+
+    // Phone validation
+    const phoneRegex = /^\+20[0-9]{10}$/;
+    const cleanPhone = formData.phone.replace(/\s/g, '');
+    if (!formData.phone.trim() || !phoneRegex.test(cleanPhone)) {
+      return false;
+    }
+
+    // Email is optional in funnel checkout, but if provided must be valid
+    if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      return false;
+    }
+
+    return true;
+  };
+
+  // Compute form validity for button state
+  const isFormValid = checkFormValidity();
+
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
-    
+
     if (!formData.fullName.trim()) {
       newErrors.fullName = 'الاسم مطلوب';
     } else if (formData.fullName.trim().length < 3) {
       newErrors.fullName = 'الاسم يجب أن يكون على الأقل 3 أحرف';
     }
-    
+
     const phoneRegex = /^\+20[0-9]{10}$/;
     const cleanPhone = formData.phone.replace(/\s/g, '');
     if (!formData.phone.trim()) {
@@ -81,32 +106,32 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
     } else if (!phoneRegex.test(cleanPhone)) {
       newErrors.phone = 'يرجى إدخال رقم هاتف مصري صحيح (+20...)';
     }
-    
+
     if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       newErrors.email = 'البريد الإلكتروني غير صحيح';
     }
-    
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
-  
+
   const applyPromoCode = async () => {
     if (!formData.promoCode.trim()) return;
-    
+
     setPromoLoading(true);
     setPromoError('');
-    
+
     try {
       const response = await fetch('/api/promo/validate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           code: formData.promoCode.trim(),
           productId: product.id,
           amount: originalPrice,
         }),
       });
-      
+
       if (response.ok) {
         const data = await response.json();
         setDiscount(data.discountAmount);
@@ -121,14 +146,14 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
       setPromoLoading(false);
     }
   };
-  
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) return;
-    
+
     setIsSubmitting(true);
-    
+
     try {
       const response = await fetch('/api/checkout/create-order', {
         method: 'POST',
@@ -141,7 +166,7 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
           promoCode: promoApplied ? formData.promoCode.trim() : undefined,
         }),
       });
-      
+
       if (response.ok) {
         const data = await response.json();
         router.push(`/payment-instructions/${data.orderNumber}`);
@@ -157,9 +182,9 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
   };
 
   return (
-    <section 
+    <section
       ref={checkoutRef}
-      id="checkout" 
+      id="checkout"
       className="py-20 lg:py-28 bg-gradient-to-b from-gray-50 to-white relative overflow-hidden"
     >
       {/* Background decoration */}
@@ -167,7 +192,7 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
         <div className="absolute top-20 right-20 w-72 h-72 bg-primary-100/50 rounded-full blur-3xl" />
         <div className="absolute bottom-20 left-20 w-96 h-96 bg-secondary-100/50 rounded-full blur-3xl" />
       </div>
-      
+
       <div ref={containerRef} className="container-clinical relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 40 }}
@@ -186,13 +211,13 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
               <Lock className="w-4 h-4" />
               <span className="font-medium">دفع آمن ومشفر</span>
             </motion.div>
-            
+
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
               {headline}
             </h2>
             <p className="text-lg text-gray-600">{subheadline}</p>
           </div>
-          
+
           <div className="grid lg:grid-cols-5 gap-8 items-start">
             {/* Order Summary */}
             <motion.div
@@ -203,13 +228,13 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
             >
               <div className="bg-white rounded-2xl p-6 shadow-xl shadow-gray-200/50 border border-gray-100 sticky top-24">
                 <h3 className="text-lg font-bold text-gray-900 mb-4">ملخص الطلب</h3>
-                
+
                 {/* Product */}
                 <div className="flex gap-4 pb-4 border-b border-gray-100">
                   <div className="w-20 h-20 rounded-xl bg-gray-100 overflow-hidden flex-shrink-0 relative">
                     {product.coverImageUrl && (
-                      <Image 
-                        src={product.coverImageUrl} 
+                      <Image
+                        src={product.coverImageUrl}
                         alt={product.nameAr}
                         fill
                         className="object-cover"
@@ -221,7 +246,7 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
                     <p className="text-sm text-gray-500 line-clamp-2">{product.shortDescAr}</p>
                   </div>
                 </div>
-                
+
                 {/* Price breakdown */}
                 <div className="py-4 space-y-3 text-sm">
                   <div className="flex justify-between">
@@ -230,7 +255,7 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
                       {new Intl.NumberFormat('ar-EG').format(originalPrice / 100)} جنيه
                     </span>
                   </div>
-                  
+
                   {discount > 0 && (
                     <div className="flex justify-between text-green-600">
                       <span className="flex items-center gap-1">
@@ -241,7 +266,7 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
                     </div>
                   )}
                 </div>
-                
+
                 {/* Total */}
                 <div className="pt-4 border-t border-gray-100">
                   <div className="flex justify-between items-center">
@@ -251,7 +276,7 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
                     </span>
                   </div>
                 </div>
-                
+
                 {/* Trust badges */}
                 <div className="mt-6 pt-4 border-t border-gray-100 space-y-3">
                   <div className="flex items-center gap-3 text-sm text-gray-600">
@@ -265,7 +290,7 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
                 </div>
               </div>
             </motion.div>
-            
+
             {/* Checkout Form */}
             <motion.div
               initial={{ opacity: 0, x: -30 }}
@@ -286,11 +311,10 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
                       name="fullName"
                       value={formData.fullName}
                       onChange={handleInputChange}
-                      className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 transition-all ${
-                        errors.fullName 
-                          ? 'border-red-300 focus:ring-red-500/20 focus:border-red-500' 
-                          : 'border-gray-200 focus:ring-primary-500/20 focus:border-primary-500'
-                      }`}
+                      className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 transition-all ${errors.fullName
+                        ? 'border-red-300 focus:ring-red-500/20 focus:border-red-500'
+                        : 'border-gray-200 focus:ring-primary-500/20 focus:border-primary-500'
+                        }`}
                       placeholder="أدخل اسمك الكامل"
                     />
                     {errors.fullName && (
@@ -300,7 +324,7 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
                       </p>
                     )}
                   </div>
-                  
+
                   {/* Phone */}
                   <div>
                     <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
@@ -312,11 +336,10 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
                       name="phone"
                       value={formData.phone}
                       onChange={handleInputChange}
-                      className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 transition-all ${
-                        errors.phone 
-                          ? 'border-red-300 focus:ring-red-500/20 focus:border-red-500' 
-                          : 'border-gray-200 focus:ring-primary-500/20 focus:border-primary-500'
-                      }`}
+                      className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 transition-all ${errors.phone
+                        ? 'border-red-300 focus:ring-red-500/20 focus:border-red-500'
+                        : 'border-gray-200 focus:ring-primary-500/20 focus:border-primary-500'
+                        }`}
                       placeholder="+201234567890"
                       dir="ltr"
                     />
@@ -327,7 +350,7 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
                       </p>
                     )}
                   </div>
-                  
+
                   {/* Email */}
                   <div>
                     <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
@@ -339,11 +362,10 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
                       name="email"
                       value={formData.email}
                       onChange={handleInputChange}
-                      className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 transition-all ${
-                        errors.email 
-                          ? 'border-red-300 focus:ring-red-500/20 focus:border-red-500' 
-                          : 'border-gray-200 focus:ring-primary-500/20 focus:border-primary-500'
-                      }`}
+                      className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 transition-all ${errors.email
+                        ? 'border-red-300 focus:ring-red-500/20 focus:border-red-500'
+                        : 'border-gray-200 focus:ring-primary-500/20 focus:border-primary-500'
+                        }`}
                       placeholder="email@example.com"
                       dir="ltr"
                     />
@@ -354,7 +376,7 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
                       </p>
                     )}
                   </div>
-                  
+
                   {/* Promo Code */}
                   {funnel.promoCodesEnabled && (
                     <div>
@@ -405,7 +427,7 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
                       )}
                     </div>
                   )}
-                  
+
                   {/* Submit error */}
                   {errors.submit && (
                     <div className="p-4 bg-red-50 border border-red-100 rounded-xl text-red-600 text-sm flex items-center gap-2">
@@ -413,12 +435,15 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
                       {errors.submit}
                     </div>
                   )}
-                  
+
                   {/* Submit Button */}
                   <button
                     type="submit"
-                    disabled={isSubmitting}
-                    className="w-full py-4 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 disabled:from-gray-300 disabled:to-gray-400 text-white font-bold text-lg rounded-xl shadow-lg shadow-primary-500/25 transition-all duration-300 flex items-center justify-center gap-3"
+                    disabled={isSubmitting || !isFormValid}
+                    className={`w-full py-4 font-bold text-lg rounded-xl transition-all duration-300 flex items-center justify-center gap-3 ${isSubmitting || !isFormValid
+                        ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                        : 'bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 active:scale-[0.98] text-white shadow-lg shadow-primary-500/25 hover:shadow-xl hover:shadow-primary-500/40'
+                      }`}
                   >
                     {isSubmitting ? (
                       <>
@@ -432,12 +457,22 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
                       </>
                     )}
                   </button>
-                  
-                  {/* Security note */}
-                  <p className="text-center text-sm text-gray-500 flex items-center justify-center gap-2">
-                    <Lock className="w-4 h-4" />
-                    بياناتك محمية ومشفرة بالكامل
-                  </p>
+
+                  {/* Helper text for disabled state */}
+                  {!isFormValid && !isSubmitting && (
+                    <p className="text-center text-sm text-gray-500 flex items-center justify-center gap-1">
+                      <AlertCircle className="w-4 h-4" />
+                      يرجى ملء جميع الحقول المطلوبة للمتابعة
+                    </p>
+                  )}
+
+                  {/* Security note - show only when form is valid */}
+                  {isFormValid && (
+                    <p className="text-center text-sm text-gray-500 flex items-center justify-center gap-2">
+                      <Lock className="w-4 h-4" />
+                      بياناتك محمية ومشفرة بالكامل
+                    </p>
+                  )}
                 </div>
               </form>
             </motion.div>

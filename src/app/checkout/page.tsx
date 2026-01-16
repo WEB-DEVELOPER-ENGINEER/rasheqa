@@ -70,8 +70,38 @@ function CheckoutContent() {
     import('@/lib/analytics').then((mod) => {
       mod.default.pageView('Checkout - ' + product.nameAr);
       mod.default.initiateCheckout({ id: product.id, name: product.nameAr, price: product.priceAmount });
-    }).catch(() => {});
+    }).catch(() => { });
   }, [product]);
+
+  // Real-time form validity check (without setting errors)
+  const checkFormValidity = (): boolean => {
+    // Name validation
+    if (!formData.fullName.trim() || formData.fullName.trim().length < 3) {
+      return false;
+    }
+
+    // Phone validation
+    const phoneRegex = /^\+20[0-9]{10}$/;
+    const cleanPhone = formData.phone.replace(/\s/g, '');
+    if (!formData.phone.trim() || !phoneRegex.test(cleanPhone)) {
+      return false;
+    }
+
+    // Email validation - required for card, optional for instapay
+    if (selectedPaymentMethod === 'card') {
+      if (!formData.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+        return false;
+      }
+    } else if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      // If email is provided for instapay, it must be valid
+      return false;
+    }
+
+    return true;
+  };
+
+  // Compute form validity for button state
+  const isFormValid = checkFormValidity();
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
@@ -112,7 +142,7 @@ function CheckoutContent() {
       // Track form validation error
       import('@/lib/analytics').then((mod) => {
         mod.default.formError({ formId: 'checkout-form', formName: 'Checkout', errors: ['Validation failed'] });
-      }).catch(() => {});
+      }).catch(() => { });
       return;
     }
 
@@ -142,25 +172,25 @@ function CheckoutContent() {
       const data = await response.json();
 
       if (response.ok) {
-  // Track successful form submission
-  import('@/lib/analytics').then((mod) => {
-    mod.default.formSubmit({ formId: 'checkout-form', formName: 'Checkout', success: true });
-    mod.default.pageView('Payment Instructions');
-  }).catch(() => {});
-  router.push(`/payment-instructions/${data.orderNumber}`);
+        // Track successful form submission
+        import('@/lib/analytics').then((mod) => {
+          mod.default.formSubmit({ formId: 'checkout-form', formName: 'Checkout', success: true });
+          mod.default.pageView('Payment Instructions');
+        }).catch(() => { });
+        router.push(`/payment-instructions/${data.orderNumber}`);
       } else {
         toast.error(data.error || 'حدث خطأ في إنشاء الطلب');
         // Track form submission failure
         import('@/lib/analytics').then((mod) => {
           mod.default.formError({ formId: 'checkout-form', formName: 'Checkout', errors: [data.error || 'Order creation failed'] });
-        }).catch(() => {});
+        }).catch(() => { });
       }
     } catch {
       toast.error('حدث خطأ في الاتصال بالخادم');
       // Track network error
       import('@/lib/analytics').then((mod) => {
         mod.default.formError({ formId: 'checkout-form', formName: 'Checkout', errors: ['Network error'] });
-      }).catch(() => {});
+      }).catch(() => { });
     } finally {
       setSubmitting(false);
     }
@@ -172,27 +202,27 @@ function CheckoutContent() {
     formStartedRef.current = true;
     import('@/lib/analytics').then((mod) => {
       mod.default.formStart({ formId: 'checkout-form', formName: 'Checkout' });
-    }).catch(() => {});
+    }).catch(() => { });
   };
 
   const handlePhoneChange = (value: string) => {
     trackFormStart();
     // Auto-format phone number
     let formatted = value.replace(/[^0-9+]/g, '');
-    
+
     // Auto-add +20 if user types Egyptian format
     if (formatted.startsWith('01') && !formatted.startsWith('+')) {
       formatted = '+20' + formatted;
     } else if (formatted.startsWith('20') && !formatted.startsWith('+')) {
       formatted = '+' + formatted;
     }
-    
+
     setFormData({ ...formData, phone: formatted });
   };
 
   // Track payment method selection
   useEffect(() => {
-    import('@/lib/analytics').then((mod) => mod.default.addPaymentInfo(selectedPaymentMethod)).catch(() => {});
+    import('@/lib/analytics').then((mod) => mod.default.addPaymentInfo(selectedPaymentMethod)).catch(() => { });
   }, [selectedPaymentMethod]);
 
   if (loading) {
@@ -212,7 +242,7 @@ function CheckoutContent() {
   return (
     <>
       <Toaster position="top-center" />
-      
+
       {/* Breadcrumb */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <nav className="text-sm text-gray-500">
@@ -239,9 +269,8 @@ function CheckoutContent() {
                   id="fullName"
                   value={formData.fullName}
                   onChange={(e) => { trackFormStart(); setFormData({ ...formData, fullName: e.target.value }); }}
-                  className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7DD6A5] ${
-                    errors.fullName ? 'border-red-500' : 'border-gray-300'
-                  }`}
+                  className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7DD6A5] ${errors.fullName ? 'border-red-500' : 'border-gray-300'
+                    }`}
                   placeholder="أدخل اسمك الكامل"
                 />
                 {errors.fullName && (
@@ -259,9 +288,8 @@ function CheckoutContent() {
                   id="phone"
                   value={formData.phone}
                   onChange={(e) => handlePhoneChange(e.target.value)}
-                  className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7DD6A5] ${
-                    errors.phone ? 'border-red-500' : 'border-gray-300'
-                  }`}
+                  className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7DD6A5] ${errors.phone ? 'border-red-500' : 'border-gray-300'
+                    }`}
                   placeholder="+201234567890"
                   dir="ltr"
                 />
@@ -283,9 +311,8 @@ function CheckoutContent() {
                   id="email"
                   value={formData.email}
                   onChange={(e) => { trackFormStart(); setFormData({ ...formData, email: e.target.value }); }}
-                  className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7DD6A5] ${
-                    errors.email ? 'border-red-500' : 'border-gray-300'
-                  }`}
+                  className={`w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#7DD6A5] ${errors.email ? 'border-red-500' : 'border-gray-300'
+                    }`}
                   placeholder="email@example.com"
                   dir="ltr"
                 />
@@ -312,20 +339,18 @@ function CheckoutContent() {
                   <button
                     type="button"
                     onClick={() => setSelectedPaymentMethod('card')}
-                    className={`p-4 rounded-xl border-2 transition-all text-right ${
-                      selectedPaymentMethod === 'card'
-                        ? 'border-[#7DD6A5] bg-[#7DD6A5]/5'
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
+                    className={`p-4 rounded-xl border-2 transition-all text-right ${selectedPaymentMethod === 'card'
+                      ? 'border-[#7DD6A5] bg-[#7DD6A5]/5'
+                      : 'border-gray-200 hover:border-gray-300'
+                      }`}
                   >
                     <div className="flex items-center gap-3">
-                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
-                        selectedPaymentMethod === 'card' ? 'bg-[#7DD6A5]' : 'bg-gray-100'
-                      }`}>
-                        <svg 
-                          className={`w-5 h-5 ${selectedPaymentMethod === 'card' ? 'text-white' : 'text-gray-500'}`} 
-                          fill="none" 
-                          viewBox="0 0 24 24" 
+                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${selectedPaymentMethod === 'card' ? 'bg-[#7DD6A5]' : 'bg-gray-100'
+                        }`}>
+                        <svg
+                          className={`w-5 h-5 ${selectedPaymentMethod === 'card' ? 'text-white' : 'text-gray-500'}`}
+                          fill="none"
+                          viewBox="0 0 24 24"
                           stroke="currentColor"
                         >
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
@@ -350,20 +375,18 @@ function CheckoutContent() {
                   <button
                     type="button"
                     onClick={() => setSelectedPaymentMethod('instapay')}
-                    className={`p-4 rounded-xl border-2 transition-all text-right ${
-                      selectedPaymentMethod === 'instapay'
-                        ? 'border-[#286CAF] bg-[#286CAF]/5'
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
+                    className={`p-4 rounded-xl border-2 transition-all text-right ${selectedPaymentMethod === 'instapay'
+                      ? 'border-[#286CAF] bg-[#286CAF]/5'
+                      : 'border-gray-200 hover:border-gray-300'
+                      }`}
                   >
                     <div className="flex items-center gap-3">
-                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
-                        selectedPaymentMethod === 'instapay' ? 'bg-[#286CAF]' : 'bg-gray-100'
-                      }`}>
-                        <svg 
-                          className={`w-5 h-5 ${selectedPaymentMethod === 'instapay' ? 'text-white' : 'text-gray-500'}`} 
-                          fill="none" 
-                          viewBox="0 0 24 24" 
+                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${selectedPaymentMethod === 'instapay' ? 'bg-[#286CAF]' : 'bg-gray-100'
+                        }`}>
+                        <svg
+                          className={`w-5 h-5 ${selectedPaymentMethod === 'instapay' ? 'text-white' : 'text-gray-500'}`}
+                          fill="none"
+                          viewBox="0 0 24 24"
                           stroke="currentColor"
                         >
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
@@ -404,8 +427,11 @@ function CheckoutContent() {
               {/* Submit Button */}
               <button
                 type="submit"
-                disabled={submitting}
-                className="w-full bg-[#7DD6A5] hover:bg-[#5FC994] disabled:bg-gray-400 text-white px-8 py-4 rounded-xl font-bold text-lg transition-colors flex items-center justify-center gap-2"
+                disabled={submitting || !isFormValid}
+                className={`w-full px-8 py-4 rounded-xl font-bold text-lg transition-all duration-200 flex items-center justify-center gap-2 ${submitting || !isFormValid
+                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                    : 'bg-[#7DD6A5] hover:bg-[#5FC994] active:scale-[0.98] text-white shadow-lg shadow-[#7DD6A5]/30 hover:shadow-xl hover:shadow-[#7DD6A5]/40'
+                  }`}
               >
                 {submitting ? (
                   <>
@@ -413,9 +439,24 @@ function CheckoutContent() {
                     جاري الإرسال...
                   </>
                 ) : (
-                  'متابعة للدفع'
+                  <>
+                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    متابعة للدفع
+                  </>
                 )}
               </button>
+
+              {/* Helper text for disabled state */}
+              {!isFormValid && !submitting && (
+                <p className="text-center text-sm text-gray-500 flex items-center justify-center gap-1">
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  يرجى ملء جميع الحقول المطلوبة للمتابعة
+                </p>
+              )}
             </form>
 
             {/* Payment Methods Info */}

@@ -28,7 +28,7 @@ async function getProduct(slug: string): Promise<Product | null> {
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProduct(slug);
-  
+
   if (!product) {
     return { title: 'المنتج غير موجود | رشيقة' };
   }
@@ -65,7 +65,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <Header />
       {/* Client-side tracking for pixel and internal analytics */}
       <TrackProductView id={product.id} name={product.nameAr} price={product.priceAmount} />
-      
+
       <div className="pt-20">
         {/* Breadcrumb */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
@@ -98,7 +98,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                     <div className="text-9xl">📚</div>
                   </div>
                 )}
-                
+
                 {/* Discount Badge */}
                 {hasDiscount && (
                   <div className="absolute top-4 left-4 bg-[#FB923C] text-white px-4 py-2 rounded-full font-bold">
@@ -176,9 +176,14 @@ export default async function ProductPage({ params }: ProductPageProps) {
               {/* CTA Button */}
               <Link
                 href={`/checkout?product=${product.id}`}
-                className="block w-full text-center bg-[#7DD6A5] hover:bg-[#5FC994] text-white px-8 py-4 rounded-xl font-bold text-xl transition-colors shadow-lg shadow-[#7DD6A5]/30 mb-6"
+                className="block w-full text-center bg-[#7DD6A5] hover:bg-[#5FC994] active:scale-[0.98] text-white px-8 py-4 rounded-xl font-bold text-xl transition-all duration-200 shadow-lg shadow-[#7DD6A5]/30 hover:shadow-xl hover:shadow-[#7DD6A5]/40 mb-6"
               >
-                اطلب الآن - {formatPriceNumber(product.priceAmount)} جنيه
+                <span className="flex items-center justify-center gap-2">
+                  <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                  </svg>
+                  اطلب الآن - {formatPriceNumber(product.priceAmount)} جنيه
+                </span>
               </Link>
 
               {/* Trust Badges */}
@@ -281,8 +286,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
             </h2>
             <Link
               href={`/checkout?product=${product.id}`}
-              className="inline-block bg-white text-[#286CAF] px-8 py-4 rounded-xl font-bold text-xl hover:bg-gray-100 transition-colors shadow-lg"
+              className="inline-flex items-center gap-2 bg-white text-[#286CAF] px-8 py-4 rounded-xl font-bold text-xl hover:bg-gray-100 active:scale-[0.98] transition-all duration-200 shadow-lg hover:shadow-xl"
             >
+              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
               اطلب الآن - {formatPriceNumber(product.priceAmount)} جنيه
             </Link>
           </div>
@@ -292,8 +300,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
         <section className="bg-gray-100 py-8">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
             <p className="text-gray-500 text-sm text-center leading-relaxed">
-              ⚕️ تنويه طبي: المعلومات الواردة في هذا المنتج هي لأغراض معلوماتية فقط ولا تعتبر نصيحة طبية أو بديلاً عن استشارة طبيب مختص. 
-              يجب استشارة طبيبك قبل البدء بأي نظام غذائي جديد، خاصة إذا كنت حاملاً أو مرضعة، أو تعاني من أمراض مزمنة، أو تتناول أي أدوية. 
+              ⚕️ تنويه طبي: المعلومات الواردة في هذا المنتج هي لأغراض معلوماتية فقط ولا تعتبر نصيحة طبية أو بديلاً عن استشارة طبيب مختص.
+              يجب استشارة طبيبك قبل البدء بأي نظام غذائي جديد، خاصة إذا كنت حاملاً أو مرضعة، أو تعاني من أمراض مزمنة، أو تتناول أي أدوية.
               النتائج الفردية قد تختلف من شخص لآخر.
             </p>
           </div>

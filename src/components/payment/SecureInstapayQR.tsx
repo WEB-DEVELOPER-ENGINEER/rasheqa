@@ -3,11 +3,11 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
-import { 
-  QrCode, 
-  Shield, 
-  Copy, 
-  Check, 
+import {
+  QrCode,
+  Shield,
+  Copy,
+  Check,
   AlertTriangle,
   Loader2,
   Lock,
@@ -47,10 +47,10 @@ interface SecureInstapayQRProps {
  * - Copy protection for sensitive data
  * - Interaction monitoring for anomaly detection
  */
-export default function SecureInstapayQR({ 
-  orderNumber, 
+export default function SecureInstapayQR({
+  orderNumber,
   onQRDisplayed,
-  onError 
+  onError
 }: SecureInstapayQRProps) {
   const [isRevealed, setIsRevealed] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -59,7 +59,7 @@ export default function SecureInstapayQR({
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [interactionCount, setInteractionCount] = useState(0);
   const [isExpired, setIsExpired] = useState(false);
-  
+
   const containerRef = useRef<HTMLDivElement>(null);
   const revealTimestampRef = useRef<number>(0);
 
@@ -109,7 +109,7 @@ export default function SecureInstapayQR({
       const rect = element.getBoundingClientRect();
       const centerX = rect.left + rect.width / 2;
       const centerY = rect.top + rect.height / 2;
-      
+
       // Check if another element is covering the QR
       const topElement = document.elementFromPoint(centerX, centerY);
       if (topElement && !element.contains(topElement) && topElement !== element) {
@@ -143,7 +143,7 @@ export default function SecureInstapayQR({
       }
 
       const result = await response.json();
-      
+
       if (!result.success || !result.data) {
         throw new Error('بيانات غير صالحة');
       }
@@ -202,7 +202,7 @@ export default function SecureInstapayQR({
   };
 
   return (
-    <div 
+    <div
       ref={containerRef}
       className="relative"
       data-security="instapay-qr"
@@ -222,7 +222,7 @@ export default function SecureInstapayQR({
               <div className="w-16 h-16 bg-white rounded-2xl shadow-sm flex items-center justify-center">
                 <QrCode className="w-8 h-8 text-gray-400" />
               </div>
-              
+
               <div>
                 <h3 className="font-bold text-gray-900 mb-1">رمز الدفع InstaPay</h3>
                 <p className="text-sm text-gray-500">
@@ -314,9 +314,9 @@ export default function SecureInstapayQR({
               <div className="p-6">
                 {/* Static InstaPay QR Code Image */}
                 <div className="bg-gray-50 rounded-xl p-6 mb-6 flex flex-col items-center">
-                  <div 
+                  <div
                     className="bg-white border-2 border-gray-200 rounded-xl p-4 mb-4 relative overflow-hidden"
-                    style={{ 
+                    style={{
                       // Prevent screenshots on some devices
                       WebkitUserSelect: 'none',
                       userSelect: 'none',
@@ -332,15 +332,15 @@ export default function SecureInstapayQR({
                       priority
                       draggable={false}
                     />
-                    
+
                     {/* Anti-overlay protection layer */}
-                    <div 
-                      className="absolute inset-0 pointer-events-none" 
+                    <div
+                      className="absolute inset-0 pointer-events-none"
                       style={{ zIndex: 1 }}
                       aria-hidden="true"
                     />
                   </div>
-                  
+
                   <p className="text-sm text-gray-600 text-center mb-3">
                     امسح الرمز بتطبيق المحفظة الإلكترونية
                   </p>
@@ -369,7 +369,7 @@ export default function SecureInstapayQR({
                       // external pixels
                       import('@/lib/analytics').then((mod) => {
                         mod.default.initiateCheckout({ id: orderNumber, name: 'InstaPay', price: 0 });
-                      }).catch(() => {});
+                      }).catch(() => { });
                     }}
                   >
                     <ExternalLink className="w-4 h-4" />
@@ -457,7 +457,7 @@ export default function SecureInstapayQR({
                   href={INSTAPAY_PAYMENT_LINK}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-6 w-full py-4 bg-gradient-to-r from-[#7DD6A5] to-[#5bc48a] hover:from-[#6bc996] hover:to-[#4ab37a] text-white font-bold text-lg rounded-xl shadow-lg shadow-[#7DD6A5]/25 transition-all duration-300 flex items-center justify-center gap-2"
+                  className="mt-6 w-full py-4 bg-gradient-to-r from-[#7DD6A5] to-[#5bc48a] hover:from-[#6bc996] hover:to-[#4ab37a] active:scale-[0.98] text-white font-bold text-lg rounded-xl shadow-lg shadow-[#7DD6A5]/25 hover:shadow-xl hover:shadow-[#7DD6A5]/40 transition-all duration-200 flex items-center justify-center gap-2"
                   onClick={() => {
                     // internal log
                     fetch('/api/analytics/log', {
@@ -477,7 +477,7 @@ export default function SecureInstapayQR({
                     import('@/lib/analytics').then((mod) => {
                       mod.default.initiateCheckout({ id: orderNumber, name: 'InstaPay', price: qrData?.amount || 0 });
                       mod.default.addPaymentInfo('instapay');
-                    }).catch(() => {});
+                    }).catch(() => { });
                   }}
                 >
                   <ExternalLink className="w-5 h-5" />
