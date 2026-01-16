@@ -31,8 +31,9 @@ model Product {
   priceCurrency   String   @default("EGP") @map("price_currency")
   compareAtPrice  Int?     @map("compare_at_price")
   
-  // File Storage
-  pdfFilePath     String   @map("pdf_file_path")
+  // File Storage (supports multiple PDFs)
+  pdfFilePath     String   @map("pdf_file_path") // Legacy single file path (kept for backward compatibility)
+  pdfFiles        Json?    @map("pdf_files") // Array of {id, name, path, sizeMb, uploadedAt}
   fileSizeMb      Float?   @map("file_size_mb")
   pageCount       Int?     @map("page_count")
   coverImageUrl   String?  @map("cover_image_url")

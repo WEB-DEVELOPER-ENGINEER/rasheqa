@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { hashDeviceFingerprint } from '@/lib/utils';
-import { getPresignedPdfUrl } from '@/lib/s3';
+
+interface UploadedPdfFile {
+  id: string;
+  name: string;
+  path: string;
+  sizeMb: number;
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -9,10 +15,7 @@ export async function POST(request: NextRequest) {
     const { token, fingerprint } = body;
 
     if (!token || !fingerprint) {
-      return NextResponse.json(
-        { error: 'البيانات غير مكتملة', verified: false },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'البيانات غير مكتملة', verified: false }, { status: 400 });
     }
 
     // Get download link
@@ -28,32 +31,48 @@ export async function POST(request: NextRequest) {
     });
 
     if (!link) {
-      return NextResponse.json(
-        { error: 'الرابط غير صالح', verified: false },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: 'الرابط غير صالح', verified: false }, { status: 404 });
     }
 
     // Check if link is active
     if (!link.isActive) {
-      return NextResponse.json(
-        { error: 'الرابط غير نشط', verified: false },
-        { status: 403 }
-      );
+      return NextResponse.json({ error: 'الرابط غير نشط', verified: false }, { status: 403 });
     }
 
     // Check if link is expired
     if (link.expiresAt && new Date(link.expiresAt) < new Date()) {
-      return NextResponse.json(
-        { error: 'انتهت صلاحية الرابط', verified: false },
-        { status: 403 }
-      );
+      return NextResponse.json({ error: 'انتهت صلاحية الرابط', verified: false }, { status: 403 });
     }
 
     const currentFingerprintHash = hashDeviceFingerprint(fingerprint);
-    const ipAddress = request.headers.get('x-forwarded-for')?.split(',')[0] || 
-                      request.headers.get('x-real-ip') ||
-                      'unknown';
+    const ipAddress =
+      request.headers.get('x-forwarded-for')?.split(',')[0] || request.headers.get('x-real-ip') || 'unknown';
+
+    // Get PDF files - support both new multi-file and legacy single file
+    const product = link.order.product;
+    const pdfFiles = (product.pdfFiles as UploadedPdfFile[] | null) || [];
+    const legacyPath = product.pdfFilePath;
+
+    // Determine which files to serve
+    let filesToServe: { id: string; name: string; path: string }[] = [];
+
+    if (pdfFiles.length > 0) {
+      // Use new multi-file system
+      filesToServe = pdfFiles.map((f) => ({ id: f.id, name: f.name, path: f.path }));
+    } else if (legacyPath) {
+      // Fallback to legacy single file
+      filesToServe = [{ id: 'legacy', name: product.nameAr, path: legacyPath }];
+    }
+
+    if (filesToServe.length === 0) {
+      return NextResponse.json({ error: 'لا توجد ملفات متاحة', verified: false }, { status: 404 });
+    }
+
+    // Generate URLs for local PDF serving (includes fingerprint for verification)
+    const generatePdfUrl = (fileId: string) => {
+      const baseUrl = process.env.NEXT_PUBLIC_APP_URL || '';
+      return `${baseUrl}/api/view/pdf/${token}?fileId=${fileId}&fp=${encodeURIComponent(fingerprint)}`;
+    };
 
     // If device not yet bound, bind it now
     if (!link.deviceFingerprintHash) {
@@ -68,7 +87,7 @@ export async function POST(request: NextRequest) {
           lastAccessedAt: new Date(),
           firstAccessDeviceMeta: {
             userAgent: request.headers.get('user-agent'),
-            fingerprint: fingerprint.substring(0, 100), // Truncate for storage
+            fingerprint: fingerprint.substring(0, 100),
           },
         },
       });
@@ -85,23 +104,29 @@ export async function POST(request: NextRequest) {
       });
 
       // Log analytics
-      await prisma.analyticsEvent.create({
-        data: {
-          eventType: 'DEVICE_BOUND',
-          eventProperties: {
-            downloadLinkId: link.id,
-            orderId: link.orderId,
-            productId: link.order.product.id,
+      await prisma.analyticsEvent
+        .create({
+          data: {
+            eventType: 'DEVICE_BOUND',
+            eventProperties: {
+              downloadLinkId: link.id,
+              orderId: link.orderId,
+              productId: link.order.product.id,
+            },
           },
-        },
-      }).catch(console.error);
+        })
+        .catch(console.error);
 
-      // Generate presigned URL for PDF
-      const pdfUrl = await getPresignedPdfUrl(link.order.product.pdfFilePath, 3600); // 1 hour expiry
+      // Generate URLs for all PDF files
+      const filesWithUrls = filesToServe.map((file) => ({
+        name: file.name,
+        url: generatePdfUrl(file.id),
+      }));
 
       return NextResponse.json({
         verified: true,
-        pdfUrl,
+        pdfUrl: filesWithUrls[0]?.url,
+        pdfFiles: filesWithUrls,
         message: 'تم ربط الجهاز بنجاح',
       });
     }
@@ -120,16 +145,18 @@ export async function POST(request: NextRequest) {
       });
 
       // Log analytics
-      await prisma.analyticsEvent.create({
-        data: {
-          eventType: 'ACCESS_VIOLATION',
-          eventProperties: {
-            downloadLinkId: link.id,
-            orderId: link.orderId,
-            violationType: 'DEVICE_MISMATCH',
+      await prisma.analyticsEvent
+        .create({
+          data: {
+            eventType: 'ACCESS_VIOLATION',
+            eventProperties: {
+              downloadLinkId: link.id,
+              orderId: link.orderId,
+              violationType: 'DEVICE_MISMATCH',
+            },
           },
-        },
-      }).catch(console.error);
+        })
+        .catch(console.error);
 
       return NextResponse.json({
         verified: false,
@@ -137,7 +164,7 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // Device matches, update access info and return PDF URL
+    // Device matches, update access info and return PDF URLs
     await prisma.downloadLink.update({
       where: { id: link.id },
       data: {
@@ -155,18 +182,19 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    // Generate presigned URL for PDF
-    const pdfUrl = await getPresignedPdfUrl(link.order.product.pdfFilePath, 3600); // 1 hour expiry
+    // Generate URLs for all PDF files
+    const filesWithUrls = filesToServe.map((file) => ({
+      name: file.name,
+      url: generatePdfUrl(file.id),
+    }));
 
     return NextResponse.json({
       verified: true,
-      pdfUrl,
+      pdfUrl: filesWithUrls[0]?.url,
+      pdfFiles: filesWithUrls,
     });
   } catch (error) {
     console.error('Device verification error:', error);
-    return NextResponse.json(
-      { error: 'حدث خطأ في التحقق', verified: false },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'حدث خطأ في التحقق', verified: false }, { status: 500 });
   }
 }

@@ -46,8 +46,6 @@ export default function NewProductPage() {
     whoItsForAr: '',
     priceAmount: 0,
     compareAtPrice: '',
-    pdfFilePath: '',
-    fileSizeMb: '',
     pageCount: '',
     coverImageUrl: '',
     metaTitleAr: '',
@@ -153,10 +151,6 @@ export default function NewProductPage() {
       toast.error('الرجاء إدخال الوصف الكامل');
       return;
     }
-    if (!formData.pdfFilePath.trim()) {
-      toast.error('الرجاء إدخال مسار ملف PDF');
-      return;
-    }
     if (formData.priceAmount <= 0) {
       toast.error('الرجاء إدخال سعر صحيح');
       return;
@@ -169,11 +163,11 @@ export default function NewProductPage() {
         ...formData,
         priceAmount: Math.round(formData.priceAmount),
         compareAtPrice: formData.compareAtPrice ? parseInt(formData.compareAtPrice) : null,
-        fileSizeMb: formData.fileSizeMb ? parseFloat(formData.fileSizeMb) : null,
         pageCount: formData.pageCount ? parseInt(formData.pageCount) : null,
         averageRating: formData.averageRating ? parseFloat(formData.averageRating) : null,
         benefitsListAr: benefitsList,
         previewImages: previewImages,
+        pdfFilePath: 'pending-upload', // Placeholder - files will be uploaded after creation
       };
 
       const response = await fetch('/api/admin/products', {
@@ -505,7 +499,7 @@ export default function NewProductPage() {
           {/* Pricing Tab */}
           {activeTab === 'pricing' && (
             <div className="bg-white rounded-xl shadow-sm p-6 space-y-6">
-              <h2 className="text-lg font-bold text-gray-900 mb-4">التسعير والملف</h2>
+              <h2 className="text-lg font-bold text-gray-900 mb-4">التسعير</h2>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
@@ -549,51 +543,28 @@ export default function NewProductPage() {
 
               <hr className="my-6" />
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  مسار ملف PDF *
-                </label>
-                <input
-                  type="text"
-                  name="pdfFilePath"
-                  value={formData.pdfFilePath}
-                  onChange={handleInputChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent font-mono text-sm"
-                  dir="ltr"
-                  required
-                  placeholder="/pdfs/product-file.pdf"
-                />
+              {/* PDF Files Notice */}
+              <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                <h4 className="font-medium text-blue-800 mb-2">📁 ملفات PDF</h4>
+                <p className="text-sm text-blue-700">
+                  بعد إنشاء المنتج، ستتمكن من رفع ملفات PDF من صفحة تعديل المنتج.
+                  يمكنك رفع ملف واحد أو أكثر لكل منتج.
+                </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    حجم الملف (MB)
-                  </label>
-                  <input
-                    type="number"
-                    name="fileSizeMb"
-                    value={formData.fileSizeMb}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent"
-                    min="0"
-                    step="0.1"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    عدد الصفحات
-                  </label>
-                  <input
-                    type="number"
-                    name="pageCount"
-                    value={formData.pageCount}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent"
-                    min="0"
-                  />
-                </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  عدد الصفحات (اختياري)
+                </label>
+                <input
+                  type="number"
+                  name="pageCount"
+                  value={formData.pageCount}
+                  onChange={handleInputChange}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent"
+                  min="0"
+                  placeholder="إجمالي عدد الصفحات"
+                />
               </div>
 
               <hr className="my-6" />

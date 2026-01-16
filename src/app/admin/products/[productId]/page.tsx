@@ -5,12 +5,12 @@ import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import toast, { Toaster } from 'react-hot-toast';
-import { 
-  ArrowRight, 
-  Save, 
-  Trash2, 
-  Plus, 
-  X, 
+import {
+  ArrowRight,
+  Save,
+  Trash2,
+  Plus,
+  X,
   Eye,
   Loader2,
   ImageIcon,
@@ -18,8 +18,10 @@ import {
   DollarSign,
   List,
   Settings,
-  Star
+  Star,
+  Upload
 } from 'lucide-react';
+import ProductFileUpload, { UploadedFile } from '@/components/admin/ProductFileUpload';
 
 interface Product {
   id: string;
@@ -37,6 +39,7 @@ interface Product {
   priceCurrency: string;
   compareAtPrice: number | null;
   pdfFilePath: string;
+  pdfFiles: UploadedFile[] | null;
   fileSizeMb: number | null;
   pageCount: number | null;
   coverImageUrl: string | null;
@@ -68,7 +71,7 @@ export default function EditProductPage() {
   const [saving, setSaving] = useState(false);
   const [product, setProduct] = useState<Product | null>(null);
   const [sections, setSections] = useState<Section[]>([]);
-  
+
   // Form states
   const [formData, setFormData] = useState({
     slug: '',
@@ -80,8 +83,6 @@ export default function EditProductPage() {
     whoItsForAr: '',
     priceAmount: 0,
     compareAtPrice: '',
-    pdfFilePath: '',
-    fileSizeMb: '',
     pageCount: '',
     coverImageUrl: '',
     metaTitleAr: '',
@@ -92,12 +93,13 @@ export default function EditProductPage() {
     averageRating: '',
     reviewCount: 0,
   });
-  
+
   const [benefitsList, setBenefitsList] = useState<string[]>([]);
   const [newBenefit, setNewBenefit] = useState('');
   const [previewImages, setPreviewImages] = useState<string[]>([]);
   const [newPreviewImage, setNewPreviewImage] = useState('');
-  const [activeTab, setActiveTab] = useState<'basic' | 'content' | 'pricing' | 'media' | 'seo'>('basic');
+  const [pdfFiles, setPdfFiles] = useState<UploadedFile[]>([]);
+  const [activeTab, setActiveTab] = useState<'basic' | 'content' | 'pricing' | 'files' | 'media' | 'seo'>('basic');
 
   const fetchProduct = useCallback(async () => {
     try {
@@ -107,7 +109,7 @@ export default function EditProductPage() {
       }
       const data = await response.json();
       setProduct(data);
-      
+
       // Populate form
       setFormData({
         slug: data.slug || '',
@@ -119,8 +121,6 @@ export default function EditProductPage() {
         whoItsForAr: data.whoItsForAr || '',
         priceAmount: data.priceAmount || 0,
         compareAtPrice: data.compareAtPrice?.toString() || '',
-        pdfFilePath: data.pdfFilePath || '',
-        fileSizeMb: data.fileSizeMb?.toString() || '',
         pageCount: data.pageCount?.toString() || '',
         coverImageUrl: data.coverImageUrl || '',
         metaTitleAr: data.metaTitleAr || '',
@@ -131,9 +131,10 @@ export default function EditProductPage() {
         averageRating: data.averageRating?.toString() || '',
         reviewCount: data.reviewCount || 0,
       });
-      
+
       setBenefitsList(data.benefitsListAr || []);
       setPreviewImages(data.previewImages || []);
+      setPdfFiles(data.pdfFiles || []);
     } catch {
       toast.error('حدث خطأ في تحميل المنتج');
       router.push('/admin/products');
@@ -163,7 +164,7 @@ export default function EditProductPage() {
   }, []);
 
   // Get categories list - use sections from DB or fallback
-  const categories = sections.length > 0 
+  const categories = sections.length > 0
     ? sections.map(s => ({ value: s.slug, label: s.nameAr }))
     : fallbackCategories;
 
@@ -171,7 +172,7 @@ export default function EditProductPage() {
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     const { name, value, type } = e.target;
-    
+
     if (type === 'checkbox') {
       const checked = (e.target as HTMLInputElement).checked;
       setFormData(prev => ({ ...prev, [name]: checked }));
@@ -213,11 +214,11 @@ export default function EditProductPage() {
         ...formData,
         priceAmount: Math.round(formData.priceAmount),
         compareAtPrice: formData.compareAtPrice ? parseInt(formData.compareAtPrice) : null,
-        fileSizeMb: formData.fileSizeMb ? parseFloat(formData.fileSizeMb) : null,
         pageCount: formData.pageCount ? parseInt(formData.pageCount) : null,
         averageRating: formData.averageRating ? parseFloat(formData.averageRating) : null,
         benefitsListAr: benefitsList,
         previewImages: previewImages,
+        // pdfFiles are managed separately via the file upload API
       };
 
       const response = await fetch(`/api/products/${productId}`, {
@@ -280,6 +281,7 @@ export default function EditProductPage() {
     { id: 'basic', label: 'معلومات أساسية', icon: FileText },
     { id: 'content', label: 'المحتوى', icon: List },
     { id: 'pricing', label: 'التسعير', icon: DollarSign },
+    { id: 'files', label: 'ملفات PDF', icon: Upload },
     { id: 'media', label: 'الوسائط', icon: ImageIcon },
     { id: 'seo', label: 'SEO والإعدادات', icon: Settings },
   ] as const;
@@ -287,7 +289,7 @@ export default function EditProductPage() {
   return (
     <div className="min-h-screen bg-gray-100" dir="rtl">
       <Toaster position="top-center" />
-      
+
       {/* Header */}
       <header className="bg-white shadow-sm sticky top-0 z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
@@ -304,7 +306,7 @@ export default function EditProductPage() {
                 <p className="text-sm text-gray-500">{product.nameAr}</p>
               </div>
             </div>
-            
+
             <div className="flex items-center gap-3">
               <Link
                 href={`/products/${product.slug}`}
@@ -314,7 +316,7 @@ export default function EditProductPage() {
                 <Eye className="w-4 h-4" />
                 <span className="hidden sm:inline">معاينة</span>
               </Link>
-              
+
               <button
                 onClick={handleDelete}
                 className="inline-flex items-center gap-2 px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
@@ -322,7 +324,7 @@ export default function EditProductPage() {
                 <Trash2 className="w-4 h-4" />
                 <span className="hidden sm:inline">حذف</span>
               </button>
-              
+
               <button
                 onClick={handleSubmit}
                 disabled={saving}
@@ -348,11 +350,10 @@ export default function EditProductPage() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-6 py-4 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
-                  activeTab === tab.id
+                className={`flex items-center gap-2 px-6 py-4 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${activeTab === tab.id
                     ? 'border-[#286CAF] text-[#286CAF] bg-blue-50/50'
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
-                }`}
+                  }`}
               >
                 <tab.icon className="w-4 h-4" />
                 {tab.label}
@@ -366,7 +367,7 @@ export default function EditProductPage() {
           {activeTab === 'basic' && (
             <div className="bg-white rounded-xl shadow-sm p-6 space-y-6">
               <h2 className="text-lg font-bold text-gray-900 mb-4">معلومات أساسية</h2>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -381,7 +382,7 @@ export default function EditProductPage() {
                     required
                   />
                 </div>
-                
+
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     الاسم بالإنجليزية
@@ -482,7 +483,7 @@ export default function EditProductPage() {
             <div className="space-y-6">
               <div className="bg-white rounded-xl shadow-sm p-6">
                 <h2 className="text-lg font-bold text-gray-900 mb-4">الوصف</h2>
-                
+
                 <div className="space-y-6">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -542,7 +543,7 @@ export default function EditProductPage() {
                 <p className="text-sm text-gray-500 mb-4">
                   قائمة المميزات والفوائد التي سيحصل عليها المشتري
                 </p>
-                
+
                 {/* Benefits List */}
                 <div className="space-y-3 mb-4">
                   {benefitsList.map((benefit, index) => (
@@ -561,7 +562,7 @@ export default function EditProductPage() {
                     </div>
                   ))}
                 </div>
-                
+
                 {/* Add new benefit */}
                 <div className="flex gap-3">
                   <input
@@ -593,8 +594,8 @@ export default function EditProductPage() {
           {/* Pricing Tab */}
           {activeTab === 'pricing' && (
             <div className="bg-white rounded-xl shadow-sm p-6 space-y-6">
-              <h2 className="text-lg font-bold text-gray-900 mb-4">التسعير والملف</h2>
-              
+              <h2 className="text-lg font-bold text-gray-900 mb-4">التسعير</h2>
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -637,55 +638,6 @@ export default function EditProductPage() {
 
               <hr className="my-6" />
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  مسار ملف PDF *
-                </label>
-                <input
-                  type="text"
-                  name="pdfFilePath"
-                  value={formData.pdfFilePath}
-                  onChange={handleInputChange}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent font-mono text-sm"
-                  dir="ltr"
-                  required
-                  placeholder="/pdfs/product-file.pdf"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    حجم الملف (MB)
-                  </label>
-                  <input
-                    type="number"
-                    name="fileSizeMb"
-                    value={formData.fileSizeMb}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent"
-                    min="0"
-                    step="0.1"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    عدد الصفحات
-                  </label>
-                  <input
-                    type="number"
-                    name="pageCount"
-                    value={formData.pageCount}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent"
-                    min="0"
-                  />
-                </div>
-              </div>
-
-              <hr className="my-6" />
-
               <h3 className="font-medium text-gray-900">التقييم والمراجعات</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
@@ -722,12 +674,72 @@ export default function EditProductPage() {
             </div>
           )}
 
+          {/* Files Tab */}
+          {activeTab === 'files' && (
+            <div className="bg-white rounded-xl shadow-sm p-6 space-y-6">
+              <div>
+                <h2 className="text-lg font-bold text-gray-900 mb-2">ملفات PDF للمنتج</h2>
+                <p className="text-sm text-gray-500 mb-6">
+                  ارفع ملفات PDF التي سيحصل عليها العميل بعد الشراء. يمكنك رفع ملف واحد أو أكثر.
+                </p>
+                
+                <ProductFileUpload
+                  productId={productId}
+                  files={pdfFiles}
+                  onFilesChange={setPdfFiles}
+                />
+              </div>
+
+              <hr className="my-6" />
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    عدد الصفحات (اختياري)
+                  </label>
+                  <input
+                    type="number"
+                    name="pageCount"
+                    value={formData.pageCount}
+                    onChange={handleInputChange}
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent"
+                    min="0"
+                    placeholder="إجمالي عدد الصفحات"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    الحجم الإجمالي
+                  </label>
+                  <div className="px-4 py-3 bg-gray-50 rounded-xl text-gray-600">
+                    {pdfFiles.length > 0 
+                      ? `${pdfFiles.reduce((sum, f) => sum + f.sizeMb, 0).toFixed(2)} MB`
+                      : 'لم يتم رفع ملفات'
+                    }
+                  </div>
+                </div>
+              </div>
+
+              {/* Info Box */}
+              <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
+                <h4 className="font-medium text-blue-800 mb-2">📋 معلومات مهمة</h4>
+                <ul className="text-sm text-blue-700 space-y-1 list-disc list-inside">
+                  <li>الملفات محمية ولا يمكن تحميلها - فقط عرضها في المتصفح</li>
+                  <li>يتم إرسال روابط الوصول تلقائياً للعميل بعد الدفع</li>
+                  <li>الروابط مرتبطة بجهاز العميل لمنع المشاركة</li>
+                  <li>الحد الأقصى لحجم الملف: 50 ميجابايت</li>
+                </ul>
+              </div>
+            </div>
+          )}
+
           {/* Media Tab */}
           {activeTab === 'media' && (
             <div className="space-y-6">
               <div className="bg-white rounded-xl shadow-sm p-6">
                 <h2 className="text-lg font-bold text-gray-900 mb-4">صورة الغلاف</h2>
-                
+
                 <div className="flex gap-6 items-start">
                   {formData.coverImageUrl && (
                     <div className="w-32 h-40 bg-gray-100 rounded-xl overflow-hidden flex-shrink-0">
@@ -740,7 +752,7 @@ export default function EditProductPage() {
                       />
                     </div>
                   )}
-                  
+
                   <div className="flex-1">
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       رابط صورة الغلاف
@@ -764,7 +776,7 @@ export default function EditProductPage() {
                 <p className="text-sm text-gray-500 mb-4">
                   صور إضافية للمنتج تظهر في صفحة المنتج
                 </p>
-                
+
                 {previewImages.length > 0 && (
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
                     {previewImages.map((img, index) => (
@@ -789,7 +801,7 @@ export default function EditProductPage() {
                     ))}
                   </div>
                 )}
-                
+
                 <div className="flex gap-3">
                   <input
                     type="text"
@@ -822,7 +834,7 @@ export default function EditProductPage() {
           {activeTab === 'seo' && (
             <div className="bg-white rounded-xl shadow-sm p-6 space-y-6">
               <h2 className="text-lg font-bold text-gray-900 mb-4">SEO والعنوانين البحثية</h2>
-              
+
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   عنوان الصفحة (Meta Title)

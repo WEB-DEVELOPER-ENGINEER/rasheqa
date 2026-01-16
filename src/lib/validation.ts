@@ -21,12 +21,12 @@ export function isValidEgyptianPhone(phone: string): boolean {
 export function formatPhoneNumber(phone: string): string {
   // Remove spaces and dashes
   let cleaned = phone.replace(/[\s-]/g, '');
-  
+
   // If starts with 0, add country code
   if (cleaned.startsWith('0')) {
     cleaned = '+20' + cleaned.substring(1);
   }
-  
+
   // If doesn't have +, add it
   if (!cleaned.startsWith('+')) {
     if (cleaned.startsWith('20')) {
@@ -35,7 +35,7 @@ export function formatPhoneNumber(phone: string): string {
       cleaned = '+20' + cleaned;
     }
   }
-  
+
   return cleaned;
 }
 
@@ -69,15 +69,17 @@ export const productSchema = z.object({
   whoItsForAr: z.string().optional(),
   priceAmount: z.number().int().positive(),
   priceCurrency: z.string().default('EGP'),
-  compareAtPrice: z.number().int().positive().optional(),
+  compareAtPrice: z.number().int().positive().optional().nullable(),
   category: z.string().default('general'),
-  pdfFilePath: z.string().min(1),
-  fileSizeMb: z.number().optional(),
-  pageCount: z.number().int().optional(),
-  coverImageUrl: z.string().url().optional(),
-  previewImages: z.array(z.string()).optional(),
-  metaTitleAr: z.string().max(60).optional(),
-  metaDescAr: z.string().max(160).optional(),
+  pdfFilePath: z.string().optional(), // Now optional - files managed separately
+  fileSizeMb: z.number().optional().nullable(),
+  pageCount: z.number().int().optional().nullable(),
+  coverImageUrl: z.string().optional().nullable(),
+  previewImages: z.array(z.string()).optional().nullable(),
+  averageRating: z.number().optional().nullable(),
+  reviewCount: z.number().int().optional(),
+  metaTitleAr: z.string().max(60).optional().nullable(),
+  metaDescAr: z.string().max(160).optional().nullable(),
   isActive: z.boolean().default(true),
   displayOrder: z.number().int().default(0),
 });

@@ -4,6 +4,11 @@ import { useEffect, useState, useCallback } from 'react';
 import Image from 'next/image';
 import { getDeviceFingerprint } from '@/lib/fingerprint';
 
+interface PdfFile {
+  name: string;
+  url: string;
+}
+
 interface ProtectedPdfViewerProps {
   token: string;
   productName: string;
@@ -22,7 +27,8 @@ export default function ProtectedPdfViewer({
   /* eslint-enable @typescript-eslint/no-unused-vars */
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [pdfFiles, setPdfFiles] = useState<PdfFile[]>([]);
+  const [selectedFileIndex, setSelectedFileIndex] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [totalPages, _setTotalPages] = useState(1);
@@ -53,7 +59,12 @@ export default function ProtectedPdfViewer({
 
       if (data.verified) {
         setDeviceVerified(true);
-        setPdfUrl(data.pdfUrl);
+        // Support both new multi-file and legacy single file response
+        if (data.pdfFiles && data.pdfFiles.length > 0) {
+          setPdfFiles(data.pdfFiles);
+        } else if (data.pdfUrl) {
+          setPdfFiles([{ name: productName, url: data.pdfUrl }]);
+        }
         setLoading(false);
       } else {
         setError(data.message || 'هذا الرابط مخصص لجهاز آخر');
@@ -64,7 +75,7 @@ export default function ProtectedPdfViewer({
       setError('حدث خطأ في التحقق من الجهاز');
       setLoading(false);
     }
-  }, [token]);
+  }, [token, productName]);
 
   useEffect(() => {
     verifyDevice();
@@ -166,7 +177,7 @@ export default function ProtectedPdfViewer({
     );
   }
 
-  if (!deviceVerified || !pdfUrl) {
+  if (!deviceVerified || pdfFiles.length === 0) {
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center p-4" dir="rtl">
         <div className="bg-white rounded-2xl p-8 max-w-md w-full text-center">
@@ -191,6 +202,8 @@ export default function ProtectedPdfViewer({
       </div>
     );
   }
+
+  const currentFile = pdfFiles[selectedFileIndex];
 
   return (
     <div className="min-h-screen bg-gray-900 flex flex-col" dir="rtl">
@@ -217,6 +230,28 @@ export default function ProtectedPdfViewer({
         </div>
       </header>
 
+      {/* File Selector - Only show if multiple files */}
+      {pdfFiles.length > 1 && (
+        <div className="bg-gray-800 border-t border-gray-700 px-4 py-2">
+          <div className="flex items-center gap-2 overflow-x-auto">
+            <span className="text-gray-400 text-sm whitespace-nowrap">الملفات:</span>
+            {pdfFiles.map((file, index) => (
+              <button
+                key={index}
+                onClick={() => setSelectedFileIndex(index)}
+                className={`px-3 py-1.5 rounded-lg text-sm whitespace-nowrap transition-colors ${
+                  selectedFileIndex === index
+                    ? 'bg-[#7DD6A5] text-white'
+                    : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                }`}
+              >
+                {file.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Watermark */}
       <div 
         className="fixed inset-0 pointer-events-none z-50 watermark-overlay"
@@ -240,9 +275,9 @@ export default function ProtectedPdfViewer({
         <div className="max-w-4xl mx-auto bg-white rounded-lg shadow-xl overflow-hidden">
           {/* PDF Embed using iframe with restricted permissions */}
           <iframe
-            src={`${pdfUrl}#toolbar=0&navpanes=0&scrollbar=1`}
+            src={`${currentFile.url}#toolbar=0&navpanes=0&scrollbar=1`}
             className="w-full h-[80vh] border-0"
-            title={productName}
+            title={currentFile.name}
             sandbox="allow-scripts allow-same-origin"
             style={{
               pointerEvents: 'auto',
