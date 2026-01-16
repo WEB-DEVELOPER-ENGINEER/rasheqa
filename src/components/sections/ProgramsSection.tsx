@@ -23,14 +23,10 @@ import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Product } from '@/types';
+import { formatPriceNumber } from '@/lib/utils';
 
 interface ProgramsSectionProps {
   products: Product[];
-}
-
-// Helper function to format price
-function formatPrice(amount: number): string {
-  return new Intl.NumberFormat('ar-EG').format(amount);
 }
 
 // Program card with expandable content
@@ -201,12 +197,12 @@ function ProgramCard({ product, index }: { product: Product; index: number }) {
           <div className="w-full flex items-center justify-between py-3 border-t border-gray-100">
             <div className="flex items-baseline gap-2">
               <span className="text-3xl font-bold text-secondary-600">
-                {formatPrice(product.priceAmount)}
+                {formatPriceNumber(product.priceAmount)}
               </span>
               <span className="text-gray-500">جنيه</span>
               {hasDiscount && (
                 <span className="text-gray-400 line-through text-sm">
-                  {formatPrice(product.compareAtPrice!)}
+                  {formatPriceNumber(product.compareAtPrice!)}
                 </span>
               )}
             </div>
