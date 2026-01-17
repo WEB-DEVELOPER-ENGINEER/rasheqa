@@ -307,38 +307,6 @@ export default function ProgramsSection({ products }: ProgramsSectionProps) {
             </p>
           </motion.div>
         )}
-
-        {/* Stats Bar */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, delay: 0.5 }}
-          className="mt-20 bg-gradient-to-br from-secondary-600 to-primary-600 rounded-3xl p-10 shadow-2xl"
-        >
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {[
-              { value: '+10,000', label: 'تحميل ناجح', icon: Download },
-              { value: '5+', label: 'برنامج رقمي', icon: BookOpen },
-              { value: '98%', label: 'نسبة الرضا', icon: Star },
-            ].map((stat, index) => (
-              <motion.div
-                key={index}
-                className="text-center group"
-                initial={{ opacity: 0, y: 20 }}
-                animate={isInView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.5, delay: 0.6 + index * 0.1 }}
-              >
-                <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
-                  <stat.icon className="w-6 h-6 text-white" />
-                </div>
-                <span className="block text-3xl md:text-4xl font-bold text-white mb-1">
-                  {stat.value}
-                </span>
-                <span className="text-white/80">{stat.label}</span>
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
       </div>
     </section>
   );
