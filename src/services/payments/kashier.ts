@@ -13,8 +13,13 @@ if (process.env.NODE_ENV === 'development') {
   console.log('[Kashier] Merchant ID:', KASHIER_MERCHANT_ID || 'NOT SET');
   console.log('[Kashier] Secret Key loaded:', KASHIER_SECRET ? `${KASHIER_SECRET.substring(0, 10)}...` : 'NOT SET');
   console.log('[Kashier] Secret Key length:', KASHIER_SECRET.length);
+  console.log('[Kashier] Secret Key first char code:', KASHIER_SECRET.charCodeAt(0));
+  console.log('[Kashier] Secret Key last char code:', KASHIER_SECRET.charCodeAt(KASHIER_SECRET.length - 1));
   console.log('[Kashier] Secret Key contains $:', KASHIER_SECRET.includes('$'));
   console.log('[Kashier] API Key loaded:', KASHIER_API_KEY ? `${KASHIER_API_KEY.substring(0, 8)}...` : 'NOT SET');
+  console.log('[Kashier] API Key length:', KASHIER_API_KEY.length);
+  console.log('[Kashier] API Key first char code:', KASHIER_API_KEY.charCodeAt(0));
+  console.log('[Kashier] API Key last char code:', KASHIER_API_KEY.charCodeAt(KASHIER_API_KEY.length - 1));
 }
 
 export function buildSignatureFromObject(data: Record<string, unknown>, signatureKeys: string[]) {
@@ -108,11 +113,24 @@ export async function createPaymentSession(opts: {
   // Debug log in development
   if (process.env.NODE_ENV === 'development') {
     console.log('[Kashier] Creating payment session:', JSON.stringify(body, null, 2));
+    console.log('[Kashier] Headers (masked):');
+    console.log('  - Authorization:', KASHIER_SECRET ? `${KASHIER_SECRET.substring(0, 20)}...${KASHIER_SECRET.substring(KASHIER_SECRET.length - 10)}` : 'NOT SET');
+    console.log('  - api-key:', KASHIER_API_KEY ? `${KASHIER_API_KEY.substring(0, 15)}...` : 'NOT SET');
+    console.log('  - Authorization length:', KASHIER_SECRET.length);
+    console.log('  - api-key length:', KASHIER_API_KEY.length);
   }
 
   const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
   if (!res.ok) {
     const text = await res.text();
+    console.error('[Kashier] Request failed:', {
+      status: res.status,
+      statusText: res.statusText,
+      body: text,
+      url,
+      authHeaderLength: KASHIER_SECRET.length,
+      apiKeyLength: KASHIER_API_KEY.length,
+    });
     throw new Error(`Kashier create session failed: ${res.status} ${text}`);
   }
   return res.json();
