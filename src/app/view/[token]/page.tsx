@@ -155,12 +155,15 @@ export default async function ViewPage({ params }: ViewPageProps) {
   return (
     <>
       <TrackPageView 
-        pageName="عرض المحتوى" 
+        pageName={`عرض المحتوى - ${link.order.product.nameAr}`}
         pageType="content_view" 
         additionalData={{ 
           product_id: link.order.product.id,
           product_name: link.order.product.nameAr,
-          order_id: link.order.id
+          order_id: link.order.id,
+          order_number: link.order.orderNumber,
+          content_type: 'digital_product',
+          access_method: 'secure_token',
         }}
       />
       <ProtectedPdfViewer

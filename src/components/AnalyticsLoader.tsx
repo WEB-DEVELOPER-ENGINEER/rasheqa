@@ -19,6 +19,58 @@ function initDataLayer() {
 }
 
 /**
+ * Initialize GTM Consent Mode v2 BEFORE GTM loads
+ * This is critical for GDPR/CCPA compliance and Google Ads conversion modeling
+ */
+function initConsentMode() {
+  if (typeof window === 'undefined') return;
+  
+  (window as any).dataLayer = (window as any).dataLayer || [];
+  
+  // Helper function to push consent commands
+  function gtag(...args: any[]) {
+    (window as any).dataLayer.push(arguments);
+  }
+  
+  // Set default consent to denied for all storage types
+  // This must happen BEFORE GTM loads
+  gtag('consent', 'default', {
+    'analytics_storage': 'denied',
+    'ad_storage': 'denied',
+    'ad_user_data': 'denied',
+    'ad_personalization': 'denied',
+    'functionality_storage': 'granted',
+    'security_storage': 'granted',
+    'wait_for_update': 500, // Wait 500ms for consent update
+  });
+  
+  // Set region-specific defaults
+  gtag('consent', 'default', {
+    'analytics_storage': 'denied',
+    'ad_storage': 'denied',
+    'region': ['EG', 'EU', 'US-CA'], // Egypt, EU, California
+  });
+}
+
+/**
+ * Update consent when user accepts cookies
+ */
+function updateConsentGranted() {
+  if (typeof window === 'undefined') return;
+  
+  function gtag(...args: any[]) {
+    (window as any).dataLayer.push(arguments);
+  }
+  
+  gtag('consent', 'update', {
+    'analytics_storage': 'granted',
+    'ad_storage': 'granted',
+    'ad_user_data': 'granted',
+    'ad_personalization': 'granted',
+  });
+}
+
+/**
  * Load Google Tag Manager - PRIMARY ORCHESTRATOR
  * GTM should be loaded first and will handle GA4, pixels, etc. via its container.
  * Direct pixel loading below serves as fallback for when GTM tags aren't configured.
@@ -227,10 +279,13 @@ function loadMixpanel(token: string) {
 
 export default function AnalyticsLoader() {
   useEffect(() => {
-    // Initialize dataLayer immediately for any early pushes
+    // 1. Initialize Consent Mode FIRST (before anything else)
+    initConsentMode();
+    
+    // 2. Initialize dataLayer immediately for any early pushes
     initDataLayer();
     
-    // Capture UTMs on first load
+    // 3. Capture UTMs on first load
     captureUtmFromUrl();
 
     const loadAnalytics = () => {
@@ -241,16 +296,20 @@ export default function AnalyticsLoader() {
       const hotjar = process.env.NEXT_PUBLIC_HOTJAR_ID;
       const mixpanel = process.env.NEXT_PUBLIC_MIXPANEL_TOKEN;
       
-      // 1. Load GTM FIRST - it's the primary orchestrator
+      // 4. Update consent to granted
+      updateConsentGranted();
+      
+      // 5. Load GTM FIRST - it's the primary orchestrator
       // GTM should handle GA4 configuration through its container
       if (gtm) loadGTM(gtm);
       
-      // 2. Load conversion pixels (essential for revenue tracking)
+      // 6. Load conversion pixels (essential for revenue tracking)
       // These are fallbacks - ideally configure these in GTM
       if (meta) loadMetaPixel(meta);
       if (tt) loadTikTok(tt);
       
-      // 3. Load session recording tools (defer slightly for performance)
+      // 7. Load session recording tools (defer slightly for performance)
+      // NOTE: Consider removing Hotjar to reduce performance overhead
       if (typeof requestIdleCallback !== 'undefined') {
         requestIdleCallback(() => {
           if (clarity) loadClarity(clarity);

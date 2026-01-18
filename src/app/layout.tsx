@@ -5,6 +5,7 @@ import ScrollHandler from "@/components/ScrollHandler";
 import { HeaderThemeProvider } from "@/components/HeaderThemeProvider";
 import AnalyticsLoader from '@/components/AnalyticsLoader';
 import RouteTracker from '@/components/RouteTracker';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 import "./globals.css";
 
 const cairo = Cairo({
@@ -98,22 +99,24 @@ export default function RootLayout({
             />
           </noscript>
         )}
-        <HeaderThemeProvider>
-          <ScrollHandler />
-          <AnalyticsLoader />
-          <RouteTracker />
-          {children}
-          <Toaster 
-            position="top-center"
-            toastOptions={{
-              duration: 4000,
-              style: {
-                fontFamily: "'Cairo', sans-serif",
-                direction: 'rtl',
-              },
-            }}
-          />
-        </HeaderThemeProvider>
+        <ErrorBoundary>
+          <HeaderThemeProvider>
+            <ScrollHandler />
+            <AnalyticsLoader />
+            <RouteTracker />
+            {children}
+            <Toaster 
+              position="top-center"
+              toastOptions={{
+                duration: 4000,
+                style: {
+                  fontFamily: "'Cairo', sans-serif",
+                  direction: 'rtl',
+                },
+              }}
+            />
+          </HeaderThemeProvider>
+        </ErrorBoundary>
       </body>
     </html>
   );

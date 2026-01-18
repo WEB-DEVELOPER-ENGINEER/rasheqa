@@ -505,6 +505,80 @@ export const analytics = {
     pushToDataLayer('scroll_depth', eventData);
     logInternal('SCROLL_DEPTH', eventData);
   },
+
+  /**
+   * Track when products are viewed in a list (homepage, category page)
+   */
+  viewItemList: (products: ProductLike[], listName: string, listId?: string) => {
+    const eventData = {
+      item_list_id: listId || listName.toLowerCase().replace(/\s+/g, '_'),
+      item_list_name: listName,
+      items: products.map((product, index) => ({
+        item_id: product.id,
+        item_name: product.name,
+        index,
+        price: product.price,
+        currency: product.currency || 'EGP',
+        item_category: product.category,
+      })),
+    };
+
+    pushToDataLayer('view_item_list', eventData);
+    
+    try {
+      if (typeof window !== 'undefined' && window.fbq) {
+        window.fbq('track', 'ViewCategory', {
+          content_ids: products.map(p => p.id),
+          content_type: 'product_group',
+        });
+        debugLog('Meta Pixel', 'ViewCategory', eventData);
+      }
+    } catch (e) {
+      if (DEBUG) console.error('Pixel view item list error:', e);
+    }
+
+    logInternal('VIEW_ITEM_LIST', { list_name: listName, item_count: products.length });
+  },
+
+  /**
+   * Track product clicks from lists
+   */
+  selectItem: (product: ProductLike, listName: string, position: number) => {
+    const eventData = {
+      item_list_name: listName,
+      items: [{
+        item_id: product.id,
+        item_name: product.name,
+        index: position,
+        price: product.price,
+        currency: product.currency || 'EGP',
+        item_category: product.category,
+      }],
+    };
+
+    pushToDataLayer('select_item', eventData);
+    logInternal('SELECT_ITEM', eventData);
+  },
+
+  /**
+   * Track content access (post-purchase)
+   */
+  contentAccess: (data: {
+    contentId: string;
+    contentName: string;
+    orderNumber: string;
+    accessType: 'view' | 'download';
+  }) => {
+    const eventData = {
+      content_id: data.contentId,
+      content_name: data.contentName,
+      order_number: data.orderNumber,
+      access_type: data.accessType,
+    };
+
+    pushToDataLayer('content_access', eventData);
+    logInternal('CONTENT_ACCESS', eventData);
+  },
 };
 
 // Setup global error handler for automatic error tracking
