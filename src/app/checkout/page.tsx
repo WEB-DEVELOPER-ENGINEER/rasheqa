@@ -177,9 +177,16 @@ function CheckoutContent() {
       const data = await response.json();
 
       if (response.ok) {
-        // Track successful form submission and place order
+        // Track successful form submission, add payment info, and place order
         const analytics = (await import('@/lib/analytics')).default;
         analytics.formSubmit({ formId: 'checkout-form', formName: 'Checkout', success: true });
+
+        analytics.addPaymentInfo(selectedPaymentMethod, {
+          id: product.id,
+          name: product.nameAr,
+          price: product.priceAmount / 100
+        });
+
         analytics.placeOrder({
           orderId: data.orderNumber,
           value: product.priceAmount / 100,
@@ -232,17 +239,6 @@ function CheckoutContent() {
     setFormData({ ...formData, phone: formatted });
   };
 
-  // Track payment method selection
-  useEffect(() => {
-    if (!product) return;
-    import('@/lib/analytics').then((mod) =>
-      mod.default.addPaymentInfo(selectedPaymentMethod, {
-        id: product.id,
-        name: product.nameAr,
-        price: product.priceAmount / 100
-      })
-    ).catch(() => { });
-  }, [selectedPaymentMethod, product]);
 
   if (loading) {
     return (

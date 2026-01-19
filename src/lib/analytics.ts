@@ -482,8 +482,8 @@ export const analytics = {
         });
       }
       if (window.ttq) {
-        debugLog('TikTok', { event: 'CompletePayment', order });
-        window.ttq.track('CompletePayment', {
+        debugLog('TikTok', { event: 'Purchase', order });
+        const ttqParams = {
           contents: [{
             content_id: order.productId,
             content_name: order.productName,
@@ -493,7 +493,10 @@ export const analytics = {
           }],
           value: price,
           currency: order.currency || 'EGP',
-        });
+        };
+
+        // Fire 'Purchase' event as requested
+        window.ttq.track('Purchase', ttqParams);
       }
     }
   },
