@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { auth } from '@/lib/auth';
-import { generateSecureToken, getExpirationDate } from '@/lib/utils';
+import { generateSecureToken, getExpirationDate, getSiteUrl } from '@/lib/utils';
 import { sendAccessLinkEmail } from '@/lib/email';
 
 interface RouteParams {
@@ -11,13 +11,13 @@ interface RouteParams {
 export async function POST(request: NextRequest, { params }: RouteParams) {
   try {
     const session = await auth();
-    
+
     if (!session) {
       return NextResponse.json({ error: 'غير مصرح' }, { status: 401 });
     }
 
     const { orderId } = await params;
-    
+
     // Check if we should send email
     const body = await request.json().catch(() => ({}));
     const sendEmail = body.sendEmail !== false; // Default to true
@@ -48,7 +48,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       },
     });
 
-    const accessLink = `${process.env.NEXT_PUBLIC_APP_URL}/view/${link.secureToken}`;
+    const accessLink = getSiteUrl(`/view/${link.secureToken}`);
 
     // Send email if requested and customer has email
     let emailSent = false;
@@ -97,7 +97,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       secureToken: link.secureToken,
       accessLink,
       emailSent,
-      message: emailSent 
+      message: emailSent
         ? 'تم إنشاء رابط الوصول وإرساله للعميل'
         : 'تم إنشاء رابط الوصول',
     });

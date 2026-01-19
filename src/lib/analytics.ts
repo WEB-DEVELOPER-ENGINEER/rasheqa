@@ -484,6 +484,13 @@ export const analytics = {
       if (window.ttq) {
         debugLog('TikTok', { event: 'Purchase', order });
         const ttqParams = {
+          content_id: order.productId,
+          content_name: order.productName,
+          content_type: 'product',
+          quantity: 1,
+          description: `شراء ${order.productName}`,
+          value: price,
+          currency: order.currency || 'EGP',
           contents: [{
             content_id: order.productId,
             content_name: order.productName,
@@ -491,11 +498,9 @@ export const analytics = {
             quantity: 1,
             price: price,
           }],
-          value: price,
-          currency: order.currency || 'EGP',
         };
 
-        // Fire 'Purchase' event as requested
+        // Fire 'Purchase' event with all recommended parameters
         window.ttq.track('Purchase', ttqParams);
       }
     }

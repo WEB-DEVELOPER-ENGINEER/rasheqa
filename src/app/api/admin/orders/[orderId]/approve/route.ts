@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { auth } from '@/lib/auth';
-import { generateSecureToken, getExpirationDate } from '@/lib/utils';
+import { generateSecureToken, getExpirationDate, getSiteUrl } from '@/lib/utils';
 import { sendAccessLinkEmail } from '@/lib/email';
 
 interface RouteParams {
@@ -11,7 +11,7 @@ interface RouteParams {
 export async function POST(request: NextRequest, { params }: RouteParams) {
   try {
     const session = await auth();
-    
+
     if (!session) {
       return NextResponse.json({ error: 'غير مصرح' }, { status: 401 });
     }
@@ -55,7 +55,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       },
     });
 
-    const accessLink = `${process.env.NEXT_PUBLIC_APP_URL}/view/${downloadLink.secureToken}`;
+    const accessLink = getSiteUrl(`/view/${downloadLink.secureToken}`);
 
     // Send email if customer has email
     let emailSent = false;
@@ -100,7 +100,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
 
     return NextResponse.json({
       success: true,
-      message: emailSent 
+      message: emailSent
         ? 'تم تأكيد الدفع وإرسال رابط الوصول للعميل'
         : 'تم تأكيد الدفع وإنشاء رابط الوصول (لم يتم إرسال بريد - لا يوجد بريد إلكتروني)',
       accessLink,

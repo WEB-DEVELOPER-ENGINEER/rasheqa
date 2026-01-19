@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import toast, { Toaster } from 'react-hot-toast';
+import { getSiteUrl } from '@/lib/utils';
+import analytics from '@/lib/analytics';
 
 interface Order {
   id: string;
@@ -72,6 +74,16 @@ export default function AdminOrderDetailPage() {
 
       if (response.ok) {
         toast.success('تم تأكيد الدفع بنجاح');
+
+        // Fire Purchase event for analytics
+        analytics.purchase({
+          orderId: order.orderNumber,
+          value: order.total / 100,
+          productId: order.product.id,
+          productName: order.product.nameAr,
+          currency: 'EGP'
+        });
+
         fetchOrder();
       } else {
         const data = await response.json();
@@ -160,7 +172,8 @@ export default function AdminOrderDetailPage() {
     return null;
   }
 
-  const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
+  // Use getSiteUrl for consistent links
+  const siteUrl = getSiteUrl();
 
   return (
     <div className="min-h-screen bg-gray-100" dir="rtl">
@@ -187,9 +200,9 @@ export default function AdminOrderDetailPage() {
               <div className="flex items-center justify-between mb-6">
                 <h2 className="font-bold text-gray-900 text-xl">معلومات الطلب</h2>
                 <span className={`px-3 py-1 rounded-full text-sm font-medium ${order.paymentStatus === 'PAID' ? 'bg-green-100 text-green-800' :
-                    order.paymentStatus === 'PENDING_PAYMENT' ? 'bg-yellow-100 text-yellow-800' :
-                      order.paymentStatus === 'REFUNDED' ? 'bg-red-100 text-red-800' :
-                        'bg-gray-100 text-gray-800'
+                  order.paymentStatus === 'PENDING_PAYMENT' ? 'bg-yellow-100 text-yellow-800' :
+                    order.paymentStatus === 'REFUNDED' ? 'bg-red-100 text-red-800' :
+                      'bg-gray-100 text-gray-800'
                   }`}>
                   {order.paymentStatus === 'PAID' ? 'مدفوع' :
                     order.paymentStatus === 'PENDING_PAYMENT' ? 'معلق' :
@@ -290,10 +303,10 @@ export default function AdminOrderDetailPage() {
                       <div className="bg-gray-100 rounded p-3 mb-3">
                         <div className="flex items-center justify-between gap-2">
                           <code className="text-sm text-gray-800 break-all" dir="ltr">
-                            {baseUrl}/view/{link.secureToken}
+                            {getSiteUrl(`/view/${link.secureToken}`)}
                           </code>
                           <button
-                            onClick={() => copyToClipboard(`${baseUrl}/view/${link.secureToken}`)}
+                            onClick={() => copyToClipboard(getSiteUrl(`/view/${link.secureToken}`))}
                             className="text-[#286CAF] hover:underline text-sm flex-shrink-0"
                           >
                             نسخ
@@ -349,7 +362,7 @@ export default function AdminOrderDetailPage() {
                   href={`https://wa.me/${order.customerPhone.replace('+', '')}?text=${encodeURIComponent(
                     order.paymentStatus === 'PENDING_PAYMENT'
                       ? `مرحباً ${order.customerName}!\n\nشكراً لطلبك رقم ${order.orderNumber}.\n\nهل تم التحويل؟ يرجى إرسال إيصال الدفع.`
-                      : `مرحباً ${order.customerName}!\n\nتم تأكيد طلبك رقم ${order.orderNumber}.\n\nإليك رابط الوصول للمحتوى:\n${baseUrl}/view/${order.downloadLinks[0]?.secureToken || '[سيتم إنشاؤه]'}`
+                      : `مرحباً ${order.customerName}!\n\nتم تأكيد طلبك رقم ${order.orderNumber}.\n\nإليك رابط الوصول للمحتوى:\n${getSiteUrl(`/view/${order.downloadLinks[0]?.secureToken || '[سيتم إنشاؤه]'}`)}`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -381,7 +394,7 @@ export default function AdminOrderDetailPage() {
                   📋 تأكيد استلام الطلب
                 </button>
                 <button
-                  onClick={() => copyToClipboard(`مرحباً ${order.customerName}!\n\nتم تأكيد الدفع بنجاح ✅\n\nإليك رابط الوصول للمحتوى:\n${baseUrl}/view/${order.downloadLinks[0]?.secureToken || '[رابط]'}\n\n⚠️ ملاحظة: الرابط مخصص لجهازك فقط ولا يمكن مشاركته.\n\nبالتوفيق! 💪`)}
+                  onClick={() => copyToClipboard(`مرحباً ${order.customerName}!\n\nتم تأكيد الدفع بنجاح ✅\n\nإليك رابط الوصول للمحتوى:\n${getSiteUrl(`/view/${order.downloadLinks[0]?.secureToken || '[رابط]'}`)}\n\n⚠️ ملاحظة: الرابط مخصص لجهازك فقط ولا يمكن مشاركته.\n\nبالتوفيق! 💪`)}
                   className="w-full text-right bg-gray-100 hover:bg-gray-200 px-4 py-3 rounded-lg text-sm"
                 >
                   📋 إرسال رابط الوصول
