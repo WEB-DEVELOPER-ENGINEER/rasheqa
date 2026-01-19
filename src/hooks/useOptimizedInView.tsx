@@ -5,13 +5,10 @@ import { useEffect, useRef, useState } from 'react';
 /**
  * Optimized useInView hook that doesn't cause forced reflow
  * 
- * Uses IntersectionObserver instead of getBoundingClientRect
- * to avoid layout thrashing during scroll events.
- * 
- * PERFORMANCE: This hook is designed to avoid forced reflows by:
- * 1. Using IntersectionObserver (no layout queries)
- * 2. Not re-reading properties after state changes
- * 3. Using passive observation
+ * PERFORMANCE: 
+ * 1. Defaults to true if IntersectionObserver is not supported
+ * 2. Uses IntersectionObserver to avoid layout thrashing
+ * 3. Does not hide content initially (handled by components)
  */
 export function useOptimizedInView(
     options: {
@@ -22,15 +19,24 @@ export function useOptimizedInView(
 ) {
     const { threshold = 0.1, once = true, rootMargin = '0px' } = options;
     const ref = useRef<HTMLElement>(null);
-    const [isInView, setIsInView] = useState(false);
+
+    // Default to true on server or if IntersectionObserver is missing
+    // This ensures content is visible even if JS fails
+    const [isInView, setIsInView] = useState(true);
     const hasTriggered = useRef(false);
 
     useEffect(() => {
+        // If IntersectionObserver is not supported, stay true
+        if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
+            return;
+        }
+
         const element = ref.current;
         if (!element) return;
 
-        // If already triggered and once is true, don't set up observer
-        if (once && hasTriggered.current) return;
+        // Reset to false only if we have observer support, to allow for entry animation
+        // But we do this in useEffect so the initial render is always visible
+        setIsInView(false);
 
         const observer = new IntersectionObserver(
             (entries) => {
@@ -58,34 +64,4 @@ export function useOptimizedInView(
     }, [threshold, once, rootMargin]);
 
     return { ref, isInView };
-}
-
-/**
- * Simple fade-in animation component that uses CSS instead of framer-motion
- * Avoids forced reflows by not querying DOM properties
- */
-export function FadeInSection({
-    children,
-    className = '',
-    delay = 0,
-}: {
-    children: React.ReactNode;
-    className?: string;
-    delay?: number;
-}) {
-    const { ref, isInView } = useOptimizedInView({ once: true, threshold: 0.1 });
-
-    return (
-        <div
-            ref={ref as React.RefObject<HTMLDivElement>}
-            className={`transition-all duration-500 ${className}`}
-            style={{
-                opacity: isInView ? 1 : 0,
-                transform: isInView ? 'translateY(0)' : 'translateY(20px)',
-                transitionDelay: `${delay}ms`,
-            }}
-        >
-            {children}
-        </div>
-    );
 }
