@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { verifyKashierSignature } from '@/services/payments/kashier';
 import { sendAccessLinkEmail } from '@/lib/email';
-import { generateSecureToken, getExpirationDate } from '@/lib/utils';
+import { generateSecureToken, getExpirationDate, getSiteUrl } from '@/lib/utils';
 
 interface KashierWebhookPayload {
   event?: string;
@@ -61,7 +61,7 @@ export async function POST(request: Request) {
   try {
     if (event === 'pay' && (data.status === 'SUCCESS' || data.status === 'PAID' || data.status === 'success')) {
       console.log('Processing successful Kashier payment webhook:', { event, status: data.status, transactionId });
-      
+
       // find order by merchantOrderId or order
       const orderNumber = data.merchantOrderId || data.order || data.merchant_order_id || null;
       if (!orderNumber) {
@@ -91,13 +91,13 @@ export async function POST(request: Request) {
           const emailResult = await sendAccessLinkEmail(customerEmail, {
             customerName: order.customerName,
             productName: order.productNameSnapshot,
-            accessLink: `${process.env.NEXT_PUBLIC_APP_URL}/view/${downloadLink.secureToken}`,
+            accessLink: getSiteUrl(`/view/${downloadLink.secureToken}`),
             expiresInDays: 365,
           });
 
           if (emailResult.success) {
             console.log(`Access link email sent successfully to ${customerEmail} for order ${order.orderNumber}`);
-            
+
             // Log analytics for email sent
             await prisma.analyticsEvent.create({
               data: {
@@ -112,7 +112,7 @@ export async function POST(request: Request) {
             }).catch(console.error);
           } else {
             console.error(`Failed to send access link email to ${customerEmail}:`, emailResult.error);
-            
+
             // Log failed email attempt
             await prisma.analyticsEvent.create({
               data: {
@@ -131,7 +131,7 @@ export async function POST(request: Request) {
         }
       } else {
         console.warn('No email available for order', order.orderNumber);
-        
+
         // Log that no email was available
         await prisma.analyticsEvent.create({
           data: {

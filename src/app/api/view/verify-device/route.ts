@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { hashDeviceFingerprint } from '@/lib/utils';
+import { hashDeviceFingerprint, getSiteUrl } from '@/lib/utils';
 
 interface UploadedPdfFile {
   id: string;
@@ -70,8 +70,7 @@ export async function POST(request: NextRequest) {
 
     // Generate URLs for local PDF serving (includes fingerprint for verification)
     const generatePdfUrl = (fileId: string) => {
-      const baseUrl = process.env.NEXT_PUBLIC_APP_URL || '';
-      return `${baseUrl}/api/view/pdf/${token}?fileId=${fileId}&fp=${encodeURIComponent(fingerprint)}`;
+      return getSiteUrl(`/api/view/pdf/${token}?fileId=${fileId}&fp=${encodeURIComponent(fingerprint)}`);
     };
 
     // If device not yet bound, bind it now
