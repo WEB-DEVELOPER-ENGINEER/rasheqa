@@ -68,8 +68,13 @@ function CheckoutContent() {
   useEffect(() => {
     if (!product) return;
     import('@/lib/analytics').then((mod) => {
-      mod.default.pageView('Checkout - ' + product.nameAr);
-      mod.default.initiateCheckout({ id: product.id, name: product.nameAr, price: product.priceAmount });
+      const analytics = mod.default;
+      analytics.pageView('Checkout - ' + product.nameAr);
+      analytics.initiateCheckout({
+        id: product.id,
+        name: product.nameAr,
+        price: product.priceAmount / 100
+      });
     }).catch(() => { });
   }, [product]);
 
@@ -173,30 +178,31 @@ function CheckoutContent() {
 
       if (response.ok) {
         // Track successful form submission and place order
-        import('@/lib/analytics').then((mod) => {
-          mod.default.formSubmit({ formId: 'checkout-form', formName: 'Checkout', success: true });
-          mod.default.placeOrder({
-            orderId: data.orderNumber,
-            value: product.priceAmount,
-            productId: product.id,
-            productName: product.nameAr
-          });
-          mod.default.pageView('Payment Instructions');
-        }).catch(() => { });
+        const analytics = (await import('@/lib/analytics')).default;
+        analytics.formSubmit({ formId: 'checkout-form', formName: 'Checkout', success: true });
+        analytics.placeOrder({
+          orderId: data.orderNumber,
+          value: product.priceAmount / 100,
+          productId: product.id,
+          productName: product.nameAr
+        });
+        analytics.pageView('Payment Instructions');
+
+        // Small delay to ensure analytics are sent
+        await new Promise(resolve => setTimeout(resolve, 100));
+
         router.push(`/payment-instructions/${data.orderNumber}`);
       } else {
         toast.error(data.error || 'حدث خطأ في إنشاء الطلب');
         // Track form submission failure
-        import('@/lib/analytics').then((mod) => {
-          mod.default.formError({ formId: 'checkout-form', formName: 'Checkout', errors: [data.error || 'Order creation failed'] });
-        }).catch(() => { });
+        const analytics = (await import('@/lib/analytics')).default;
+        analytics.formError({ formId: 'checkout-form', formName: 'Checkout', errors: [data.error || 'Order creation failed'] });
       }
     } catch {
       toast.error('حدث خطأ في الاتصال بالخادم');
       // Track network error
-      import('@/lib/analytics').then((mod) => {
-        mod.default.formError({ formId: 'checkout-form', formName: 'Checkout', errors: ['Network error'] });
-      }).catch(() => { });
+      const analytics = (await import('@/lib/analytics')).default;
+      analytics.formError({ formId: 'checkout-form', formName: 'Checkout', errors: ['Network error'] });
     } finally {
       setSubmitting(false);
     }
@@ -233,7 +239,7 @@ function CheckoutContent() {
       mod.default.addPaymentInfo(selectedPaymentMethod, {
         id: product.id,
         name: product.nameAr,
-        price: product.priceAmount
+        price: product.priceAmount / 100
       })
     ).catch(() => { });
   }, [selectedPaymentMethod, product]);

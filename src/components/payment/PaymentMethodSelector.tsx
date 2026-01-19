@@ -46,7 +46,7 @@ export default function PaymentMethodSelector({
     analytics.addPaymentInfo(selectedMethod === 'kashier' ? 'card' : 'instapay', {
       id: order.productId,
       name: order.productName,
-      price: order.total
+      price: order.total / 100
     });
   }, [selectedMethod, order.productId, order.productName, order.total]);
 
@@ -67,12 +67,12 @@ export default function PaymentMethodSelector({
     analytics.addPaymentInfo('card', {
       id: order.productId,
       name: order.productName,
-      price: order.total
+      price: order.total / 100
     });
     analytics.track('click_pay_now', {
       order_number: order.orderNumber,
       product_id: order.productId,
-      value: order.total
+      value: order.total / 100
     });
   };
 

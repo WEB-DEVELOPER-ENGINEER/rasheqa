@@ -12,12 +12,19 @@ interface PaymentSuccessHandlerProps {
 export default function PaymentSuccessHandler({ orderNumber, customerEmail }: PaymentSuccessHandlerProps) {
   const searchParams = useSearchParams();
   const paymentStatus = searchParams.get('paymentStatus');
+  const statusParam = searchParams.get('status');
   const transactionId = searchParams.get('transactionId');
   const merchantOrderId = searchParams.get('merchantOrderId');
   const amount = searchParams.get('amount');
   const currency = searchParams.get('currency');
 
-  const isPaymentSuccess = paymentStatus === 'SUCCESS' || paymentStatus === 'success';
+  // Kashier or our own redirect might use different param names
+  const isPaymentSuccess =
+    paymentStatus === 'SUCCESS' ||
+    paymentStatus === 'success' ||
+    paymentStatus === 'PAID' ||
+    statusParam === 'success' ||
+    statusParam === 'SUCCESS';
 
   const [status, setStatus] = useState<'idle' | 'checking' | 'success' | 'error'>(
     isPaymentSuccess ? 'checking' : 'idle'
@@ -56,7 +63,7 @@ export default function PaymentSuccessHandler({ orderNumber, customerEmail }: Pa
             import('@/lib/analytics').then((mod) => {
               mod.default.purchase({
                 orderId: orderNumber,
-                value: Number(amount) || 0,
+                value: data.total ? data.total / 100 : (Number(amount) || 0),
                 currency: currency || 'EGP',
                 productId: data.productId || '',
                 productName: data.productName || ''

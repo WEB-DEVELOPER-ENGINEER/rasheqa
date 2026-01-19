@@ -152,6 +152,7 @@ export async function POST(request: NextRequest) {
       orderNumber: order.orderNumber,
       productId: order.productId,
       productName: order.productNameSnapshot,
+      total: order.total,
     });
   } catch (error) {
     console.error('Error verifying payment:', error);

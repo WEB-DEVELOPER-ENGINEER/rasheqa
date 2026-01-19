@@ -12,14 +12,14 @@
 export type ProductLike = {
   id: string;
   name?: string;
-  price?: number;
+  price?: number; // Price in main currency unit (e.g. 500 EGP)
   currency?: string;
   category?: string;
 };
 
 export type PurchaseData = {
   orderId: string;
-  value: number;
+  value: number; // Value in main currency unit (e.g. 500 EGP)
   currency?: string;
   productId: string;
   productName?: string;
@@ -63,8 +63,10 @@ declare global {
 type DataLayerEvent = Record<string, unknown>;
 
 // Debug mode configuration
-const DEBUG = typeof localStorage !== 'undefined' &&
-  localStorage.getItem('analytics_debug') === 'true';
+const DEBUG = typeof window !== 'undefined' && (
+  localStorage.getItem('analytics_debug') === 'true' ||
+  window.location.search.includes('debug_analytics=true')
+);
 
 /**
  * Debug logging for development
@@ -106,9 +108,51 @@ function getDataLayer(): DataLayerEvent[] {
 }
 
 /**
+ * Ensure Pixel stubs exist so events are never lost
+ */
+function ensureStubs(): void {
+  if (typeof window === 'undefined') return;
+
+  // GTM dataLayer
+  (window as any).dataLayer = (window as any).dataLayer || [];
+
+  // Meta Pixel Stub
+  if (!(window as any).fbq) {
+    const n = (window as any).fbq = function (...args: any[]) {
+      n.callMethod ? n.callMethod.apply(n, args) : n.queue.push(args);
+    } as any;
+    n.push = n;
+    n.loaded = !0;
+    n.version = '2.0';
+    n.queue = [];
+  }
+
+  // TikTok Pixel Stub
+  if (!(window as any).ttq) {
+    (window as any).TiktokAnalyticsObject = 'ttq';
+    const ttq = ((window as any).ttq = (window as any).ttq || []);
+    ttq.methods = [
+      'page', 'track', 'identify', 'instances', 'debug', 'on', 'off', 'once', 'ready', 'alias', 'group', 'enableCookie', 'disableCookie',
+    ];
+    ttq.setAndDefer = function (t: any, e: any) {
+      t[e] = function () {
+        t.push([e].concat(Array.prototype.slice.call(arguments, 0)));
+      };
+    };
+    for (let i = 0; i < ttq.methods.length; i++) ttq.setAndDefer(ttq, ttq.methods[i]);
+  }
+}
+
+// Initialize stubs immediately on import
+if (typeof window !== 'undefined') {
+  ensureStubs();
+}
+
+/**
  * Push event to dataLayer for GTM consumption
  */
 function pushToDataLayer(event: string, data: DataLayerEvent = {}): void {
+  ensureStubs();
   const dataLayer = getDataLayer();
   const payload: DataLayerEvent = {
     event,
@@ -207,7 +251,7 @@ export const analytics = {
   },
 
   viewContent: (product: ProductLike): void => {
-    const price = product.price ? product.price / 100 : 0;
+    const price = product.price || 0;
     const eventData: DataLayerEvent = {
       content_type: 'product',
       content_id: product.id,
@@ -255,7 +299,7 @@ export const analytics = {
   },
 
   initiateCheckout: (product: ProductLike): void => {
-    const price = product.price ? product.price / 100 : 0;
+    const price = product.price || 0;
     const eventData: DataLayerEvent = {
       content_id: product.id,
       content_name: product.name,
@@ -305,7 +349,7 @@ export const analytics = {
   },
 
   addPaymentInfo: (method: string, product?: ProductLike): void => {
-    const price = product?.price ? product.price / 100 : 0;
+    const price = product?.price || 0;
     const eventData: DataLayerEvent = {
       payment_type: method,
       value: price,
@@ -321,13 +365,30 @@ export const analytics = {
 
     // Direct Pixel Fallbacks
     if (typeof window !== 'undefined') {
-      if (window.fbq) window.fbq('track', 'AddPaymentInfo');
-      if (window.ttq) window.ttq.track('AddPaymentInfo');
+      if (window.fbq) {
+        window.fbq('track', 'AddPaymentInfo', {
+          content_ids: product?.id ? [product.id] : undefined,
+          content_type: 'product',
+          value: price,
+          currency: product?.currency || 'EGP',
+        });
+      }
+      if (window.ttq) {
+        window.ttq.track('AddPaymentInfo', {
+          contents: product?.id ? [{
+            content_id: product.id,
+            content_name: product.name,
+            content_type: 'product',
+          }] : undefined,
+          value: price,
+          currency: product?.currency || 'EGP',
+        });
+      }
     }
   },
 
   placeOrder: (order: PurchaseData): void => {
-    const price = order.value / 100;
+    const price = order.value;
     const eventData: DataLayerEvent = {
       transaction_id: order.orderId,
       value: price,
@@ -361,17 +422,29 @@ export const analytics = {
             content_id: order.productId,
             content_name: order.productName,
             content_type: 'product',
+            quantity: 1,
+            price: price,
           }],
           value: price,
           currency: order.currency || 'EGP',
         });
       }
       // Meta doesn't have "PlaceOrder", usually mapped to "InitiateCheckout" or custom
+      if (window.fbq) {
+        window.fbq('trackCustom', 'PlaceOrder', {
+          content_ids: [order.productId],
+          content_name: order.productName,
+          content_type: 'product',
+          value: price,
+          currency: order.currency || 'EGP',
+          order_id: order.orderId,
+        });
+      }
     }
   },
 
   purchase: (order: PurchaseData): void => {
-    const price = order.value / 100;
+    const price = order.value;
     const eventData: DataLayerEvent = {
       transaction_id: order.orderId,
       value: price,
@@ -414,6 +487,8 @@ export const analytics = {
             content_id: order.productId,
             content_name: order.productName,
             content_type: 'product',
+            quantity: 1,
+            price: price,
           }],
           value: price,
           currency: order.currency || 'EGP',
@@ -523,7 +598,7 @@ export const analytics = {
         item_id: product.id,
         item_name: product.name,
         index,
-        price: product.price ? product.price / 100 : 0,
+        price: product.price || 0,
         currency: product.currency || 'EGP',
         item_category: product.category,
       })),
@@ -534,7 +609,7 @@ export const analytics = {
           item_id: product.id,
           item_name: product.name,
           index,
-          price: product.price ? product.price / 100 : 0,
+          price: product.price || 0,
           currency: product.currency || 'EGP',
           item_category: product.category,
         })),
@@ -546,7 +621,7 @@ export const analytics = {
   },
 
   selectItem: (product: ProductLike, listName: string, position: number): void => {
-    const price = product.price ? product.price / 100 : 0;
+    const price = product.price || 0;
     const eventData: DataLayerEvent = {
       item_list_name: listName,
       items: [{

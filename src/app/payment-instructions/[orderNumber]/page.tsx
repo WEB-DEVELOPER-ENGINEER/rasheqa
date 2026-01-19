@@ -57,7 +57,7 @@ export default async function PaymentInstructionsPage({ params }: PaymentInstruc
           order_number: order.orderNumber,
           product_id: order.product.id,
           product_name: order.product.nameAr,
-          value: order.total
+          value: order.total / 100
         }}
       />
 
