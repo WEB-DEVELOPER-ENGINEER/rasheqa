@@ -2,20 +2,9 @@
  * Client-side analytics helper: fires to GTM dataLayer and internal /api/analytics/log.
  * 
  * ARCHITECTURE:
- * All events push to dataLayer ONLY. GTM is the single source of truth 
- * for orchestrating all downstream pixels (GA4, Meta, TikTok, etc.).
- * 
- * This approach provides:
- * - Single network overhead (GTM handles everything)
- * - Consistent event naming across platforms
- * - Centralized management through GTM UI
- * - Proper consent gating handled by GTM
- * - No duplicate pixel fires
- * 
- * IMPORTANT: Do not call window.fbq, window.gtag, etc. directly.
- * Configure all pixels in GTM container to fire based on dataLayer events.
- * 
- * Meant to be used from 'use client' components only.
+ * 1. Pushes to dataLayer for GTM orchestration.
+ * 2. Pushes directly to Meta (fbq) and TikTok (ttq) as a fallback for reliability.
+ * 3. Logs to internal API for server-side correlation.
  */
 
 // Type definitions
@@ -64,6 +53,8 @@ export type ErrorData = {
 declare global {
   interface Window {
     dataLayer: DataLayerEvent[];
+    fbq: any;
+    ttq: any;
   }
 }
 
@@ -99,7 +90,6 @@ function getSessionId(): string {
     }
     return sessionId;
   } catch {
-    // SessionStorage may be unavailable in some contexts
     return '';
   }
 }
@@ -115,7 +105,6 @@ function getDataLayer(): DataLayerEvent[] {
 
 /**
  * Push event to dataLayer for GTM consumption
- * GTM triggers should be configured to fire appropriate pixels
  */
 function pushToDataLayer(event: string, data: DataLayerEvent = {}): void {
   const dataLayer = getDataLayer();
@@ -131,8 +120,7 @@ function pushToDataLayer(event: string, data: DataLayerEvent = {}): void {
 }
 
 /**
- * Send event to internal analytics API for server-side storage
- * Non-blocking with error suppression
+ * Send event to internal analytics API
  */
 async function logInternal(
   eventType: string,
@@ -147,7 +135,6 @@ async function logInternal(
       utmCampaign: sessionStorage.getItem('utm_campaign') || undefined,
     };
 
-    // Non-blocking fetch - fire and forget
     fetch('/api/analytics/log', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -157,25 +144,18 @@ async function logInternal(
         sessionId: getSessionId(),
         ...utm,
       }),
-      // Use keepalive for reliable delivery during page unload
       keepalive: true,
-    }).catch(() => {
-      // Silently fail - analytics should never break user experience
-    });
-  } catch {
-    // Silently fail
-  }
+    }).catch(() => { });
+  } catch { }
 }
 
 /**
  * Sanitize properties to remove potential PII
- * Prevents accidental logging of sensitive information
  */
 function sanitizeProperties(props: DataLayerEvent): DataLayerEvent {
   const piiPatterns: Record<string, RegExp> = {
     email: /[^@\s]+@[^@\s]+\.[^@\s]+/gi,
     phone: /\+?[0-9]{10,15}/g,
-    // Add credit card pattern for extra safety
     card: /\b\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/g,
   };
 
@@ -202,13 +182,8 @@ function sanitizeProperties(props: DataLayerEvent): DataLayerEvent {
 
 /**
  * Analytics API
- * All methods push to dataLayer for GTM consumption
  */
 export const analytics = {
-  /**
-   * Track page views - fires on initial load and SPA navigation
-   * GTM trigger: Custom Event = "page_view"
-   */
   pageView: (pageName = document.title, data: DataLayerEvent = {}): void => {
     const eventData: DataLayerEvent = {
       page_title: pageName,
@@ -220,28 +195,29 @@ export const analytics = {
 
     pushToDataLayer('page_view', eventData);
     logInternal('PAGE_VIEW', eventData);
+
+    // Direct Pixel Fallbacks
+    if (typeof window !== 'undefined') {
+      if (window.fbq) window.fbq('track', 'PageView');
+      if (window.ttq) window.ttq.page();
+    }
   },
 
-  /**
-   * Track product/content views
-   * GTM trigger: Custom Event = "view_content"
-   * Maps to: GA4 view_item, Meta ViewContent, TikTok ViewContent
-   */
   viewContent: (product: ProductLike): void => {
+    const price = product.price ? product.price / 100 : 0;
     const eventData: DataLayerEvent = {
       content_type: 'product',
       content_id: product.id,
       content_name: product.name,
       content_category: product.category,
-      value: product.price,
+      value: price,
       currency: product.currency || 'EGP',
-      // E-commerce data layer format for GA4
       ecommerce: {
         items: [{
           item_id: product.id,
           item_name: product.name,
           item_category: product.category,
-          price: product.price ? product.price / 100 : 0,
+          price: price,
           currency: product.currency || 'EGP',
         }],
       },
@@ -249,40 +225,79 @@ export const analytics = {
 
     pushToDataLayer('view_content', eventData);
     logInternal('VIEW_CONTENT', eventData);
+
+    // Direct Pixel Fallbacks
+    if (typeof window !== 'undefined') {
+      if (window.fbq) {
+        window.fbq('track', 'ViewContent', {
+          content_ids: [product.id],
+          content_name: product.name,
+          content_type: 'product',
+          value: price,
+          currency: product.currency || 'EGP',
+        });
+      }
+      if (window.ttq) {
+        window.ttq.track('ViewContent', {
+          contents: [{
+            content_id: product.id,
+            content_name: product.name,
+            content_type: 'product',
+          }],
+          value: price,
+          currency: product.currency || 'EGP',
+        });
+      }
+    }
   },
 
-  /**
-   * Track checkout initiation
-   * GTM trigger: Custom Event = "begin_checkout"
-   * Maps to: GA4 begin_checkout, Meta InitiateCheckout, TikTok InitiateCheckout
-   */
   initiateCheckout: (product: ProductLike): void => {
+    const price = product.price ? product.price / 100 : 0;
     const eventData: DataLayerEvent = {
       content_id: product.id,
       content_name: product.name,
-      value: product.price,
+      value: price,
       currency: product.currency || 'EGP',
       ecommerce: {
         items: [{
           item_id: product.id,
           item_name: product.name,
-          price: product.price ? product.price / 100 : 0,
+          price: price,
           currency: product.currency || 'EGP',
         }],
-        value: product.price ? product.price / 100 : 0,
+        value: price,
         currency: product.currency || 'EGP',
       },
     };
 
     pushToDataLayer('begin_checkout', eventData);
     logInternal('INITIATE_CHECKOUT', eventData);
+
+    // Direct Pixel Fallbacks
+    if (typeof window !== 'undefined') {
+      if (window.fbq) {
+        window.fbq('track', 'InitiateCheckout', {
+          content_ids: [product.id],
+          content_name: product.name,
+          content_type: 'product',
+          value: price,
+          currency: product.currency || 'EGP',
+        });
+      }
+      if (window.ttq) {
+        window.ttq.track('InitiateCheckout', {
+          contents: [{
+            content_id: product.id,
+            content_name: product.name,
+            content_type: 'product',
+          }],
+          value: price,
+          currency: product.currency || 'EGP',
+        });
+      }
+    }
   },
 
-  /**
-   * Track payment info addition
-   * GTM trigger: Custom Event = "add_payment_info"
-   * Maps to: GA4 add_payment_info, Meta AddPaymentInfo
-   */
   addPaymentInfo: (method: string): void => {
     const eventData: DataLayerEvent = {
       payment_type: method,
@@ -290,28 +305,30 @@ export const analytics = {
 
     pushToDataLayer('add_payment_info', eventData);
     logInternal('ADD_PAYMENT_INFO', eventData);
+
+    // Direct Pixel Fallbacks
+    if (typeof window !== 'undefined') {
+      if (window.fbq) window.fbq('track', 'AddPaymentInfo');
+      if (window.ttq) window.ttq.track('AddPaymentInfo');
+    }
   },
 
-  /**
-   * Track completed purchases
-   * GTM trigger: Custom Event = "purchase"
-   * Maps to: GA4 purchase, Meta Purchase, TikTok CompletePayment
-   */
   purchase: (order: PurchaseData): void => {
+    const price = order.value / 100;
     const eventData: DataLayerEvent = {
       transaction_id: order.orderId,
-      value: order.value,
+      value: price,
       currency: order.currency || 'EGP',
       content_id: order.productId,
       content_name: order.productName,
       ecommerce: {
         transaction_id: order.orderId,
-        value: order.value / 100,
+        value: price,
         currency: order.currency || 'EGP',
         items: [{
           item_id: order.productId,
           item_name: order.productName,
-          price: order.value / 100,
+          price: price,
           quantity: 1,
         }],
       },
@@ -319,21 +336,38 @@ export const analytics = {
 
     pushToDataLayer('purchase', eventData);
     logInternal('PURCHASE', eventData);
+
+    // Direct Pixel Fallbacks
+    if (typeof window !== 'undefined') {
+      if (window.fbq) {
+        window.fbq('track', 'Purchase', {
+          content_ids: [order.productId],
+          content_name: order.productName,
+          content_type: 'product',
+          value: price,
+          currency: order.currency || 'EGP',
+          transaction_id: order.orderId,
+        });
+      }
+      if (window.ttq) {
+        window.ttq.track('CompletePayment', {
+          contents: [{
+            content_id: order.productId,
+            content_name: order.productName,
+            content_type: 'product',
+          }],
+          value: price,
+          currency: order.currency || 'EGP',
+        });
+      }
+    }
   },
 
-  /**
-   * Track generic custom events
-   * GTM trigger: Custom Event = {eventName}
-   */
   track: (eventName: string, data: DataLayerEvent = {}): void => {
     pushToDataLayer(eventName, data);
     logInternal(eventName.toUpperCase().replace(/-/g, '_'), data);
   },
 
-  /**
-   * Track CTA button clicks
-   * GTM trigger: Custom Event = "cta_click"
-   */
   ctaClick: (data: CTAClickData): void => {
     const eventData: DataLayerEvent = {
       button_id: data.buttonId,
@@ -346,10 +380,6 @@ export const analytics = {
     logInternal('CTA_CLICK', eventData);
   },
 
-  /**
-   * Track form start (first interaction)
-   * GTM trigger: Custom Event = "form_start"
-   */
   formStart: (data: FormEventData): void => {
     const eventData: DataLayerEvent = {
       form_id: data.formId,
@@ -361,11 +391,6 @@ export const analytics = {
     logInternal('FORM_START', eventData);
   },
 
-  /**
-   * Track form submission
-   * GTM trigger: Custom Event = "form_submit"
-   * On success, also triggers "generate_lead" for conversion tracking
-   */
   formSubmit: (data: FormEventData): void => {
     const eventData: DataLayerEvent = {
       form_id: data.formId,
@@ -375,21 +400,22 @@ export const analytics = {
 
     pushToDataLayer('form_submit', eventData);
 
-    // Push lead event for successful form submissions
     if (data.success) {
       pushToDataLayer('generate_lead', {
         form_id: data.formId,
         form_name: data.formName,
       });
+
+      // Direct Pixel Fallbacks for Lead
+      if (typeof window !== 'undefined') {
+        if (window.fbq) window.fbq('track', 'Lead');
+        if (window.ttq) window.ttq.track('SubmitForm');
+      }
     }
 
     logInternal('FORM_SUBMIT', eventData);
   },
 
-  /**
-   * Track form errors
-   * GTM trigger: Custom Event = "form_error"
-   */
   formError: (data: FormEventData): void => {
     const eventData: DataLayerEvent = {
       form_id: data.formId,
@@ -401,10 +427,6 @@ export const analytics = {
     logInternal('FORM_ERROR', eventData);
   },
 
-  /**
-   * Track errors and exceptions
-   * GTM trigger: Custom Event = "exception"
-   */
   error: (data: ErrorData): void => {
     const eventData: DataLayerEvent = {
       error_message: data.errorMessage,
@@ -420,10 +442,6 @@ export const analytics = {
     logInternal('ERROR', eventData);
   },
 
-  /**
-   * Track scroll depth milestones
-   * GTM trigger: Custom Event = "scroll_depth"
-   */
   scrollDepth: (percent: number): void => {
     const eventData: DataLayerEvent = {
       scroll_percent: percent,
@@ -435,10 +453,6 @@ export const analytics = {
     logInternal('SCROLL_DEPTH', eventData);
   },
 
-  /**
-   * Track product list views
-   * GTM trigger: Custom Event = "view_item_list"
-   */
   viewItemList: (products: ProductLike[], listName: string, listId?: string): void => {
     const eventData: DataLayerEvent = {
       item_list_id: listId || listName.toLowerCase().replace(/\s+/g, '_'),
@@ -469,18 +483,15 @@ export const analytics = {
     logInternal('VIEW_ITEM_LIST', { list_name: listName, item_count: products.length });
   },
 
-  /**
-   * Track product clicks from lists
-   * GTM trigger: Custom Event = "select_item"
-   */
   selectItem: (product: ProductLike, listName: string, position: number): void => {
+    const price = product.price ? product.price / 100 : 0;
     const eventData: DataLayerEvent = {
       item_list_name: listName,
       items: [{
         item_id: product.id,
         item_name: product.name,
         index: position,
-        price: product.price ? product.price / 100 : 0,
+        price: price,
         currency: product.currency || 'EGP',
         item_category: product.category,
       }],
@@ -490,7 +501,7 @@ export const analytics = {
           item_id: product.id,
           item_name: product.name,
           index: position,
-          price: product.price ? product.price / 100 : 0,
+          price: price,
           currency: product.currency || 'EGP',
           item_category: product.category,
         }],
@@ -501,10 +512,6 @@ export const analytics = {
     logInternal('SELECT_ITEM', eventData);
   },
 
-  /**
-   * Track content access (post-purchase)
-   * GTM trigger: Custom Event = "content_access"
-   */
   contentAccess: (data: {
     contentId: string;
     contentName: string;
@@ -523,9 +530,8 @@ export const analytics = {
   },
 };
 
-// Setup global error handler for automatic error tracking
+// Setup global error handler
 if (typeof window !== 'undefined') {
-  // Catch unhandled errors
   window.onerror = (message, source, lineno, colno, error) => {
     analytics.error({
       errorMessage: String(message),
@@ -535,10 +541,9 @@ if (typeof window !== 'undefined') {
       lineNo: lineno || undefined,
       columnNo: colno || undefined,
     });
-    return false; // Let the error propagate
+    return false;
   };
 
-  // Catch unhandled promise rejections
   window.addEventListener('unhandledrejection', (event) => {
     analytics.error({
       errorMessage: event.reason?.message || String(event.reason),
@@ -548,4 +553,15 @@ if (typeof window !== 'undefined') {
   });
 }
 
+// Add Mixpanel support to analytics object
+const originalTrack = analytics.track;
+analytics.track = (eventName: string, data: DataLayerEvent = {}): void => {
+  originalTrack(eventName, data);
+  if (typeof window !== 'undefined' && (window as any).mixpanel) {
+    (window as any).mixpanel.track(eventName, data);
+  }
+};
+
 export default analytics;
+
+
