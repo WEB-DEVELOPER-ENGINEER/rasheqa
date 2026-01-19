@@ -317,10 +317,17 @@ export default function AnalyticsLoader() {
       const cookiesAccepted = localStorage.getItem('cookies_accepted') === 'true';
 
       if (cookiesAccepted) {
+        console.log('Analytics: Cookies already accepted, loading...');
         loadAnalytics();
+      } else {
+        console.log('Analytics: Waiting for cookie consent...');
       }
 
-      const handleConsent = () => loadAnalytics();
+      const handleConsent = () => {
+        console.log('Analytics: Cookie consent received, loading...');
+        loadAnalytics();
+      };
+      
       window.addEventListener('cookies:accepted', handleConsent);
 
       return () => {
@@ -328,7 +335,7 @@ export default function AnalyticsLoader() {
       };
     };
 
-    initialize();
+    return initialize();
   }, [loadAnalytics]);
 
   return (

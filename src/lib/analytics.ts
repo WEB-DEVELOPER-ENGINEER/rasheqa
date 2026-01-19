@@ -482,6 +482,7 @@ export const analytics = {
         });
       }
       if (window.ttq) {
+        debugLog('TikTok', { event: 'CompletePayment', order });
         window.ttq.track('CompletePayment', {
           contents: [{
             content_id: order.productId,
