@@ -117,7 +117,7 @@ export default function ProtectedPdfViewer({
   useEffect(() => {
     document.body.style.userSelect = 'none';
     document.body.style.webkitUserSelect = 'none';
-    
+
     return () => {
       document.body.style.userSelect = '';
       document.body.style.webkitUserSelect = '';
@@ -223,7 +223,7 @@ export default function ProtectedPdfViewer({
             {productName}
           </h1>
         </div>
-        
+
         <div className="flex items-center gap-2 text-sm text-gray-300">
           <span className="hidden md:inline">مرحباً، {customerName}</span>
           <div className="w-2 h-2 bg-[#7DD6A5] rounded-full"></div>
@@ -239,11 +239,10 @@ export default function ProtectedPdfViewer({
               <button
                 key={index}
                 onClick={() => setSelectedFileIndex(index)}
-                className={`px-3 py-1.5 rounded-lg text-sm whitespace-nowrap transition-colors ${
-                  selectedFileIndex === index
+                className={`px-3 py-1.5 rounded-lg text-sm whitespace-nowrap transition-colors ${selectedFileIndex === index
                     ? 'bg-[#7DD6A5] text-white'
                     : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-                }`}
+                  }`}
               >
                 {file.name}
               </button>
@@ -253,7 +252,7 @@ export default function ProtectedPdfViewer({
       )}
 
       {/* Watermark */}
-      <div 
+      <div
         className="fixed inset-0 pointer-events-none z-50 watermark-overlay"
         style={{
           backgroundImage: `repeating-linear-gradient(
@@ -278,7 +277,6 @@ export default function ProtectedPdfViewer({
             src={`${currentFile.url}#toolbar=0&navpanes=0&scrollbar=1`}
             className="w-full h-[80vh] border-0"
             title={currentFile.name}
-            sandbox="allow-scripts allow-same-origin"
             style={{
               pointerEvents: 'auto',
             }}
@@ -295,11 +293,11 @@ export default function ProtectedPdfViewer({
         >
           السابق
         </button>
-        
+
         <span className="text-sm">
           صفحة {currentPage} من {totalPages}
         </span>
-        
+
         <button
           onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
           disabled={currentPage >= totalPages}
@@ -316,11 +314,11 @@ export default function ProtectedPdfViewer({
         >
           -
         </button>
-        
+
         <span className="text-sm w-16 text-center">
           {Math.round(scale * 100)}%
         </span>
-        
+
         <button
           onClick={() => setScale(Math.min(2, scale + 0.1))}
           className="bg-gray-700 hover:bg-gray-600 px-3 py-2 rounded-lg"

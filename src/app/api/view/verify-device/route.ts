@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
 
     // Generate URLs for local PDF serving (includes fingerprint for verification)
     const generatePdfUrl = (fileId: string) => {
-      return getSiteUrl(`/api/view/pdf/${token}?fileId=${fileId}&fp=${encodeURIComponent(fingerprint)}`);
+      return `/api/view/pdf/${token}?fileId=${fileId}&fp=${encodeURIComponent(fingerprint)}`;
     };
 
     // If device not yet bound, bind it now
