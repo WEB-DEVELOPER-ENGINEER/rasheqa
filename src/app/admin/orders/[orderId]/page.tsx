@@ -77,7 +77,7 @@ export default function AdminOrderDetailPage() {
         toast.success('تم تأكيد الدفع بنجاح');
 
         // Fire Purchase event for analytics
-        analytics.purchase({
+        await analytics.purchase({
           orderId: order.orderNumber,
           value: order.total / 100,
           productId: order.product.id,

@@ -67,7 +67,7 @@ export default function PaymentMethodSelector({
 
   const handleKashierRedirect = async () => {
     // Fire analytics
-    analytics.addPaymentInfo('card', {
+    await analytics.addPaymentInfo('card', {
       id: order.productId,
       name: order.productName,
       price: order.total / 100

@@ -8,6 +8,24 @@
  * 3. Logs to internal API for server-side correlation.
  */
 
+/**
+ * Hash a string using SHA-256 on the client side
+ */
+async function hashString(str: string): Promise<string> {
+  if (!str) return '';
+  const cleanStr = str.trim().toLowerCase();
+  try {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(cleanStr);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  } catch (e) {
+    console.error('Hashing error:', e);
+    return '';
+  }
+}
+
 // Type definitions
 export type ProductLike = {
   id: string;
@@ -60,6 +78,30 @@ declare global {
     ttq: any;
     mixpanel: any;
   }
+}
+
+export interface Analytics {
+  pageView: (pageName?: string, data?: DataLayerEvent) => void;
+  viewContent: (product: ProductLike) => void;
+  initiateCheckout: (product: ProductLike, userData?: { email?: string; phone?: string }) => Promise<void>;
+  addPaymentInfo: (method: string, product?: ProductLike, userData?: { email?: string; phone?: string }) => Promise<void>;
+  placeOrder: (order: PurchaseData) => Promise<void>;
+  purchase: (order: PurchaseData) => Promise<void>;
+  track: (event: string, data?: DataLayerEvent) => void;
+  ctaClick: (data: CTAClickData) => void;
+  formStart: (data: FormEventData) => void;
+  formSubmit: (data: FormEventData) => void;
+  formError: (data: FormEventData) => void;
+  error: (data: ErrorData) => void;
+  scrollDepth: (depth: number, pageName?: string) => void;
+  viewItemList: (products: ProductLike[], listName: string, listId?: string) => void;
+  selectItem: (product: ProductLike, listName: string, position: number) => void;
+  contentAccess: (data: {
+    contentId: string;
+    contentName: string;
+    orderNumber: string;
+    accessType: 'view' | 'download';
+  }) => void;
 }
 
 type DataLayerEvent = Record<string, unknown>;
@@ -231,7 +273,7 @@ function sanitizeProperties(props: DataLayerEvent): DataLayerEvent {
 /**
  * Analytics API
  */
-export const analytics = {
+export const analytics: Analytics = {
   pageView: (pageName = document.title, data: DataLayerEvent = {}): void => {
     const eventData: DataLayerEvent = {
       page_title: pageName,
@@ -255,13 +297,9 @@ export const analytics = {
   viewContent: (product: ProductLike): void => {
     const price = product.price || 0;
     const eventData: DataLayerEvent = {
-      content_type: 'product',
-      content_id: product.id,
-      content_name: product.name,
-      content_category: product.category,
-      value: price,
-      currency: product.currency || 'EGP',
       ecommerce: {
+        value: price,
+        currency: product.currency || 'EGP',
         items: [{
           item_id: product.id,
           item_name: product.name,
@@ -270,6 +308,7 @@ export const analytics = {
           currency: product.currency || 'EGP',
         }],
       },
+      tt_content_type: 'product',
     };
 
     pushToDataLayer('view_content', eventData);
@@ -300,17 +339,21 @@ export const analytics = {
     }
   },
 
-  initiateCheckout: (product: ProductLike, userData?: { email?: string; phone?: string }): void => {
+  initiateCheckout: async (product: ProductLike, userData?: { email?: string; phone?: string }): Promise<void> => {
     const price = product.price || 0;
+
+    // Prepare hashed user data for GTM/TikTok
+    const hashedEmail = userData?.email ? await hashString(userData.email) : '';
+    const hashedPhone = userData?.phone ? await hashString(userData.phone) : '';
+
     const eventData: DataLayerEvent = {
-      content_id: product.id,
-      content_name: product.name,
-      content_type: 'product',
-      value: price,
-      currency: product.currency || 'EGP',
-      quantity: 1,
-      ...userData,
+      user_data: {
+        sha256_email_address: hashedEmail || undefined,
+        sha256_phone_number: hashedPhone || undefined,
+      },
       ecommerce: {
+        value: price,
+        currency: product.currency || 'EGP',
         items: [{
           item_id: product.id,
           item_name: product.name,
@@ -318,13 +361,12 @@ export const analytics = {
           currency: product.currency || 'EGP',
           quantity: 1,
         }],
-        value: price,
-        currency: product.currency || 'EGP',
       },
+      tt_content_type: 'product',
     };
 
     pushToDataLayer('begin_checkout', eventData);
-    logInternal('INITIATE_CHECKOUT', eventData);
+    logInternal('INITIATE_CHECKOUT', { ...eventData, ...userData });
 
     // Direct Pixel Fallbacks
     if (typeof window !== 'undefined') {
@@ -360,21 +402,35 @@ export const analytics = {
     }
   },
 
-  addPaymentInfo: (method: string, product?: ProductLike, userData?: { email?: string; phone?: string }): void => {
+  addPaymentInfo: async (method: string, product?: ProductLike, userData?: { email?: string; phone?: string }): Promise<void> => {
     const price = product?.price || 0;
+
+    // Prepare hashed user data
+    const hashedEmail = userData?.email ? await hashString(userData.email) : '';
+    const hashedPhone = userData?.phone ? await hashString(userData.phone) : '';
+
     const eventData: DataLayerEvent = {
       payment_type: method,
-      value: price,
-      currency: product?.currency || 'EGP',
-      content_id: product?.id,
-      content_name: product?.name,
-      content_type: 'product',
-      quantity: 1,
-      ...userData,
+      user_data: {
+        sha256_email_address: hashedEmail || undefined,
+        sha256_phone_number: hashedPhone || undefined,
+      },
+      ecommerce: {
+        value: price,
+        currency: product?.currency || 'EGP',
+        items: product?.id ? [{
+          item_id: product.id,
+          item_name: product.name,
+          price: price,
+          currency: product.currency || 'EGP',
+          quantity: 1,
+        }] : [],
+      },
+      tt_content_type: 'product',
     };
 
     pushToDataLayer('add_payment_info', eventData);
-    logInternal('ADD_PAYMENT_INFO', eventData);
+    logInternal('ADD_PAYMENT_INFO', { ...eventData, ...userData });
 
     // Direct Pixel Fallbacks
     if (typeof window !== 'undefined') {
@@ -409,18 +465,18 @@ export const analytics = {
     }
   },
 
-  placeOrder: (order: PurchaseData): void => {
+  placeOrder: async (order: PurchaseData): Promise<void> => {
     const price = order.value;
+
+    // Prepare hashed user data
+    const hashedEmail = order.email ? await hashString(order.email) : '';
+    const hashedPhone = order.phone ? await hashString(order.phone) : '';
+
     const eventData: DataLayerEvent = {
-      transaction_id: order.orderId,
-      value: price,
-      currency: order.currency || 'EGP',
-      content_id: order.productId,
-      content_name: order.productName,
-      content_type: 'product',
-      quantity: 1,
-      email: order.email,
-      phone: order.phone,
+      user_data: {
+        sha256_email_address: hashedEmail || undefined,
+        sha256_phone_number: hashedPhone || undefined,
+      },
       ecommerce: {
         transaction_id: order.orderId,
         value: price,
@@ -432,6 +488,8 @@ export const analytics = {
           quantity: 1,
         }],
       },
+      tt_external_id: order.orderId,
+      tt_content_type: 'product',
     };
 
     pushToDataLayer('place_order', eventData);
@@ -478,18 +536,18 @@ export const analytics = {
     }
   },
 
-  purchase: (order: PurchaseData): void => {
+  purchase: async (order: PurchaseData): Promise<void> => {
     const price = order.value;
+
+    // Prepare hashed user data
+    const hashedEmail = order.email ? await hashString(order.email) : '';
+    const hashedPhone = order.phone ? await hashString(order.phone) : '';
+
     const eventData: DataLayerEvent = {
-      transaction_id: order.orderId,
-      value: price,
-      currency: order.currency || 'EGP',
-      content_id: order.productId,
-      content_name: order.productName,
-      content_type: 'product',
-      quantity: 1,
-      email: order.email,
-      phone: order.phone,
+      user_data: {
+        sha256_email_address: hashedEmail || undefined,
+        sha256_phone_number: hashedPhone || undefined,
+      },
       ecommerce: {
         transaction_id: order.orderId,
         value: price,
@@ -501,8 +559,12 @@ export const analytics = {
           quantity: 1,
         }],
       },
+      tt_external_id: order.orderId,
+      tt_content_type: 'product',
     };
 
+    // Reset ecommerce first as per GTM best practice
+    getDataLayer().push({ ecommerce: null });
     pushToDataLayer('purchase', eventData);
     logInternal('PURCHASE', eventData);
 

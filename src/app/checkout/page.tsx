@@ -181,7 +181,7 @@ function CheckoutContent() {
         const analytics = (await import('@/lib/analytics')).default;
         analytics.formSubmit({ formId: 'checkout-form', formName: 'Checkout', success: true });
 
-        analytics.addPaymentInfo(selectedPaymentMethod, {
+        await analytics.addPaymentInfo(selectedPaymentMethod, {
           id: product.id,
           name: product.nameAr,
           price: product.priceAmount / 100
@@ -190,7 +190,7 @@ function CheckoutContent() {
           phone: formData.phone
         });
 
-        analytics.placeOrder({
+        await analytics.placeOrder({
           orderId: data.orderNumber,
           value: product.priceAmount / 100,
           productId: product.id,
