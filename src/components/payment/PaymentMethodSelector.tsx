@@ -63,17 +63,25 @@ export default function PaymentMethodSelector({
   // If we have an initial method, show instructions directly without selection UI
   const hasPreselectedMethod = showChangeOption && selectedMethod !== 'none';
 
-  const handleKashierClick = () => {
+  const handleKashierRedirect = async () => {
+    // Fire analytics
     analytics.addPaymentInfo('card', {
       id: order.productId,
       name: order.productName,
       price: order.total / 100
     });
+
     analytics.track('click_pay_now', {
       order_number: order.orderNumber,
       product_id: order.productId,
       value: order.total / 100
     });
+
+    // Small delay to ensure analytics are sent before leaving the page
+    await new Promise(resolve => setTimeout(resolve, 500));
+
+    // Redirect to Kashier creation endpoint
+    window.location.href = `/api/checkout/create-payment?orderNumber=${order.orderNumber}`;
   };
 
   return (
@@ -289,16 +297,15 @@ export default function PaymentMethodSelector({
               </svg>
               تسليم فوري تلقائي على البريد الإلكتروني
             </p>
-            <Link
-              href={`/api/checkout/create-payment?orderNumber=${order.orderNumber}`}
-              onClick={handleKashierClick}
+            <button
+              onClick={handleKashierRedirect}
               className="inline-flex items-center gap-2 bg-gradient-to-r from-[#7DD6A5] to-[#5bc48a] hover:from-[#6bc996] hover:to-[#4ab37a] active:scale-[0.98] text-white px-8 py-4 rounded-xl font-bold text-lg shadow-lg shadow-[#7DD6A5]/25 hover:shadow-xl hover:shadow-[#7DD6A5]/40 transition-all duration-200"
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
               </svg>
               ادفع الآن - {formatPriceNumber(order.total)} جنيه
-            </Link>
+            </button>
             <p className="text-xs text-gray-400 mt-4 flex items-center justify-center gap-1">
               <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />

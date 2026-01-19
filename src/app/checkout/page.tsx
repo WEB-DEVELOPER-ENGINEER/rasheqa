@@ -189,7 +189,7 @@ function CheckoutContent() {
         analytics.pageView('Payment Instructions');
 
         // Small delay to ensure analytics are sent
-        await new Promise(resolve => setTimeout(resolve, 100));
+        await new Promise(resolve => setTimeout(resolve, 500));
 
         router.push(`/payment-instructions/${data.orderNumber}`);
       } else {
