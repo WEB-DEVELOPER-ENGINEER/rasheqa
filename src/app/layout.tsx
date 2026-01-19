@@ -6,6 +6,7 @@ import { HeaderThemeProvider } from "@/components/HeaderThemeProvider";
 import AnalyticsLoader from '@/components/AnalyticsLoader';
 import RouteTracker from '@/components/RouteTracker';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import SkipLink from '@/components/SkipLink';
 import "./globals.css";
 
 const cairo = Cairo({
@@ -71,24 +72,35 @@ export default function RootLayout({
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
         <meta name="theme-color" content="#286CAF" />
-        {/* Google tag (gtag.js) */}
-        <script async src="https://www.googletagmanager.com/gtag/js?id=AW-16829722894"></script>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', 'AW-16829722894');
-            `,
-          }}
-        />
+        {/* 
+          IMPORTANT: Analytics scripts are loaded via AnalyticsLoader component
+          using Next.js <Script> with proper loading strategies.
+          
+          DO NOT add inline <script> tags here - they block rendering.
+          
+          All tracking (Google Ads, GA4, Meta Pixel, TikTok) should be 
+          configured within the GTM container for:
+          - Single script load (GTM)
+          - Centralized management
+          - Proper consent gating
+          - Better cache performance
+        */}
       </head>
       <body
         className={`${cairo.variable} ${inter.variable} antialiased bg-white text-gray-900`}
         style={{ fontFamily: "'Cairo', 'Inter', Arial, sans-serif" }}
       >
-        {/* Google Tag Manager (noscript) - immediately after opening body tag */}
+        {/* 
+          Skip Link for Accessibility
+          Allows keyboard users to skip navigation and go directly to main content
+        */}
+        <SkipLink />
+
+        {/* 
+          GTM noscript fallback
+          Only shown when JavaScript is disabled
+          Uses loading="lazy" equivalent behavior through noscript
+        */}
         {process.env.NEXT_PUBLIC_GTM_ID && (
           <noscript>
             <iframe
@@ -96,22 +108,37 @@ export default function RootLayout({
               height="0"
               width="0"
               style={{ display: 'none', visibility: 'hidden' }}
+              title="Google Tag Manager (noscript)"
+              aria-hidden="true"
             />
           </noscript>
         )}
+
         <ErrorBoundary>
           <HeaderThemeProvider>
             <ScrollHandler />
+            {/* 
+              AnalyticsLoader handles all tracking script initialization:
+              - GTM (via Next.js Script with afterInteractive)
+              - Consent Mode v2
+              - Microsoft Clarity (deferred via requestIdleCallback)
+              - Cookie consent UI
+            */}
             <AnalyticsLoader />
             <RouteTracker />
             {children}
-            <Toaster 
+            <Toaster
               position="top-center"
               toastOptions={{
                 duration: 4000,
                 style: {
                   fontFamily: "'Cairo', sans-serif",
                   direction: 'rtl',
+                },
+                // Accessibility: ensure toasts are announced to screen readers
+                ariaProps: {
+                  role: 'status',
+                  'aria-live': 'polite',
                 },
               }}
             />

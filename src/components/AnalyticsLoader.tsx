@@ -1,37 +1,64 @@
 "use client";
-import { useEffect } from 'react';
+import { useEffect, useCallback } from 'react';
+import Script from 'next/script';
 import CookieConsent from './CookieConsent';
 import { captureUtmFromUrl } from '@/lib/utm';
 
-// Disable eslint for this file - pixel snippets use intentional patterns from official docs
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable prefer-rest-params */
-/* eslint-disable @typescript-eslint/no-unused-expressions */
-/* eslint-disable prefer-spread */
+/**
+ * AnalyticsLoader - Production-grade analytics initialization
+ * 
+ * ARCHITECTURE:
+ * 1. GTM is the ONLY orchestrator - all pixels should be configured within GTM
+ * 2. Consent Mode v2 is initialized BEFORE any scripts load
+ * 3. Scripts use Next.js <Script> with proper loading strategies
+ * 4. Session recording tools are deduplicated - only Clarity is used
+ * 5. All scripts are loaded via afterInteractive or lazyOnload strategy
+ * 
+ * PERFORMANCE OPTIMIZATIONS:
+ * - No render-blocking scripts in <head>
+ * - Deferred loading via requestIdleCallback for non-essential tools
+ * - Single source of truth (GTM) - no duplicate pixel loading
+ * - Proper consent gating before any tracking
+ */
+
+// Environment variable IDs (configured in GTM container)
+const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID;
+const CLARITY_ID = process.env.NEXT_PUBLIC_CLARITY_ID;
+
+// Track initialization state to prevent duplicate loads
+let isAnalyticsInitialized = false;
+let isConsentInitialized = false;
 
 /**
  * Initialize dataLayer before any scripts load.
  * This ensures GTM and all other tools have a dataLayer to push to.
  */
-function initDataLayer() {
+function initDataLayer(): void {
   if (typeof window === 'undefined') return;
-  (window as any).dataLayer = (window as any).dataLayer || [];
+  window.dataLayer = window.dataLayer || [];
+}
+
+/**
+ * Helper to push gtag commands to dataLayer
+ * Google's consent mode expects commands in a specific format
+ */
+function gtag(command: string, ...args: unknown[]): void {
+  if (typeof window === 'undefined') return;
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push([command, ...args] as unknown as Record<string, unknown>);
 }
 
 /**
  * Initialize GTM Consent Mode v2 BEFORE GTM loads
  * This is critical for GDPR/CCPA compliance and Google Ads conversion modeling
+ * 
+ * IMPORTANT: This must run synchronously before GTM script loads
  */
-function initConsentMode() {
-  if (typeof window === 'undefined') return;
-  
-  (window as any).dataLayer = (window as any).dataLayer || [];
-  
-  // Helper function to push consent commands
-  function gtag(...args: any[]) {
-    (window as any).dataLayer.push(arguments);
-  }
-  
+function initConsentMode(): void {
+  if (typeof window === 'undefined' || isConsentInitialized) return;
+
+  initDataLayer();
+
   // Set default consent to denied for all storage types
   // This must happen BEFORE GTM loads
   gtag('consent', 'default', {
@@ -41,300 +68,163 @@ function initConsentMode() {
     'ad_personalization': 'denied',
     'functionality_storage': 'granted',
     'security_storage': 'granted',
-    'wait_for_update': 500, // Wait 500ms for consent update
+    'wait_for_update': 500,
   });
-  
-  // Set region-specific defaults
+
+  // Set region-specific defaults (stricter for GDPR/CCPA regions)
   gtag('consent', 'default', {
     'analytics_storage': 'denied',
     'ad_storage': 'denied',
-    'region': ['EG', 'EU', 'US-CA'], // Egypt, EU, California
+    'region': ['EG', 'EU', 'US-CA'],
   });
+
+  isConsentInitialized = true;
 }
 
 /**
  * Update consent when user accepts cookies
  */
-function updateConsentGranted() {
+function updateConsentGranted(): void {
   if (typeof window === 'undefined') return;
-  
-  function gtag(...args: any[]) {
-    (window as any).dataLayer.push(arguments);
-  }
-  
+
   gtag('consent', 'update', {
     'analytics_storage': 'granted',
     'ad_storage': 'granted',
     'ad_user_data': 'granted',
     'ad_personalization': 'granted',
   });
+
+  // Push consent update event for GTM triggers
+  window.dataLayer?.push({
+    event: 'consent_update',
+    consent_granted: true,
+  });
 }
 
 /**
- * Load Google Tag Manager - PRIMARY ORCHESTRATOR
- * GTM should be loaded first and will handle GA4, pixels, etc. via its container.
- * Direct pixel loading below serves as fallback for when GTM tags aren't configured.
+ * Load Microsoft Clarity - Session Recording (preferred over Hotjar for performance)
+ * Clarity is lightweight (~17KB) vs Hotjar (~100KB+)
  */
-function loadGTM(id: string) {
-  if (!id) return;
-  if (typeof window === 'undefined') return;
-  
-  // Check if GTM already loaded
-  if ((window as any).google_tag_manager?.[id]) return;
-  
-  // Initialize dataLayer first
-  initDataLayer();
-  
-  // Official Google Tag Manager snippet
-  (window as any).dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
-  
-  const script = document.createElement('script');
-  script.async = true;
-  script.src = `https://www.googletagmanager.com/gtm.js?id=${id}`;
-  document.head.appendChild(script);
-}
+function loadClarity(id: string): void {
+  if (!id || typeof window === 'undefined') return;
 
-/**
- * Load Meta Pixel (Facebook) - FALLBACK
- * This serves as fallback when GTM isn't configured to handle Meta Pixel.
- * Ideally, Meta Pixel should be loaded via GTM for centralized control.
- */
-function loadMetaPixel(id: string) {
-  if (!id) return;
-  if (typeof window === 'undefined') return;
-  if ((window as any).fbq) return;
-  
-  // Official Meta Pixel snippet (minified)
-  (function(f: any, b: any, e: any, v: any, n?: any, t?: any, s?: any) {
-    if (f.fbq) return;
-    n = f.fbq = function() {
-      n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
-    };
-    if (!f._fbq) f._fbq = n;
-    n.push = n;
-    n.loaded = true;
-    n.version = '2.0';
-    n.queue = [];
-    t = b.createElement(e);
-    t.async = true;
-    t.src = v;
-    s = b.getElementsByTagName(e)[0];
-    s.parentNode.insertBefore(t, s);
-  })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
-  
-  (window as any).fbq('init', id);
-}
+  // Check if already loaded
+  if ((window as Window & { clarity?: unknown }).clarity) return;
 
-/**
- * Load TikTok Pixel - FALLBACK
- */
-function loadTikTok(id: string) {
-  if (!id) return;
-  if (typeof window === 'undefined') return;
-  if ((window as any).ttq) return;
-  
-  // Official TikTok Pixel snippet
-  const w = window as any;
-  const d = document;
-  const t = 'ttq';
-  
-  w.TiktokAnalyticsObject = t;
-  const ttq = w[t] = w[t] || [];
-  ttq.methods = ["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"];
-  ttq.setAndDefer = function(obj: any, method: any) {
-    obj[method] = function() {
-      obj.push([method].concat(Array.prototype.slice.call(arguments, 0)));
-    };
-  };
-  for (let i = 0; i < ttq.methods.length; i++) {
-    ttq.setAndDefer(ttq, ttq.methods[i]);
-  }
-  ttq.instance = function(tokenId: any) {
-    const e = ttq._i[tokenId] || [];
-    for (let n = 0; n < ttq.methods.length; n++) {
-      ttq.setAndDefer(e, ttq.methods[n]);
-    }
-    return e;
-  };
-  ttq.load = function(pixelId: string, options?: any) {
-    const r = "https://analytics.tiktok.com/i18n/pixel/events.js";
-    ttq._i = ttq._i || {};
-    ttq._i[pixelId] = [];
-    ttq._i[pixelId]._u = r;
-    ttq._t = ttq._t || {};
-    ttq._t[pixelId] = +new Date();
-    ttq._o = ttq._o || {};
-    ttq._o[pixelId] = options || {};
-    const script = d.createElement("script");
-    script.type = "text/javascript";
-    script.async = true;
-    script.src = r + "?sdkid=" + pixelId + "&lib=" + t;
-    const firstScript = d.getElementsByTagName("script")[0];
-    firstScript.parentNode?.insertBefore(script, firstScript);
-  };
-  
-  ttq.load(id);
-  ttq.page();
-}
-
-/**
- * Load Microsoft Clarity - Session Recording
- */
-function loadClarity(id: string) {
-  if (!id) return;
-  if (typeof window === 'undefined') return;
-  if ((window as any).clarity) return;
-  
-  // Official Microsoft Clarity snippet
-  (function(c: any, l: any, a: any, r: any, i: any, t?: any, y?: any) {
-    c[a] = c[a] || function() { (c[a].q = c[a].q || []).push(arguments); };
-    t = l.createElement(r);
-    t.async = 1;
-    t.src = "https://www.clarity.ms/tag/" + i;
-    y = l.getElementsByTagName(r)[0];
-    y.parentNode.insertBefore(t, y);
-  })(window, document, "clarity", "script", id);
-}
-
-/**
- * Load Hotjar - Session Recording & Heatmaps
- */
-function loadHotjar(id: string) {
-  if (!id) return;
-  if (typeof window === 'undefined') return;
-  if ((window as any).hj) return;
-  
-  // Official Hotjar snippet
-  (function(h: any, o: any, t: any, j: any, a?: any, r?: any) {
-    h.hj = h.hj || function() { (h.hj.q = h.hj.q || []).push(arguments); };
-    h._hjSettings = { hjid: parseInt(id), hjsv: 6 };
-    a = o.getElementsByTagName('head')[0];
-    r = o.createElement('script');
-    r.async = 1;
-    r.src = t + h._hjSettings.hjid + j + h._hjSettings.hjsv;
-    a.appendChild(r);
-  })(window, document, 'https://static.hotjar.com/c/hotjar-', '.js?sv=');
-}
-
-/**
- * Load Mixpanel - Product Analytics
- * Reduced session recording to 10% to improve performance
- */
-function loadMixpanel(token: string) {
-  if (!token) return;
-  if (typeof window === 'undefined') return;
-  if ((window as any).mixpanel?.__SV) return;
-  
-  // Official Mixpanel snippet
-  (function(e: any, c: any) {
-    if (!c.__SV) {
-      let l: string[], h: number;
-      (window as any).mixpanel = c;
-      c._i = [];
-      c.init = function(q: string, r?: any, f?: string) {
-        function t(d: any, a: string) {
-          const g = a.split(".");
-          if (g.length === 2) { d = d[g[0]]; a = g[1]; }
-          d[a] = function() { d.push([a].concat(Array.prototype.slice.call(arguments, 0))); };
-        }
-        let b = c;
-        if (typeof f !== "undefined") { b = c[f] = []; } else { f = "mixpanel"; }
-        b.people = b.people || [];
-        b.toString = function(d: boolean) {
-          let a = "mixpanel";
-          if ("mixpanel" !== f) a += "." + f;
-          if (!d) a += " (stub)";
-          return a;
-        };
-        b.people.toString = function() { return b.toString(true) + ".people (stub)"; };
-        l = "disable time_event track track_pageview track_links track_forms track_with_groups add_group set_group remove_group register register_once alias unregister identify name_tag set_config reset opt_in_tracking opt_out_tracking has_opted_in_tracking has_opted_out_tracking clear_opt_in_out_tracking start_batch_senders start_session_recording stop_session_recording people.set people.set_once people.unset people.increment people.append people.union people.track_charge people.clear_charges people.delete_user people.remove".split(" ");
-        for (h = 0; h < l.length; h++) t(b, l[h]);
-        const n = "set set_once union unset remove delete".split(" ");
-        b.get_group = function() {
-          function d(p: string) {
-            a[p] = function() { b.push([g, [p].concat(Array.prototype.slice.call(arguments, 0))]); };
-          }
-          const a: any = {};
-          const g = ["get_group"].concat(Array.prototype.slice.call(arguments, 0));
-          for (let m = 0; m < n.length; m++) d(n[m]);
-          return a;
-        };
-        c._i.push([q, r, f]);
+  // Use requestIdleCallback for non-blocking load
+  const load = () => {
+    ((c: Window, l: Document, a: string, r: string, i: string) => {
+      const w = c as Window & { [key: string]: unknown };
+      w[a] = w[a] || function (...args: unknown[]) {
+        (w[a] as { q?: unknown[] }).q = (w[a] as { q?: unknown[] }).q || [];
+        (w[a] as { q: unknown[] }).q.push(args);
       };
-      c.__SV = 1.2;
-      const k = e.createElement("script");
-      k.type = "text/javascript";
-      k.async = true;
-      k.src = "https://cdn.mxpnl.com/libs/mixpanel-2-latest.min.js";
-      const first = e.getElementsByTagName("script")[0];
-      first.parentNode.insertBefore(k, first);
-    }
-  })(document, (window as any).mixpanel || []);
+      const t = l.createElement(r) as HTMLScriptElement;
+      t.async = true;
+      t.src = `https://www.clarity.ms/tag/${i}`;
+      t.setAttribute('data-no-cookie', '1'); // Respect consent
+      const y = l.getElementsByTagName(r)[0];
+      y?.parentNode?.insertBefore(t, y);
+    })(window, document, 'clarity', 'script', id);
+  };
 
-  (window as any).mixpanel.init(token, {
-    autocapture: true,
-    record_sessions_percent: 10, // Reduced from 100% for performance
+  if (typeof requestIdleCallback !== 'undefined') {
+    requestIdleCallback(load, { timeout: 3000 });
+  } else {
+    setTimeout(load, 2000);
+  }
+}
+
+/**
+ * Initialize GTM by pushing the start event
+ * The actual script is loaded via Next.js <Script> component
+ */
+function initGTM(): void {
+  if (!GTM_ID || typeof window === 'undefined') return;
+
+  initDataLayer();
+
+  window.dataLayer.push({
+    'gtm.start': new Date().getTime(),
+    event: 'gtm.js',
   });
 }
 
 export default function AnalyticsLoader() {
+  /**
+   * Handle analytics loading after consent
+   */
+  const loadAnalytics = useCallback(() => {
+    if (isAnalyticsInitialized) return;
+    isAnalyticsInitialized = true;
+
+    // Update consent to granted
+    updateConsentGranted();
+
+    // Initialize GTM (script is loaded by Next.js <Script>)
+    if (GTM_ID) {
+      initGTM();
+    }
+
+    // Load Clarity for session recording (only one session recording tool)
+    // Note: Meta Pixel, TikTok, Google Ads should all be configured in GTM
+    if (CLARITY_ID) {
+      loadClarity(CLARITY_ID);
+    }
+  }, []);
+
   useEffect(() => {
-    // 1. Initialize Consent Mode FIRST (before anything else)
+    // 1. Initialize Consent Mode FIRST (synchronously)
     initConsentMode();
-    
-    // 2. Initialize dataLayer immediately for any early pushes
+
+    // 2. Initialize dataLayer immediately
     initDataLayer();
-    
-    // 3. Capture UTMs on first load
+
+    // 3. Capture UTM parameters on first load
     captureUtmFromUrl();
 
-    const loadAnalytics = () => {
-      const gtm = process.env.NEXT_PUBLIC_GTM_ID;
-      const meta = process.env.NEXT_PUBLIC_META_PIXEL_ID;
-      const tt = process.env.NEXT_PUBLIC_TIKTOK_PIXEL_ID;
-      const clarity = process.env.NEXT_PUBLIC_CLARITY_ID;
-      const hotjar = process.env.NEXT_PUBLIC_HOTJAR_ID;
-      const mixpanel = process.env.NEXT_PUBLIC_MIXPANEL_TOKEN;
-      
-      // 4. Update consent to granted
-      updateConsentGranted();
-      
-      // 5. Load GTM FIRST - it's the primary orchestrator
-      // GTM should handle GA4 configuration through its container
-      if (gtm) loadGTM(gtm);
-      
-      // 6. Load conversion pixels (essential for revenue tracking)
-      // These are fallbacks - ideally configure these in GTM
-      if (meta) loadMetaPixel(meta);
-      if (tt) loadTikTok(tt);
-      
-      // 7. Load session recording tools (defer slightly for performance)
-      // NOTE: Consider removing Hotjar to reduce performance overhead
-      if (typeof requestIdleCallback !== 'undefined') {
-        requestIdleCallback(() => {
-          if (clarity) loadClarity(clarity);
-          if (hotjar) loadHotjar(hotjar);
-          if (mixpanel) loadMixpanel(mixpanel);
-        }, { timeout: 2000 });
-      } else {
-        // Fallback for browsers without requestIdleCallback
-        setTimeout(() => {
-          if (clarity) loadClarity(clarity);
-          if (hotjar) loadHotjar(hotjar);
-          if (mixpanel) loadMixpanel(mixpanel);
-        }, 1000);
-      }
-    };
+    // 4. Check if cookies already accepted
+    const cookiesAccepted = localStorage.getItem('cookies_accepted') === 'true';
 
-    // If cookies already accepted, load immediately
-    if (localStorage.getItem('cookies_accepted') === 'true') {
+    if (cookiesAccepted) {
+      // Load immediately if already consented
       loadAnalytics();
     }
 
-    // Listen for consent acceptance
-    window.addEventListener('cookies:accepted', loadAnalytics);
-    return () => window.removeEventListener('cookies:accepted', loadAnalytics);
-  }, []);
+    // 5. Listen for consent acceptance
+    const handleConsent = () => loadAnalytics();
+    window.addEventListener('cookies:accepted', handleConsent);
 
-  return <CookieConsent />;
+    return () => {
+      window.removeEventListener('cookies:accepted', handleConsent);
+    };
+  }, [loadAnalytics]);
+
+  return (
+    <>
+      {/* 
+        GTM Script - loaded via Next.js Script component
+        Strategy: afterInteractive - loads after page is interactive
+        This is more performant than inline <script> tags
+      */}
+      {GTM_ID && (
+        <Script
+          id="gtm-script"
+          strategy="afterInteractive"
+          src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`}
+        />
+      )}
+
+      {/* Cookie Consent Banner */}
+      <CookieConsent />
+    </>
+  );
+}
+
+// Type augmentation for window
+declare global {
+  interface Window {
+    dataLayer: Record<string, unknown>[];
+    clarity?: unknown;
+  }
 }

@@ -30,7 +30,7 @@ async function getProducts(): Promise<Product[]> {
 async function getSections(): Promise<Section[]> {
   try {
     const sections = await prisma.section.findMany({
-      where: { 
+      where: {
         isActive: true,
         showOnHomepage: true,
       },
@@ -60,7 +60,7 @@ export default async function HomePage() {
       <Header />
       {/* Track homepage view */}
       <TrackPageView pageName="الرئيسية - رشيقة" pageType="homepage" />
-      <main id="main-content" className="min-h-screen">
+      <main id="main-content" role="main" aria-label="المحتوى الرئيسي" className="min-h-screen">
         <HeroSection />
         <FeaturesSection />
         <ProgramsSection products={products} />

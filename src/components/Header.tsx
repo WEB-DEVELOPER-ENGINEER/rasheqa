@@ -5,9 +5,9 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Menu, 
-  X, 
+import {
+  Menu,
+  X,
   ChevronDown,
   Download,
   BookOpen,
@@ -76,17 +76,17 @@ export default function Header() {
 
   // Check if we're on the homepage (which has a dark hero)
   const isHomepage = pathname === '/';
-  
+
   // Check if we have a custom theme from section pages
   const hasCustomTheme = headerTheme.hasHeroBlend && headerTheme.gradientFrom;
-  
+
   // Determine text color based on context:
   // - When scrolled: always use dark text (white background)
   // - When not scrolled on homepage: use light text (dark hero)
   // - When not scrolled on section page with custom theme: use theme's text color
   // - When not scrolled on other pages: use dark text (light background)
   const useLightText = !isScrolled && (isHomepage || (hasCustomTheme && headerTheme.useLightText));
-  
+
   // Build dynamic header background style
   const getHeaderBackground = () => {
     if (isScrolled) {
@@ -96,14 +96,14 @@ export default function Header() {
         backdropFilter: 'blur(20px)',
       };
     }
-    
+
     if (hasCustomTheme && headerTheme.gradientFrom && headerTheme.gradientTo) {
       // Use section's gradient colors
       return {
         background: `linear-gradient(135deg, ${headerTheme.gradientFrom}, ${headerTheme.gradientTo})`,
       };
     }
-    
+
     // Transparent for homepage or other pages
     return {
       background: 'transparent',
@@ -144,7 +144,7 @@ export default function Header() {
     // Check if it's a hash link
     if (href.startsWith('/#')) {
       const sectionId = href.substring(2);
-      
+
       if (pathname === '/') {
         // Already on homepage, just scroll
         scrollToSection(sectionId);
@@ -209,6 +209,7 @@ export default function Header() {
   return (
     <>
       <header
+        role="banner"
         className={cn(
           'fixed top-0 left-0 right-0 z-50 transition-all duration-500',
           isScrolled && 'shadow-lg shadow-gray-900/5'
@@ -237,13 +238,13 @@ export default function Header() {
         </AnimatePresence>
 
         <div className="container-clinical">
-          <nav className="flex items-center justify-between h-20">
+          <nav role="navigation" aria-label="التنقل الرئيسي" className="flex items-center justify-between h-20">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-3 group">
               <div className={cn(
                 "relative w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-105 overflow-hidden",
-                !useLightText 
-                  ? "bg-white shadow-lg shadow-primary-500/20" 
+                !useLightText
+                  ? "bg-white shadow-lg shadow-primary-500/20"
                   : "bg-white/20 backdrop-blur-sm"
               )}>
                 <Image
@@ -275,7 +276,7 @@ export default function Header() {
             <div className="hidden lg:flex items-center gap-1">
               {navigation.main.map((item) => {
                 const isHashLink = item.href.includes('#');
-                
+
                 if (isHashLink) {
                   return (
                     <button
@@ -283,8 +284,8 @@ export default function Header() {
                       onClick={() => handleNavClick(item.href)}
                       className={cn(
                         "px-4 py-2 rounded-xl font-medium transition-all duration-300 cursor-pointer",
-                        !useLightText 
-                          ? "text-gray-700 hover:text-primary-600 hover:bg-primary-50" 
+                        !useLightText
+                          ? "text-gray-700 hover:text-primary-600 hover:bg-primary-50"
                           : "text-white/90 hover:text-white hover:bg-white/10"
                       )}
                     >
@@ -292,15 +293,15 @@ export default function Header() {
                     </button>
                   );
                 }
-                
+
                 return (
                   <Link
                     key={item.name}
                     href={item.href}
                     className={cn(
                       "px-4 py-2 rounded-xl font-medium transition-all duration-300",
-                      !useLightText 
-                        ? "text-gray-700 hover:text-primary-600 hover:bg-primary-50" 
+                      !useLightText
+                        ? "text-gray-700 hover:text-primary-600 hover:bg-primary-50"
                         : "text-white/90 hover:text-white hover:bg-white/10"
                     )}
                   >
@@ -312,12 +313,23 @@ export default function Header() {
               {/* Products Dropdown */}
               <div className="relative">
                 <button
+                  id="sections-menu-button"
+                  aria-expanded={isProductsOpen}
+                  aria-controls="sections-menu"
+                  aria-haspopup="true"
                   onMouseEnter={() => setIsProductsOpen(true)}
                   onMouseLeave={() => setIsProductsOpen(false)}
+                  onFocus={() => setIsProductsOpen(true)}
+                  onBlur={(e) => {
+                    // Keep menu open if focus moves within the menu
+                    if (!e.currentTarget.parentElement?.contains(e.relatedTarget as Node)) {
+                      setIsProductsOpen(false);
+                    }
+                  }}
                   className={cn(
-                    "flex items-center gap-1.5 px-4 py-2 rounded-xl font-medium transition-all duration-300",
-                    !useLightText 
-                      ? "text-gray-700 hover:text-primary-600 hover:bg-primary-50" 
+                    "flex items-center gap-1.5 px-4 py-2 rounded-xl font-medium transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2",
+                    !useLightText
+                      ? "text-gray-700 hover:text-primary-600 hover:bg-primary-50"
                       : "text-white/90 hover:text-white hover:bg-white/10"
                   )}
                 >
@@ -325,7 +337,7 @@ export default function Header() {
                   <ChevronDown className={cn(
                     "w-4 h-4 transition-transform duration-300",
                     isProductsOpen && "rotate-180"
-                  )} />
+                  )} aria-hidden="true" />
                 </button>
 
                 <AnimatePresence>
@@ -337,6 +349,9 @@ export default function Header() {
                       transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                       onMouseEnter={() => setIsProductsOpen(true)}
                       onMouseLeave={() => setIsProductsOpen(false)}
+                      id="sections-menu"
+                      role="menu"
+                      aria-labelledby="sections-menu-button"
                       className="absolute top-full right-0 mt-2 w-72 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden"
                     >
                       <div className="p-3">
@@ -352,9 +367,10 @@ export default function Header() {
                               >
                                 <Link
                                   href={`/sections/${section.slug}`}
-                                  className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 hover:bg-gradient-to-l hover:from-primary-50 hover:to-transparent hover:text-primary-700 transition-all duration-200 group"
+                                  role="menuitem"
+                                  className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 hover:bg-gradient-to-l hover:from-primary-50 hover:to-transparent hover:text-primary-700 transition-all duration-200 group focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500"
                                 >
-                                  <div className="w-10 h-10 rounded-xl bg-primary-100 flex items-center justify-center group-hover:bg-primary-200 transition-colors">
+                                  <div className="w-10 h-10 rounded-xl bg-primary-100 flex items-center justify-center group-hover:bg-primary-200 transition-colors" aria-hidden="true">
                                     <IconComponent className="w-5 h-5 text-primary-600" />
                                   </div>
                                   <span className="font-medium">{section.nameAr}</span>
@@ -369,7 +385,7 @@ export default function Header() {
                           </div>
                         )}
                       </div>
-                      
+
                       {/* Dropdown footer */}
                       <div className="p-3 bg-gray-50 border-t border-gray-100">
                         <button
@@ -393,8 +409,8 @@ export default function Header() {
                 onClick={() => handleNavClick('/#programs')}
                 className={cn(
                   "font-medium rounded-xl transition-all duration-300 cursor-pointer",
-                  !useLightText 
-                    ? "text-gray-700 hover:text-primary-600 hover:bg-primary-50" 
+                  !useLightText
+                    ? "text-gray-700 hover:text-primary-600 hover:bg-primary-50"
                     : "text-white hover:text-white hover:bg-white/20"
                 )}
               >
@@ -419,8 +435,8 @@ export default function Header() {
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className={cn(
                 "lg:hidden p-2.5 rounded-xl transition-all duration-300",
-                !useLightText 
-                  ? "text-gray-700 hover:bg-gray-100" 
+                !useLightText
+                  ? "text-gray-700 hover:bg-gray-100"
                   : "text-white hover:bg-white/20"
               )}
               aria-label={isMobileMenuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
@@ -447,7 +463,7 @@ export default function Header() {
               <div className="container-clinical py-6 space-y-2">
                 {navigation.main.map((item, index) => {
                   const isHashLink = item.href.includes('#');
-                  
+
                   return (
                     <motion.div
                       key={item.name}
@@ -512,7 +528,7 @@ export default function Header() {
                     </div>
                   </motion.div>
                 )}
-                
+
                 {/* Mobile CTA */}
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}

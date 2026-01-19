@@ -53,7 +53,7 @@ export default function Footer() {
   };
 
   return (
-    <footer ref={ref} className="relative overflow-hidden">
+    <footer ref={ref} role="contentinfo" className="relative overflow-hidden">
       {/* Rich Gradient Background */}
       <div className="absolute inset-0 bg-gradient-to-b from-gray-900 via-[#0a1628] to-[#050d18]" />
 

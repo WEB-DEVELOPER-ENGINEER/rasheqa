@@ -16,53 +16,56 @@ export default function FunnelHero({ funnel, product, onCtaClick }: FunnelHeroPr
   const containerRef = useRef<HTMLDivElement>(null);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
-  
+
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ['start start', 'end start'],
   });
-  
+
   const y = useTransform(scrollYProgress, [0, 1], ['0%', '30%']);
   const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
-  
+
   const images = funnel.heroImages || (product.coverImageUrl ? [{ url: product.coverImageUrl, alt: product.nameAr }] : []);
   const headline = funnel.heroHeadline || product.nameAr;
   const subheadline = funnel.heroSubheadline || product.taglineAr || product.shortDescAr;
   const ctaText = funnel.heroCtaText || 'اطلب الآن';
-  
+
   // Auto-advance carousel
   useEffect(() => {
     if (!isAutoPlaying || images.length <= 1) return;
-    
+
     const interval = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % images.length);
     }, 5000);
-    
+
     return () => clearInterval(interval);
   }, [isAutoPlaying, images.length]);
-  
+
   const nextSlide = useCallback(() => {
     setCurrentSlide((prev) => (prev + 1) % images.length);
   }, [images.length]);
-  
+
   const prevSlide = useCallback(() => {
     setCurrentSlide((prev) => (prev - 1 + images.length) % images.length);
   }, [images.length]);
-  
+
   const hasDiscount = product.compareAtPrice && product.compareAtPrice > product.priceAmount;
-  const discountPercent = hasDiscount 
-    ? Math.round((1 - product.priceAmount / product.compareAtPrice!) * 100) 
+  const discountPercent = hasDiscount
+    ? Math.round((1 - product.priceAmount / product.compareAtPrice!) * 100)
     : 0;
 
   return (
-    <section 
+    <section
       ref={containerRef}
+      aria-label={headline}
       className="relative min-h-[100svh] flex items-center overflow-hidden"
     >
-      {/* Background */}
-      <motion.div 
+      {/* Background - decorative */}
+      <motion.div
         style={{ y }}
         className="absolute inset-0 z-0"
+        aria-hidden="true"
+        role="presentation"
       >
         {funnel.heroBgType === 'image' && funnel.heroBgValue ? (
           <Image
@@ -84,16 +87,16 @@ export default function FunnelHero({ funnel, product, onCtaClick }: FunnelHeroPr
         ) : (
           <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900" />
         )}
-        
+
         {/* Overlay for text readability */}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/60" />
-        
+
         {/* Animated gradient orbs */}
         <div className="absolute top-1/4 -left-20 w-96 h-96 bg-primary-500/20 rounded-full blur-3xl animate-pulse-slow" />
         <div className="absolute bottom-1/4 -right-20 w-96 h-96 bg-secondary-500/20 rounded-full blur-3xl animate-pulse-slow animation-delay-2000" />
       </motion.div>
-      
-      <motion.div 
+
+      <motion.div
         style={{ opacity }}
         className="container-clinical relative z-10 py-20 lg:py-32"
       >
@@ -117,7 +120,7 @@ export default function FunnelHero({ funnel, product, onCtaClick }: FunnelHeroPr
                 <span>خصم {discountPercent}%</span>
               </motion.div>
             )}
-            
+
             {/* Headline */}
             <motion.h1
               initial={{ opacity: 0, y: 30 }}
@@ -127,7 +130,7 @@ export default function FunnelHero({ funnel, product, onCtaClick }: FunnelHeroPr
             >
               {headline}
             </motion.h1>
-            
+
             {/* Subheadline */}
             <motion.p
               initial={{ opacity: 0, y: 30 }}
@@ -137,7 +140,7 @@ export default function FunnelHero({ funnel, product, onCtaClick }: FunnelHeroPr
             >
               {subheadline}
             </motion.p>
-            
+
             {/* Price */}
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -155,7 +158,7 @@ export default function FunnelHero({ funnel, product, onCtaClick }: FunnelHeroPr
                 </span>
               )}
             </motion.div>
-            
+
             {/* CTA Button */}
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -168,14 +171,14 @@ export default function FunnelHero({ funnel, product, onCtaClick }: FunnelHeroPr
               >
                 <ShoppingCart className="w-6 h-6 transition-transform group-hover:-translate-x-1" />
                 <span>{ctaText}</span>
-                
+
                 {/* Shine effect */}
                 <div className="absolute inset-0 rounded-2xl overflow-hidden">
                   <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
                 </div>
               </button>
             </motion.div>
-            
+
             {/* Trust indicators */}
             <motion.div
               initial={{ opacity: 0 }}
@@ -197,7 +200,7 @@ export default function FunnelHero({ funnel, product, onCtaClick }: FunnelHeroPr
               </div>
             </motion.div>
           </motion.div>
-          
+
           {/* Image Carousel */}
           <motion.div
             initial={{ opacity: 0, x: -50 }}
@@ -229,11 +232,11 @@ export default function FunnelHero({ funnel, product, onCtaClick }: FunnelHeroPr
                     </motion.div>
                   )}
                 </AnimatePresence>
-                
+
                 {/* Gradient overlay */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
               </div>
-              
+
               {/* Carousel controls */}
               {images.length > 1 && (
                 <>
@@ -252,23 +255,22 @@ export default function FunnelHero({ funnel, product, onCtaClick }: FunnelHeroPr
                   >
                     <ChevronRight className="w-6 h-6" />
                   </button>
-                  
+
                   {/* Dots */}
                   <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-2">
                     {images.map((_, idx) => (
                       <button
                         key={idx}
                         onClick={() => setCurrentSlide(idx)}
-                        className={`w-2 h-2 rounded-full transition-all ${
-                          idx === currentSlide 
-                            ? 'w-8 bg-primary-500' 
+                        className={`w-2 h-2 rounded-full transition-all ${idx === currentSlide
+                            ? 'w-8 bg-primary-500'
                             : 'bg-white/30 hover:bg-white/50'
-                        }`}
+                          }`}
                         aria-label={`Go to slide ${idx + 1}`}
                       />
                     ))}
                   </div>
-                  
+
                   {/* Play/Pause button */}
                   <button
                     onClick={() => setIsAutoPlaying(!isAutoPlaying)}
@@ -279,7 +281,7 @@ export default function FunnelHero({ funnel, product, onCtaClick }: FunnelHeroPr
                   </button>
                 </>
               )}
-              
+
               {/* Decorative elements */}
               <div className="absolute -top-4 -right-4 w-24 h-24 bg-gradient-to-br from-primary-500/30 to-primary-600/30 rounded-full blur-2xl" />
               <div className="absolute -bottom-4 -left-4 w-32 h-32 bg-gradient-to-br from-secondary-500/30 to-secondary-600/30 rounded-full blur-2xl" />
@@ -287,7 +289,7 @@ export default function FunnelHero({ funnel, product, onCtaClick }: FunnelHeroPr
           </motion.div>
         </div>
       </motion.div>
-      
+
       {/* Scroll indicator */}
       <motion.div
         initial={{ opacity: 0, y: -20 }}
