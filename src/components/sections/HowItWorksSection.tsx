@@ -1,8 +1,8 @@
 'use client';
 
-import { useRef, useCallback, memo } from 'react';
-import { motion, useInView } from 'framer-motion';
+import { useCallback, memo } from 'react';
 import { Search, CreditCard, Download, Rocket, ArrowLeft, CheckCircle } from 'lucide-react';
+import { useOptimizedInView } from '@/hooks/useOptimizedInView';
 
 const steps = [
   {
@@ -47,7 +47,7 @@ const steps = [
   },
 ];
 
-// Memoized step card for desktop
+// Memoized step card for desktop - CSS animations only
 const DesktopStepCard = memo(function DesktopStepCard({
   step,
   index,
@@ -57,19 +57,25 @@ const DesktopStepCard = memo(function DesktopStepCard({
   index: number;
   isInView: boolean;
 }) {
+  const animationDelay = Math.min(200 + index * 100, 500);
+  const dotDelay = Math.min(300 + index * 100, 600);
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      animate={isInView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.4, delay: Math.min(0.2 + index * 0.1, 0.5) }}
-      className="relative text-center group"
+    <div
+      className="relative text-center group transition-all duration-400 ease-out"
+      style={{
+        opacity: isInView ? 1 : 0,
+        transform: isInView ? 'translateY(0)' : 'translateY(30px)',
+        transitionDelay: `${animationDelay}ms`,
+      }}
     >
       {/* Step dot on timeline */}
-      <motion.div
-        initial={{ scale: 0 }}
-        animate={isInView ? { scale: 1 } : {}}
-        transition={{ duration: 0.3, delay: Math.min(0.3 + index * 0.1, 0.6) }}
-        className={`absolute top-[5.5rem] left-1/2 -translate-x-1/2 w-4 h-4 ${step.dotColor} rounded-full ring-4 ring-white shadow-lg z-10`}
+      <div
+        className={`absolute top-[5.5rem] left-1/2 -translate-x-1/2 w-4 h-4 ${step.dotColor} rounded-full ring-4 ring-white shadow-lg z-10 transition-transform duration-300`}
+        style={{
+          transform: isInView ? 'translateX(-50%) scale(1)' : 'translateX(-50%) scale(0)',
+          transitionDelay: `${dotDelay}ms`,
+        }}
       />
 
       {/* Icon container */}
@@ -95,11 +101,11 @@ const DesktopStepCard = memo(function DesktopStepCard({
         <CheckCircle className="w-3.5 h-3.5" />
         {step.action}
       </span>
-    </motion.div>
+    </div>
   );
 });
 
-// Memoized step card for mobile
+// Memoized step card for mobile - CSS animations only
 const MobileStepCard = memo(function MobileStepCard({
   step,
   index,
@@ -111,12 +117,16 @@ const MobileStepCard = memo(function MobileStepCard({
   isInView: boolean;
   isLast: boolean;
 }) {
+  const animationDelay = Math.min(100 + index * 80, 400);
+
   return (
-    <motion.div
-      initial={{ opacity: 0, x: -20 }}
-      animate={isInView ? { opacity: 1, x: 0 } : {}}
-      transition={{ duration: 0.4, delay: Math.min(0.1 + index * 0.08, 0.4) }}
-      className="flex gap-4 group"
+    <div
+      className="flex gap-4 group transition-all duration-400 ease-out"
+      style={{
+        opacity: isInView ? 1 : 0,
+        transform: isInView ? 'translateX(0)' : 'translateX(-20px)',
+        transitionDelay: `${animationDelay}ms`,
+      }}
     >
       {/* Left side - icon and line */}
       <div className="flex flex-col items-center">
@@ -136,13 +146,13 @@ const MobileStepCard = memo(function MobileStepCard({
         </div>
         <p className="text-gray-600 leading-relaxed">{step.description}</p>
       </div>
-    </motion.div>
+    </div>
   );
 });
 
 export default function HowItWorksSection() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.1 });
+  // Use optimized IntersectionObserver-based hook
+  const { ref, isInView } = useOptimizedInView({ once: true, threshold: 0.1 });
 
   const scrollToSection = useCallback((sectionId: string) => {
     const element = document.getElementById(sectionId);
@@ -168,31 +178,34 @@ export default function HowItWorksSection() {
 
   return (
     <section
-      ref={ref}
+      ref={ref as React.RefObject<HTMLElement>}
       id="how-it-works"
       className="py-24 lg:py-32 bg-white relative overflow-hidden"
     >
-      {/* Background decoration - reduced for mobile performance */}
-      <div className="absolute top-1/2 right-0 w-[300px] h-[300px] bg-primary-100/20 rounded-full blur-[80px] -translate-y-1/2 pointer-events-none hidden md:block" />
-      <div className="absolute top-1/2 left-0 w-[300px] h-[300px] bg-secondary-100/20 rounded-full blur-[80px] -translate-y-1/2 pointer-events-none hidden md:block" />
+      {/* Background decoration - hidden on mobile */}
+      <div className="absolute top-1/2 right-0 w-[250px] h-[250px] bg-primary-100/15 rounded-full blur-[60px] -translate-y-1/2 pointer-events-none hidden md:block" />
+      <div className="absolute top-1/2 left-0 w-[250px] h-[250px] bg-secondary-100/15 rounded-full blur-[60px] -translate-y-1/2 pointer-events-none hidden md:block" />
 
       <div className="container-clinical relative z-10">
-        {/* Section header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5 }}
-          className="text-center max-w-3xl mx-auto mb-20"
+        {/* Section header - CSS animations */}
+        <div
+          className="text-center max-w-3xl mx-auto mb-20 transition-all duration-500 ease-out"
+          style={{
+            opacity: isInView ? 1 : 0,
+            transform: isInView ? 'translateY(0)' : 'translateY(20px)',
+          }}
         >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={isInView ? { opacity: 1, scale: 1 } : {}}
-            transition={{ duration: 0.4, delay: 0.1 }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-secondary-100 text-secondary-700 rounded-full mb-6"
+          <div
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-secondary-100 text-secondary-700 rounded-full mb-6 transition-all duration-400"
+            style={{
+              opacity: isInView ? 1 : 0,
+              transform: isInView ? 'scale(1)' : 'scale(0.95)',
+              transitionDelay: '100ms',
+            }}
           >
             <CheckCircle className="w-4 h-4" />
             <span className="font-semibold">خطوات بسيطة</span>
-          </motion.div>
+          </div>
 
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
             كيف تحصل على{' '}
@@ -204,17 +217,18 @@ export default function HowItWorksSection() {
           <p className="text-lg text-gray-600 leading-relaxed">
             احصل على برنامجك الرقمي في 4 خطوات بسيطة وابدأ رحلتك نحو حياة صحية
           </p>
-        </motion.div>
+        </div>
 
         {/* Steps - Desktop */}
         <div className="hidden lg:block relative mb-20">
-          {/* Progress line */}
+          {/* Progress line - CSS animation */}
           <div className="absolute top-24 left-[10%] right-[10%] h-1 bg-gray-100 rounded-full">
-            <motion.div
-              initial={{ width: '0%' }}
-              animate={isInView ? { width: '100%' } : {}}
-              transition={{ duration: 1, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="h-full bg-gradient-to-l from-primary-500 to-secondary-500 rounded-full"
+            <div
+              className="h-full bg-gradient-to-l from-primary-500 to-secondary-500 rounded-full transition-all duration-1000 ease-out"
+              style={{
+                width: isInView ? '100%' : '0%',
+                transitionDelay: '300ms',
+              }}
             />
           </div>
 
@@ -243,12 +257,14 @@ export default function HowItWorksSection() {
           ))}
         </div>
 
-        {/* CTA */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5, delay: 0.5 }}
-          className="text-center"
+        {/* CTA - CSS animation */}
+        <div
+          className="text-center transition-all duration-500 ease-out"
+          style={{
+            opacity: isInView ? 1 : 0,
+            transform: isInView ? 'translateY(0)' : 'translateY(20px)',
+            transitionDelay: '500ms',
+          }}
         >
           <button
             onClick={() => scrollToSection('programs')}
@@ -261,7 +277,7 @@ export default function HowItWorksSection() {
           <p className="mt-6 text-gray-500 text-sm">
             انضم لأكثر من <span className="font-bold text-primary-600">10,000+</span> عميل حققوا أهدافهم
           </p>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

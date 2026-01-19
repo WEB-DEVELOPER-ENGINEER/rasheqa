@@ -141,7 +141,7 @@ export default function HeroSection() {
       className="relative min-h-[100dvh] flex flex-col justify-center overflow-hidden"
     >
       {/* Premium gradient background - CSS only, no JS */}
-      <div className="absolute inset-0 bg-gradient-to-br from-secondary-800 via-secondary-700 to-primary-700" />
+      <div className="absolute inset-0 bg-gradient-to-br from-secondary-800 via-secondary-700 to-primary-700 hero-bg" />
 
       {/* Ambient glow effects - will-change for GPU acceleration */}
       <div

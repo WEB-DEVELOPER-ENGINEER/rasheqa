@@ -1,8 +1,8 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { Sparkles, ArrowLeft, type LucideIcon } from 'lucide-react';
+import { cn } from '@/lib/cn';
 
 interface Section {
     id: string;
@@ -19,6 +19,10 @@ interface SectionsDropdownProps {
     getIcon: (iconName: string | null) => LucideIcon;
 }
 
+/**
+ * SectionsDropdown - Optimized with CSS transitions instead of framer-motion.
+ * Uses visibility and opacity for better performance and accessibility.
+ */
 export default function SectionsDropdown({
     isOpen,
     sections,
@@ -26,31 +30,32 @@ export default function SectionsDropdown({
     setIsProductsOpen,
     getIcon,
 }: SectionsDropdownProps) {
-    if (!isOpen) return null;
-
     return (
-        <motion.div
-            initial={{ opacity: 0, y: 10, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.95 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        <div
             onMouseEnter={() => setIsProductsOpen(true)}
             onMouseLeave={() => setIsProductsOpen(false)}
             id="sections-menu"
             role="menu"
             aria-labelledby="sections-menu-button"
-            className="absolute top-full right-0 mt-2 w-72 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden"
+            className={cn(
+                "absolute top-full right-0 mt-2 w-72 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden transition-all duration-200 ease-out origin-top-right z-50",
+                isOpen
+                    ? "opacity-100 translate-y-0 scale-100 visible"
+                    : "opacity-0 translate-y-2 scale-95 invisible pointer-events-none"
+            )}
         >
             <div className="p-3">
                 {sections.length > 0 ? (
                     sections.map((section, index) => {
                         const IconComponent = getIcon(section.iconName);
                         return (
-                            <motion.div
+                            <div
                                 key={section.id}
-                                initial={{ opacity: 0, x: -10 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={{ delay: index * 0.05 }}
+                                className={cn(
+                                    "transition-all duration-200 ease-out",
+                                    isOpen ? "translate-x-0 opacity-100" : "translate-x-2 opacity-0"
+                                )}
+                                style={{ transitionDelay: `${index * 30}ms` }}
                             >
                                 <Link
                                     href={`/sections/${section.slug}`}
@@ -62,7 +67,7 @@ export default function SectionsDropdown({
                                     </div>
                                     <span className="font-medium">{section.nameAr}</span>
                                 </Link>
-                            </motion.div>
+                            </div>
                         );
                     })
                 ) : (
@@ -83,6 +88,6 @@ export default function SectionsDropdown({
                     <ArrowLeft className="w-4 h-4" />
                 </button>
             </div>
-        </motion.div>
+        </div>
     );
 }

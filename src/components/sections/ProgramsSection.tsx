@@ -3,7 +3,6 @@
 import { useRef, useState, memo, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion, useInView, AnimatePresence } from 'framer-motion';
 import {
   ArrowLeft,
   Star,
@@ -24,6 +23,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Product } from '@/types';
 import { formatPriceNumber } from '@/lib/utils';
+import { useOptimizedInView } from '@/hooks/useOptimizedInView';
 
 interface ProgramsSectionProps {
   products: Product[];
@@ -32,63 +32,69 @@ interface ProgramsSectionProps {
 // Memoized expandable content to prevent re-renders
 const ExpandableContent = memo(function ExpandableContent({
   whatIsInside,
-  whoIsItFor
+  whoIsItFor,
+  isExpanded
 }: {
   whatIsInside: string[];
   whoIsItFor: string;
+  isExpanded: boolean;
 }) {
   return (
-    <motion.div
-      initial={{ height: 0, opacity: 0 }}
-      animate={{ height: 'auto', opacity: 1 }}
-      exit={{ height: 0, opacity: 0 }}
-      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-      className="overflow-hidden"
+    <div
+      className="grid transition-all duration-300 ease-out"
+      style={{
+        gridTemplateRows: isExpanded ? '1fr' : '0fr',
+        opacity: isExpanded ? 1 : 0
+      }}
     >
-      <div className="pt-2 pb-4 space-y-4">
-        {whatIsInside.length > 0 && (
-          <div className="bg-gray-50 rounded-xl p-4">
-            <h4 className="text-sm font-bold text-gray-900 mb-3 flex items-center gap-2">
-              <BookOpen className="w-4 h-4 text-secondary-500" />
-              محتويات البرنامج
-            </h4>
-            <ul className="space-y-2">
-              {whatIsInside.map((item, i) => (
-                <li key={i} className="flex items-start gap-2 text-sm text-gray-600">
-                  <CheckCircle className="w-4 h-4 text-primary-500 mt-0.5 flex-shrink-0" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {whoIsItFor && (
-          <div className="bg-secondary-50/50 rounded-xl p-4">
-            <h4 className="text-sm font-bold text-gray-900 mb-3 flex items-center gap-2">
-              <Users className="w-4 h-4 text-secondary-500" />
-              مناسب لـ
-            </h4>
-            <div className="flex items-start gap-2 text-sm text-gray-600">
-              <Award className="w-4 h-4 text-secondary-500 mt-0.5 flex-shrink-0" />
-              <span>{whoIsItFor}</span>
+      <div className="overflow-hidden">
+        <div className="pt-2 pb-4 space-y-4">
+          {whatIsInside.length > 0 && (
+            <div className="bg-gray-50 rounded-xl p-4">
+              <h4 className="text-sm font-bold text-gray-900 mb-3 flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-secondary-500" />
+                محتويات البرنامج
+              </h4>
+              <ul className="space-y-2">
+                {whatIsInside.map((item, i) => (
+                  <li key={i} className="flex items-start gap-2 text-sm text-gray-600">
+                    <CheckCircle className="w-4 h-4 text-primary-500 mt-0.5 flex-shrink-0" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
-        )}
+          )}
+
+          {whoIsItFor && (
+            <div className="bg-secondary-50/50 rounded-xl p-4">
+              <h4 className="text-sm font-bold text-gray-900 mb-3 flex items-center gap-2">
+                <Users className="w-4 h-4 text-secondary-500" />
+                مناسب لـ
+              </h4>
+              <div className="flex items-start gap-2 text-sm text-gray-600">
+                <Award className="w-4 h-4 text-secondary-500 mt-0.5 flex-shrink-0" />
+                <span>{whoIsItFor}</span>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
-    </motion.div>
+    </div>
   );
 });
 
-// Memoized Program card with expandable content
+// Memoized Program card - uses CSS animations only
 const ProgramCard = memo(function ProgramCard({
   product,
   index,
-  isFirst
+  isFirst,
+  isInView
 }: {
   product: Product;
   index: number;
   isFirst: boolean;
+  isInView: boolean;
 }) {
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -104,18 +110,23 @@ const ProgramCard = memo(function ProgramCard({
     setIsExpanded(prev => !prev);
   }, []);
 
+  // CSS-only animation - no framer-motion
+  const animationDelay = Math.min(index * 80, 240);
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-100px" }}
-      transition={{ duration: 0.4, delay: Math.min(index * 0.08, 0.24) }}
+    <div
+      className="transition-all duration-500 ease-out"
+      style={{
+        opacity: isInView ? 1 : 0,
+        transform: isInView ? 'translateY(0)' : 'translateY(30px)',
+        transitionDelay: `${animationDelay}ms`,
+      }}
     >
       <Card className="h-full overflow-hidden group relative bg-white hover:shadow-xl transition-shadow duration-300 border-gray-100 hover:border-primary-200">
-        {/* Gradient overlay on hover - simplified */}
+        {/* Gradient overlay on hover */}
         <div className="absolute inset-0 bg-gradient-to-br from-primary-500/5 to-secondary-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
-        {/* Image - lazy loaded for below-fold */}
+        {/* Image */}
         <div className="relative aspect-[4/3] bg-gradient-to-br from-primary-50 to-secondary-50 overflow-hidden">
           {product.coverImageUrl ? (
             <Image
@@ -123,7 +134,7 @@ const ProgramCard = memo(function ProgramCard({
               alt={product.nameAr}
               fill
               className="object-cover transition-transform duration-500 group-hover:scale-105"
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              sizes="(max-width: 768px) 100vw, (max-width: 1024px) 340px, 362px"
               loading={isFirst ? "eager" : "lazy"}
               priority={isFirst}
             />
@@ -203,11 +214,11 @@ const ProgramCard = memo(function ProgramCard({
               <ChevronDown className={`w-5 h-5 text-primary-500 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} />
             </button>
 
-            <AnimatePresence>
-              {isExpanded && (
-                <ExpandableContent whatIsInside={whatIsInside} whoIsItFor={whoIsItFor} />
-              )}
-            </AnimatePresence>
+            <ExpandableContent
+              whatIsInside={whatIsInside}
+              whoIsItFor={whoIsItFor}
+              isExpanded={isExpanded}
+            />
           </div>
         </CardContent>
 
@@ -236,28 +247,31 @@ const ProgramCard = memo(function ProgramCard({
           </Button>
         </CardFooter>
       </Card>
-    </motion.div>
+    </div>
   );
 });
 
-// Memoized section header
+// Memoized section header - CSS animations only
 const SectionHeader = memo(function SectionHeader({ isInView }: { isInView: boolean }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={isInView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className="text-center mb-16"
+    <div
+      className="text-center mb-16 transition-all duration-500 ease-out"
+      style={{
+        opacity: isInView ? 1 : 0,
+        transform: isInView ? 'translateY(0)' : 'translateY(20px)',
+      }}
     >
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={isInView ? { opacity: 1, scale: 1 } : {}}
-        transition={{ duration: 0.4, delay: 0.1 }}
-        className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-100 text-primary-700 rounded-full mb-6"
+      <div
+        className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-100 text-primary-700 rounded-full mb-6 transition-all duration-400"
+        style={{
+          opacity: isInView ? 1 : 0,
+          transform: isInView ? 'scale(1)' : 'scale(0.95)',
+          transitionDelay: '100ms',
+        }}
       >
         <BookOpen className="w-4 h-4" />
         <span className="font-semibold">برامجنا الرقمية</span>
-      </motion.div>
+      </div>
 
       <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
         اختر البرنامج الذي{' '}
@@ -271,11 +285,13 @@ const SectionHeader = memo(function SectionHeader({ isInView }: { isInView: bool
         انقر على &quot;ماذا ستحصل عليه&quot; لاستكشاف محتوى كل برنامج.
       </p>
 
-      <motion.div
-        initial={{ opacity: 0, y: 15 }}
-        animate={isInView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.4, delay: 0.2 }}
-        className="flex flex-wrap justify-center gap-6 mt-8"
+      <div
+        className="flex flex-wrap justify-center gap-6 mt-8 transition-all duration-400"
+        style={{
+          opacity: isInView ? 1 : 0,
+          transform: isInView ? 'translateY(0)' : 'translateY(15px)',
+          transitionDelay: '200ms',
+        }}
       >
         {[
           { icon: Download, text: 'وصول فوري' },
@@ -286,22 +302,22 @@ const SectionHeader = memo(function SectionHeader({ isInView }: { isInView: bool
             <span className="font-medium">{item.text}</span>
           </div>
         ))}
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 });
 
 export default function ProgramsSection({ products }: ProgramsSectionProps) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.1 });
+  // Use optimized IntersectionObserver-based hook instead of framer-motion
+  const { ref, isInView } = useOptimizedInView({ once: true, threshold: 0.1 });
 
   return (
     <section
-      ref={ref}
+      ref={ref as React.RefObject<HTMLElement>}
       id="programs"
       className="py-24 lg:py-32 relative overflow-hidden bg-gradient-to-b from-white via-primary-50/30 to-white"
     >
-      {/* Decorative elements - simplified for performance */}
+      {/* Decorative elements - simplified */}
       <div className="absolute top-0 left-0 w-96 h-96 bg-primary-200/20 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2 pointer-events-none" />
       <div className="absolute bottom-0 right-0 w-96 h-96 bg-secondary-200/20 rounded-full blur-3xl translate-x-1/2 translate-y-1/2 pointer-events-none" />
 
@@ -317,14 +333,14 @@ export default function ProgramsSection({ products }: ProgramsSectionProps) {
                 product={product}
                 index={index}
                 isFirst={index === 0}
+                isInView={isInView}
               />
             ))}
           </div>
         ) : (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={isInView ? { opacity: 1 } : {}}
-            className="text-center py-16 bg-white rounded-3xl shadow-sm border border-gray-100"
+          <div
+            className="text-center py-16 bg-white rounded-3xl shadow-sm border border-gray-100 transition-opacity duration-500"
+            style={{ opacity: isInView ? 1 : 0 }}
           >
             <BookOpen className="w-16 h-16 text-gray-300 mx-auto mb-4" />
             <h3 className="text-xl font-semibold text-gray-700 mb-2">
@@ -333,7 +349,7 @@ export default function ProgramsSection({ products }: ProgramsSectionProps) {
             <p className="text-gray-500 max-w-md mx-auto">
               نعمل على إعداد برامج رقمية متخصصة. سجل بريدك الإلكتروني ليصلك إشعار عند الإطلاق.
             </p>
-          </motion.div>
+          </div>
         )}
       </div>
     </section>

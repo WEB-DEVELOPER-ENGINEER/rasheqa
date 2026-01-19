@@ -1,15 +1,14 @@
 'use client';
 
-import { useRef, memo, useCallback } from 'react';
+import { memo, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion, useInView } from 'framer-motion';
 import {
   Mail,
   ArrowUp,
-  Sparkles,
-  Phone
+  Sparkles
 } from 'lucide-react';
+import { useOptimizedInView } from '@/hooks/useOptimizedInView';
 
 const Tiktok = ({ className }: { className?: string }) => (
   <svg
@@ -42,7 +41,7 @@ const socialLinks = [
   { name: 'تيك توك', icon: Tiktok, href: 'https://www.tiktok.com/@rasheqa1', color: 'hover:bg-black' },
 ];
 
-// Memoized link list to prevent re-renders
+// Memoized link list
 const FooterLinkList = memo(function FooterLinkList({
   links,
   hoverColor
@@ -136,27 +135,27 @@ const BrandSection = memo(function BrandSection() {
 });
 
 export default function Footer() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.1 });
+  // Use optimized IntersectionObserver-based hook
+  const { ref, isInView } = useOptimizedInView({ once: true, threshold: 0.1 });
 
   const scrollToTop = useCallback(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   return (
-    <footer ref={ref} role="contentinfo" className="relative overflow-hidden">
+    <footer ref={ref as React.RefObject<HTMLElement>} role="contentinfo" className="relative overflow-hidden">
       {/* Rich Gradient Background */}
       <div className="absolute inset-0 bg-gradient-to-b from-gray-900 via-[#0a1628] to-[#050d18]" />
 
-      {/* Decorative Pattern Overlay - simplified for performance */}
+      {/* Decorative Pattern Overlay */}
       <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{
         backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
       }} />
 
-      {/* Ambient Glow Effects - reduced for mobile performance */}
+      {/* Ambient Glow - reduced and hidden on mobile */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden hidden md:block">
-        <div className="absolute -top-40 -left-40 w-[500px] h-[500px] bg-primary-500/10 rounded-full blur-[100px]" />
-        <div className="absolute -bottom-40 -right-40 w-[400px] h-[400px] bg-secondary-500/10 rounded-full blur-[100px]" />
+        <div className="absolute -top-40 -left-40 w-[400px] h-[400px] bg-primary-500/8 rounded-full blur-[80px]" />
+        <div className="absolute -bottom-40 -right-40 w-[300px] h-[300px] bg-secondary-500/8 rounded-full blur-[80px]" />
       </div>
 
       {/* Elegant Top Border */}
@@ -164,14 +163,12 @@ export default function Footer() {
         <div className="h-px bg-gradient-to-r from-transparent via-primary-400/50 to-transparent" />
       </div>
 
-      {/* Premium Divider with Icon */}
+      {/* Premium Divider - CSS animation */}
       <div className="relative">
         <div className="container-clinical">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={isInView ? { opacity: 1 } : {}}
-            transition={{ duration: 0.5 }}
-            className="flex items-center justify-center py-12"
+          <div
+            className="flex items-center justify-center py-12 transition-opacity duration-500"
+            style={{ opacity: isInView ? 1 : 0 }}
           >
             <div className="flex-1 h-px bg-gradient-to-r from-transparent via-gray-700 to-gray-700" />
             <div className="mx-6 flex items-center gap-3">
@@ -180,29 +177,34 @@ export default function Footer() {
               <Sparkles className="w-5 h-5 text-primary-400" />
             </div>
             <div className="flex-1 h-px bg-gradient-to-l from-transparent via-gray-700 to-gray-700" />
-          </motion.div>
+          </div>
         </div>
       </div>
 
       {/* Main Footer Content */}
       <div className="relative container-clinical pb-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-8">
-          {/* Brand Column */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5 }}
+          {/* Brand Column - CSS animation */}
+          <div
+            className="transition-all duration-500 ease-out"
+            style={{
+              opacity: isInView ? 1 : 0,
+              transform: isInView ? 'translateY(0)' : 'translateY(20px)',
+            }}
           >
             <BrandSection />
-          </motion.div>
+          </div>
 
           {/* Navigation Columns */}
           <div className="lg:col-span-7 grid grid-cols-2 md:grid-cols-3 gap-8 lg:gap-12">
-            {/* Products */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.5, delay: 0.1 }}
+            {/* Products - CSS animation */}
+            <div
+              className="transition-all duration-500 ease-out"
+              style={{
+                opacity: isInView ? 1 : 0,
+                transform: isInView ? 'translateY(0)' : 'translateY(20px)',
+                transitionDelay: '100ms',
+              }}
             >
               <div className="flex items-center gap-2 mb-6">
                 <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500/20 to-primary-600/30 flex items-center justify-center">
@@ -211,14 +213,16 @@ export default function Footer() {
                 <h4 className="!text-white font-bold text-lg">البرامج</h4>
               </div>
               <FooterLinkList links={footerLinks.products} hoverColor="hover:text-primary-400" />
-            </motion.div>
+            </div>
 
-            {/* Legal */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.5, delay: 0.15 }}
-              className="col-span-2 md:col-span-1"
+            {/* Legal - CSS animation */}
+            <div
+              className="col-span-2 md:col-span-1 transition-all duration-500 ease-out"
+              style={{
+                opacity: isInView ? 1 : 0,
+                transform: isInView ? 'translateY(0)' : 'translateY(20px)',
+                transitionDelay: '150ms',
+              }}
             >
               <div className="flex items-center gap-2 mb-6">
                 <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500/20 to-amber-600/30 flex items-center justify-center">
@@ -229,7 +233,7 @@ export default function Footer() {
                 <h4 className="!text-white font-bold text-lg">قانوني</h4>
               </div>
               <FooterLinkList links={footerLinks.legal} hoverColor="hover:text-amber-400" />
-            </motion.div>
+            </div>
           </div>
         </div>
       </div>
@@ -242,31 +246,33 @@ export default function Footer() {
 
         <div className="container-clinical py-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={isInView ? { opacity: 1 } : {}}
-              transition={{ duration: 0.4, delay: 0.2 }}
-              className="flex items-center gap-3"
+            <div
+              className="flex items-center gap-3 transition-opacity duration-400"
+              style={{
+                opacity: isInView ? 1 : 0,
+                transitionDelay: '200ms',
+              }}
             >
               <div className="w-2 h-2 rounded-full bg-gradient-to-r from-primary-400 to-secondary-400" />
               <p className="text-gray-500 text-sm">
                 © {new Date().getFullYear()} <span className="text-gray-400">رشيقة</span>. جميع الحقوق محفوظة.
               </p>
-            </motion.div>
+            </div>
 
-            <motion.button
-              initial={{ opacity: 0 }}
-              animate={isInView ? { opacity: 1 } : {}}
-              transition={{ duration: 0.4, delay: 0.25 }}
+            <button
               onClick={scrollToTop}
               className="flex items-center gap-3 text-sm text-gray-500 hover:text-white transition-colors duration-200 group"
+              style={{
+                opacity: isInView ? 1 : 0,
+                transitionDelay: '250ms',
+              }}
               aria-label="العودة للأعلى"
             >
               <span className="group-hover:text-primary-400 transition-colors duration-200">العودة للأعلى</span>
               <div className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-white/10 to-white/5 border border-white/10 flex items-center justify-center group-hover:border-primary-500/50 group-hover:from-primary-500/20 group-hover:to-primary-500/10 transition-colors duration-200 group-hover:scale-110">
                 <ArrowUp className="w-4 h-4 group-hover:text-primary-400 transition-colors duration-200" />
               </div>
-            </motion.button>
+            </button>
           </div>
         </div>
       </div>
