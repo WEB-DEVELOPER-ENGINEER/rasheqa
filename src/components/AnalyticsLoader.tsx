@@ -1,8 +1,14 @@
 "use client";
 import { useEffect, useCallback } from 'react';
 import Script from 'next/script';
-import CookieConsent from './CookieConsent';
+import dynamic from 'next/dynamic';
 import { captureUtmFromUrl } from '@/lib/utm';
+
+// Lazy load CookieConsent - not needed for initial render
+const CookieConsent = dynamic(() => import('./CookieConsent'), {
+  ssr: false,
+  loading: () => null, // No loading state needed
+});
 
 /**
  * AnalyticsLoader - Production-grade analytics initialization
@@ -204,13 +210,13 @@ export default function AnalyticsLoader() {
     <>
       {/* 
         GTM Script - loaded via Next.js Script component
-        Strategy: afterInteractive - loads after page is interactive
-        This is more performant than inline <script> tags
+        Strategy: lazyOnload - loads after page is fully loaded and idle
+        This gives priority to critical rendering resources
       */}
       {GTM_ID && (
         <Script
           id="gtm-script"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
           src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`}
         />
       )}

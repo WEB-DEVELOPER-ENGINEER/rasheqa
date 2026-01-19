@@ -72,9 +72,21 @@ export default function RootLayout({
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
         <meta name="theme-color" content="#286CAF" />
+
+        {/* 
+          Preconnect hints for external resources
+          These establish early connections to reduce latency
+        */}
+        <link rel="preconnect" href="https://www.googletagmanager.com" />
+        <link rel="preconnect" href="https://www.google-analytics.com" />
+        <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+        <link rel="dns-prefetch" href="https://www.google-analytics.com" />
+        <link rel="dns-prefetch" href="https://connect.facebook.net" />
+        <link rel="dns-prefetch" href="https://www.clarity.ms" />
+
         {/* 
           IMPORTANT: Analytics scripts are loaded via AnalyticsLoader component
-          using Next.js <Script> with proper loading strategies.
+          using Next.js <Script> with lazyOnload strategy.
           
           DO NOT add inline <script> tags here - they block rendering.
           

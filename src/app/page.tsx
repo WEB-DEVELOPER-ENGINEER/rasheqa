@@ -1,6 +1,9 @@
+import dynamic from 'next/dynamic';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import StickyActionBar from '@/components/StickyActionBar';
+
+// Dynamic import for StickyActionBar since it's not needed immediately
+const StickyActionBar = dynamic(() => import('@/components/StickyActionBar'));
 import HeroSection from '@/components/sections/HeroSection';
 import CategoriesSection from '@/components/sections/CategoriesSection';
 import DynamicCategoriesSection from '@/components/sections/DynamicCategoriesSection';
