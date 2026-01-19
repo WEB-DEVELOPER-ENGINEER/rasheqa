@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, memo, useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
@@ -29,8 +29,67 @@ interface ProgramsSectionProps {
   products: Product[];
 }
 
-// Program card with expandable content
-function ProgramCard({ product, index }: { product: Product; index: number }) {
+// Memoized expandable content to prevent re-renders
+const ExpandableContent = memo(function ExpandableContent({
+  whatIsInside,
+  whoIsItFor
+}: {
+  whatIsInside: string[];
+  whoIsItFor: string;
+}) {
+  return (
+    <motion.div
+      initial={{ height: 0, opacity: 0 }}
+      animate={{ height: 'auto', opacity: 1 }}
+      exit={{ height: 0, opacity: 0 }}
+      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+      className="overflow-hidden"
+    >
+      <div className="pt-2 pb-4 space-y-4">
+        {whatIsInside.length > 0 && (
+          <div className="bg-gray-50 rounded-xl p-4">
+            <h4 className="text-sm font-bold text-gray-900 mb-3 flex items-center gap-2">
+              <BookOpen className="w-4 h-4 text-secondary-500" />
+              محتويات البرنامج
+            </h4>
+            <ul className="space-y-2">
+              {whatIsInside.map((item, i) => (
+                <li key={i} className="flex items-start gap-2 text-sm text-gray-600">
+                  <CheckCircle className="w-4 h-4 text-primary-500 mt-0.5 flex-shrink-0" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {whoIsItFor && (
+          <div className="bg-secondary-50/50 rounded-xl p-4">
+            <h4 className="text-sm font-bold text-gray-900 mb-3 flex items-center gap-2">
+              <Users className="w-4 h-4 text-secondary-500" />
+              مناسب لـ
+            </h4>
+            <div className="flex items-start gap-2 text-sm text-gray-600">
+              <Award className="w-4 h-4 text-secondary-500 mt-0.5 flex-shrink-0" />
+              <span>{whoIsItFor}</span>
+            </div>
+          </div>
+        )}
+      </div>
+    </motion.div>
+  );
+});
+
+// Memoized Program card with expandable content
+const ProgramCard = memo(function ProgramCard({
+  product,
+  index,
+  isFirst
+}: {
+  product: Product;
+  index: number;
+  isFirst: boolean;
+}) {
   const [isExpanded, setIsExpanded] = useState(false);
 
   const hasDiscount = product.compareAtPrice && product.compareAtPrice > product.priceAmount;
@@ -38,30 +97,35 @@ function ProgramCard({ product, index }: { product: Product; index: number }) {
     ? Math.round((1 - product.priceAmount / product.compareAtPrice!) * 100)
     : 0;
 
-  // Use product data from database
   const whatIsInside = product.benefitsListAr || [];
   const whoIsItFor = product.whoItsForAr || '';
 
+  const toggleExpanded = useCallback(() => {
+    setIsExpanded(prev => !prev);
+  }, []);
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 40 }}
+      initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration: 0.6, delay: index * 0.1 }}
+      viewport={{ once: true, margin: "-100px" }}
+      transition={{ duration: 0.4, delay: Math.min(index * 0.08, 0.24) }}
     >
-      <Card className="h-full overflow-hidden group relative bg-white hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 border-gray-100 hover:border-primary-200">
-        {/* Gradient overlay on hover */}
-        <div className="absolute inset-0 bg-gradient-to-br from-primary-500/5 to-secondary-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+      <Card className="h-full overflow-hidden group relative bg-white hover:shadow-xl transition-shadow duration-300 border-gray-100 hover:border-primary-200">
+        {/* Gradient overlay on hover - simplified */}
+        <div className="absolute inset-0 bg-gradient-to-br from-primary-500/5 to-secondary-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
-        {/* Image */}
+        {/* Image - lazy loaded for below-fold */}
         <div className="relative aspect-[4/3] bg-gradient-to-br from-primary-50 to-secondary-50 overflow-hidden">
           {product.coverImageUrl ? (
             <Image
               src={product.coverImageUrl}
               alt={product.nameAr}
               fill
-              className="object-cover transition-transform duration-700 group-hover:scale-105"
-              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              loading={isFirst ? "eager" : "lazy"}
+              priority={isFirst}
             />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center">
@@ -76,7 +140,7 @@ function ProgramCard({ product, index }: { product: Product; index: number }) {
                 خصم {discountPercent}%
               </Badge>
             )}
-            {index === 0 && (
+            {isFirst && (
               <Badge variant="success" className="shadow-lg backdrop-blur-sm">
                 <Sparkles className="w-3 h-3 ml-1" />
                 الأكثر طلباً
@@ -91,9 +155,6 @@ function ProgramCard({ product, index }: { product: Product; index: number }) {
               <span className="font-bold text-gray-900">{product.averageRating.toFixed(1)}</span>
             </div>
           )}
-
-          {/* Overlay gradient */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
         </div>
 
         <CardContent className="p-6 relative">
@@ -104,7 +165,7 @@ function ProgramCard({ product, index }: { product: Product; index: number }) {
           </Badge>
 
           {/* Title */}
-          <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-primary-600 transition-colors line-clamp-2">
+          <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-primary-600 transition-colors duration-200 line-clamp-2">
             {product.nameAr}
           </h3>
 
@@ -131,62 +192,20 @@ function ProgramCard({ product, index }: { product: Product; index: number }) {
 
           {/* Expandable sections */}
           <div className="space-y-2">
-            {/* What's inside button */}
             <button
-              onClick={() => setIsExpanded(!isExpanded)}
-              className="w-full flex items-center justify-between p-3 bg-gradient-to-r from-primary-50 to-transparent rounded-xl hover:from-primary-100 transition-all duration-300 group/btn"
+              onClick={toggleExpanded}
+              className="w-full flex items-center justify-between p-3 bg-gradient-to-r from-primary-50 to-transparent rounded-xl hover:from-primary-100 transition-colors duration-200 group/btn"
             >
               <div className="flex items-center gap-2 text-primary-700 font-medium">
                 <Target className="w-4 h-4" />
                 <span>ماذا ستحصل عليه؟</span>
               </div>
-              <ChevronDown className={`w-5 h-5 text-primary-500 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`} />
+              <ChevronDown className={`w-5 h-5 text-primary-500 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} />
             </button>
 
-            {/* Expandable content */}
             <AnimatePresence>
               {isExpanded && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                  className="overflow-hidden"
-                >
-                  <div className="pt-2 pb-4 space-y-4">
-                    {/* What's inside */}
-                    {whatIsInside.length > 0 && (
-                      <div className="bg-gray-50 rounded-xl p-4">
-                        <h4 className="text-sm font-bold text-gray-900 mb-3 flex items-center gap-2">
-                          <BookOpen className="w-4 h-4 text-secondary-500" />
-                          محتويات البرنامج
-                        </h4>
-                        <ul className="space-y-2">
-                          {whatIsInside.map((item, i) => (
-                            <li key={i} className="flex items-start gap-2 text-sm text-gray-600">
-                              <CheckCircle className="w-4 h-4 text-primary-500 mt-0.5 flex-shrink-0" />
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-
-                    {/* Who is it for */}
-                    {whoIsItFor && (
-                      <div className="bg-secondary-50/50 rounded-xl p-4">
-                        <h4 className="text-sm font-bold text-gray-900 mb-3 flex items-center gap-2">
-                          <Users className="w-4 h-4 text-secondary-500" />
-                          مناسب لـ
-                        </h4>
-                        <div className="flex items-start gap-2 text-sm text-gray-600">
-                          <Award className="w-4 h-4 text-secondary-500 mt-0.5 flex-shrink-0" />
-                          <span>{whoIsItFor}</span>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </motion.div>
+                <ExpandableContent whatIsInside={whatIsInside} whoIsItFor={whoIsItFor} />
               )}
             </AnimatePresence>
           </div>
@@ -212,14 +231,65 @@ function ProgramCard({ product, index }: { product: Product; index: number }) {
           <Button size="lg" className="w-full group/cta" asChild>
             <Link href={`/products/${product.slug}`}>
               <span>اكتشف البرنامج</span>
-              <ArrowLeft className="w-5 h-5 mr-2 transition-transform group-hover/cta:-translate-x-1" />
+              <ArrowLeft className="w-5 h-5 mr-2 transition-transform duration-200 group-hover/cta:-translate-x-1" />
             </Link>
           </Button>
         </CardFooter>
       </Card>
     </motion.div>
   );
-}
+});
+
+// Memoized section header
+const SectionHeader = memo(function SectionHeader({ isInView }: { isInView: boolean }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={isInView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      className="text-center mb-16"
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={isInView ? { opacity: 1, scale: 1 } : {}}
+        transition={{ duration: 0.4, delay: 0.1 }}
+        className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-100 text-primary-700 rounded-full mb-6"
+      >
+        <BookOpen className="w-4 h-4" />
+        <span className="font-semibold">برامجنا الرقمية</span>
+      </motion.div>
+
+      <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
+        اختر البرنامج الذي{' '}
+        <span className="bg-gradient-to-l from-primary-600 to-secondary-600 bg-clip-text text-transparent">
+          يناسبك
+        </span>
+      </h2>
+
+      <p className="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
+        برامج تغذية رقمية مُعدّة بعناية من متخصصين.
+        انقر على &quot;ماذا ستحصل عليه&quot; لاستكشاف محتوى كل برنامج.
+      </p>
+
+      <motion.div
+        initial={{ opacity: 0, y: 15 }}
+        animate={isInView ? { opacity: 1, y: 0 } : {}}
+        transition={{ duration: 0.4, delay: 0.2 }}
+        className="flex flex-wrap justify-center gap-6 mt-8"
+      >
+        {[
+          { icon: Download, text: 'وصول فوري' },
+          { icon: Clock, text: 'متاح مدى الحياة' },
+        ].map((item, i) => (
+          <div key={i} className="flex items-center gap-2 text-gray-600">
+            <item.icon className="w-5 h-5 text-primary-500" />
+            <span className="font-medium">{item.text}</span>
+          </div>
+        ))}
+      </motion.div>
+    </motion.div>
+  );
+});
 
 export default function ProgramsSection({ products }: ProgramsSectionProps) {
   const ref = useRef(null);
@@ -231,65 +301,23 @@ export default function ProgramsSection({ products }: ProgramsSectionProps) {
       id="programs"
       className="py-24 lg:py-32 relative overflow-hidden bg-gradient-to-b from-white via-primary-50/30 to-white"
     >
-      {/* Decorative elements */}
-      <div className="absolute top-0 left-0 w-96 h-96 bg-primary-200/20 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
-      <div className="absolute bottom-0 right-0 w-96 h-96 bg-secondary-200/20 rounded-full blur-3xl translate-x-1/2 translate-y-1/2" />
+      {/* Decorative elements - simplified for performance */}
+      <div className="absolute top-0 left-0 w-96 h-96 bg-primary-200/20 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2 pointer-events-none" />
+      <div className="absolute bottom-0 right-0 w-96 h-96 bg-secondary-200/20 rounded-full blur-3xl translate-x-1/2 translate-y-1/2 pointer-events-none" />
 
       <div className="container-clinical relative">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="text-center mb-16"
-        >
-          {/* Badge */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={isInView ? { opacity: 1, scale: 1 } : {}}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-100 text-primary-700 rounded-full mb-6"
-          >
-            <BookOpen className="w-4 h-4" />
-            <span className="font-semibold">برامجنا الرقمية</span>
-          </motion.div>
-
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
-            اختر البرنامج الذي{' '}
-            <span className="bg-gradient-to-l from-primary-600 to-secondary-600 bg-clip-text text-transparent">
-              يناسبك
-            </span>
-          </h2>
-
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
-            برامج تغذية رقمية مُعدّة بعناية من متخصصين.
-            انقر على &quot;ماذا ستحصل عليه&quot; لاستكشاف محتوى كل برنامج.
-          </p>
-
-          {/* Trust indicators */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="flex flex-wrap justify-center gap-6 mt-8"
-          >
-            {[
-              { icon: Download, text: 'وصول فوري' },
-              { icon: Clock, text: 'متاح مدى الحياة' },
-            ].map((item, i) => (
-              <div key={i} className="flex items-center gap-2 text-gray-600">
-                <item.icon className="w-5 h-5 text-primary-500" />
-                <span className="font-medium">{item.text}</span>
-              </div>
-            ))}
-          </motion.div>
-        </motion.div>
+        <SectionHeader isInView={isInView} />
 
         {/* Programs Grid */}
         {products.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {products.map((product, index) => (
-              <ProgramCard key={product.id} product={product} index={index} />
+              <ProgramCard
+                key={product.id}
+                product={product}
+                index={index}
+                isFirst={index === 0}
+              />
             ))}
           </div>
         ) : (

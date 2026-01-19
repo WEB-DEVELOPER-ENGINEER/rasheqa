@@ -1,16 +1,21 @@
 'use client';
 
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 
 /**
- * NUCLEAR SCROLL HANDLER
+ * OPTIMIZED SCROLL HANDLER
  * 
- * This completely overrides all hash-based navigation behavior.
- * It disables CSS scroll-behavior and handles everything via JS.
+ * PERFORMANCE IMPROVEMENTS:
+ * 1. Defers event listener registration to after hydration via requestIdleCallback
+ * 2. Uses passive listeners where possible for scroll performance
+ * 3. Minimizes re-renders by using refs for internal state
+ * 4. Cleans up properly to prevent memory leaks
  */
 export default function ScrollHandler() {
   const pathname = usePathname();
+  const isInitializedRef = useRef(false);
+  const cleanupFunctionsRef = useRef<(() => void)[]>([]);
 
   const scrollToElement = useCallback((elementId: string) => {
     const element = document.getElementById(elementId);
@@ -21,19 +26,19 @@ export default function ScrollHandler() {
     const absoluteElementTop = elementRect.top + window.pageYOffset;
     const targetPosition = absoluteElementTop - headerOffset;
 
-    // NUCLEAR: Force scroll by temporarily moving to a different position
-    // This ensures the browser ALWAYS performs a scroll action
+    // Force scroll by temporarily moving to a different position
     const currentScroll = window.pageYOffset;
-    
-    // Step 1: Jump to a slightly different position instantly (forces state change)
+
+    // Skip the intermediate scroll if we're already close to target
+    const distance = Math.abs(currentScroll - targetPosition);
+    if (distance < 5) return true;
+
     window.scrollTo({
       top: currentScroll + (currentScroll === 0 ? 1 : -1),
       behavior: 'auto'
     });
 
-    // Step 2: Use requestAnimationFrame to ensure the first scroll is processed
     requestAnimationFrame(() => {
-      // Step 3: Now do the actual smooth scroll
       window.scrollTo({
         top: Math.max(0, targetPosition),
         behavior: 'smooth'
@@ -44,11 +49,15 @@ export default function ScrollHandler() {
   }, []);
 
   useEffect(() => {
-    // NUCLEAR: Disable CSS smooth scrolling to take full control
+    // Skip if already initialized
+    if (isInitializedRef.current) return;
+    isInitializedRef.current = true;
+
+    // Disable CSS smooth scrolling to take full control
     const originalScrollBehavior = document.documentElement.style.scrollBehavior;
     document.documentElement.style.scrollBehavior = 'auto';
 
-    // Handle clicks on ANY element that might trigger hash navigation
+    // Handle clicks on anchor elements
     const handleClick = (e: MouseEvent) => {
       // Find the closest anchor element
       let target = e.target as HTMLElement | null;
@@ -66,35 +75,27 @@ export default function ScrollHandler() {
       const href = anchor.getAttribute('href');
       if (!href) return;
 
-      // Check if this is a hash link
       const isLocalHash = href.startsWith('#');
       const isHomeHash = href.startsWith('/#');
 
       if (!isLocalHash && !isHomeHash) return;
 
-      // Extract hash
       const hashIndex = href.indexOf('#');
       const hash = href.substring(hashIndex + 1);
       if (!hash) return;
 
       // For /#hash, only intercept if we're on homepage
       if (isHomeHash && pathname !== '/') {
-        // Need to navigate to home first, then scroll
-        // Store the target in sessionStorage for after navigation
         sessionStorage.setItem('scrollTarget', hash);
         return; // Let normal navigation happen
       }
 
-      // NUCLEAR: Stop everything
       e.preventDefault();
       e.stopPropagation();
-      e.stopImmediatePropagation();
 
-      // Perform the scroll
       const scrolled = scrollToElement(hash);
 
       if (scrolled) {
-        // Update URL
         const newUrl = `${pathname}#${hash}`;
         window.history.pushState({ scrollTarget: hash }, '', newUrl);
       }
@@ -110,7 +111,6 @@ export default function ScrollHandler() {
 
     // Handle initial load with hash
     const handleInitialHash = () => {
-      // Check if we have a stored scroll target from navigation
       const storedTarget = sessionStorage.getItem('scrollTarget');
       if (storedTarget) {
         sessionStorage.removeItem('scrollTarget');
@@ -118,27 +118,44 @@ export default function ScrollHandler() {
         return;
       }
 
-      // Check URL hash
       const hash = window.location.hash.slice(1);
       if (hash) {
         setTimeout(() => scrollToElement(hash), 100);
       }
     };
 
-    // NUCLEAR: Use capture phase AND add to window
-    document.addEventListener('click', handleClick, { capture: true, passive: false });
-    window.addEventListener('click', handleClick, { capture: true, passive: false });
-    window.addEventListener('popstate', handlePopState);
+    // DEFERRED INITIALIZATION
+    // Register event listeners after critical rendering is complete
+    const registerListeners = () => {
+      // Use capture phase for immediate interception
+      document.addEventListener('click', handleClick, { capture: true });
+      window.addEventListener('popstate', handlePopState);
 
-    // Run initial hash handler
-    handleInitialHash();
+      cleanupFunctionsRef.current.push(() => {
+        document.removeEventListener('click', handleClick, { capture: true });
+        window.removeEventListener('popstate', handlePopState);
+      });
+
+      // Handle initial hash after listeners are registered
+      handleInitialHash();
+    };
+
+    // Defer to avoid blocking initial render
+    if (typeof requestIdleCallback !== 'undefined') {
+      const idleId = requestIdleCallback(registerListeners, { timeout: 1000 });
+      cleanupFunctionsRef.current.push(() => cancelIdleCallback(idleId));
+    } else {
+      // Fallback: use setTimeout with minimal delay
+      const timerId = setTimeout(registerListeners, 100);
+      cleanupFunctionsRef.current.push(() => clearTimeout(timerId));
+    }
 
     // Cleanup
     return () => {
       document.documentElement.style.scrollBehavior = originalScrollBehavior;
-      document.removeEventListener('click', handleClick, { capture: true });
-      window.removeEventListener('click', handleClick, { capture: true });
-      window.removeEventListener('popstate', handlePopState);
+      cleanupFunctionsRef.current.forEach(cleanup => cleanup());
+      cleanupFunctionsRef.current = [];
+      isInitializedRef.current = false;
     };
   }, [pathname, scrollToElement]);
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, memo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
@@ -32,11 +32,17 @@ import { cn } from '@/lib/cn';
 import { Button } from '@/components/ui/button';
 import { useHeaderTheme } from '@/components/HeaderThemeProvider';
 
-// Dynamic imports for sub-components
-const MobileMenu = dynamic(() => import('./MobileMenu'), { ssr: false });
-const SectionsDropdown = dynamic(() => import('./SectionsDropdown'), { ssr: false });
+// Dynamic imports for sub-components - loaded on interaction
+const MobileMenu = dynamic(() => import('./MobileMenu'), {
+  ssr: false,
+  loading: () => null, // No visual loading state to avoid CLS
+});
+const SectionsDropdown = dynamic(() => import('./SectionsDropdown'), {
+  ssr: false,
+  loading: () => null,
+});
 
-// Map icon names to Lucide components
+// Map icon names to Lucide components - memoized outside component
 const iconMap: Record<string, LucideIcon> = {
   Sparkles,
   BookOpen,
@@ -70,11 +76,77 @@ const navigation = {
   ],
 };
 
+// Memoized NavLink component to prevent unnecessary re-renders
+const NavLink = memo(function NavLink({
+  item,
+  useLightText,
+  handleNavClick
+}: {
+  item: { name: string; href: string };
+  useLightText: boolean;
+  handleNavClick: (href: string) => void;
+}) {
+  const isHashLink = item.href.includes('#');
+
+  if (isHashLink) {
+    return (
+      <button
+        onClick={() => handleNavClick(item.href)}
+        className={cn(
+          "px-4 py-2 rounded-xl font-medium transition-colors duration-200 cursor-pointer",
+          !useLightText
+            ? "text-gray-700 hover:text-primary-600 hover:bg-primary-50"
+            : "text-white/90 hover:text-white hover:bg-white/10"
+        )}
+      >
+        {item.name}
+      </button>
+    );
+  }
+
+  return (
+    <Link
+      href={item.href}
+      className={cn(
+        "px-4 py-2 rounded-xl font-medium transition-colors duration-200",
+        !useLightText
+          ? "text-gray-700 hover:text-primary-600 hover:bg-primary-50"
+          : "text-white/90 hover:text-white hover:bg-white/10"
+      )}
+    >
+      {item.name}
+    </Link>
+  );
+});
+
+// Memoized TopBar to prevent re-renders
+const TopBar = memo(function TopBar({ isScrolled, isHomepage }: { isScrolled: boolean; isHomepage: boolean }) {
+  if (isScrolled || !isHomepage) return null;
+
+  return (
+    <m.div
+      initial={{ height: 0, opacity: 0 }}
+      animate={{ height: 'auto', opacity: 1 }}
+      exit={{ height: 0, opacity: 0 }}
+      className="bg-secondary-700 text-white/90 text-sm overflow-hidden hidden md:block"
+    >
+      <div className="container-clinical py-2 flex items-center justify-between">
+        <div className="flex items-center gap-6" />
+        <div className="flex items-center gap-2">
+          <Phone className="w-3.5 h-3.5" />
+          <span>الدعم: info@rasheqa.shop</span>
+        </div>
+      </div>
+    </m.div>
+  );
+});
+
 export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProductsOpen, setIsProductsOpen] = useState(false);
   const [sections, setSections] = useState<Section[]>([]);
+  const [sectionsLoaded, setSectionsLoaded] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
   const { theme: headerTheme } = useHeaderTheme();
@@ -85,17 +157,14 @@ export default function Header() {
   // Check if we have a custom theme from section pages
   const hasCustomTheme = headerTheme.hasHeroBlend && headerTheme.gradientFrom;
 
-  // Determine text color based on context:
-  // - When scrolled: always use dark text (white background)
-  // - When not scrolled on homepage: use light text (dark hero)
-  // - When not scrolled on section page with custom theme: use theme's text color
-  // - When not scrolled on other pages: use dark text (light background)
-  const useLightText = !isScrolled && (isHomepage || (hasCustomTheme && headerTheme.useLightText));
+  // Determine text color based on context - memoized
+  const useLightText = useMemo((): boolean => {
+    return !isScrolled && (isHomepage || Boolean(hasCustomTheme && headerTheme.useLightText));
+  }, [isScrolled, isHomepage, hasCustomTheme, headerTheme.useLightText]);
 
-  // Build dynamic header background style
-  const getHeaderBackground = () => {
+  // Build dynamic header background style - memoized
+  const headerBackground = useMemo(() => {
     if (isScrolled) {
-      // Always white when scrolled
       return {
         background: 'rgba(255, 255, 255, 0.95)',
         backdropFilter: 'blur(20px)',
@@ -103,19 +172,17 @@ export default function Header() {
     }
 
     if (hasCustomTheme && headerTheme.gradientFrom && headerTheme.gradientTo) {
-      // Use section's gradient colors
       return {
         background: `linear-gradient(135deg, ${headerTheme.gradientFrom}, ${headerTheme.gradientTo})`,
       };
     }
 
-    // Transparent for homepage or other pages
     return {
       background: 'transparent',
     };
-  };
+  }, [isScrolled, hasCustomTheme, headerTheme.gradientFrom, headerTheme.gradientTo]);
 
-  // NUCLEAR: Direct scroll function that bypasses all browser behavior
+  // Direct scroll function - memoized
   const scrollToSection = useCallback((sectionId: string) => {
     const element = document.getElementById(sectionId);
     if (!element) return;
@@ -125,11 +192,9 @@ export default function Header() {
     const absoluteTop = elementRect.top + window.pageYOffset;
     const targetPosition = absoluteTop - headerOffset;
 
-    // Force scroll by first moving to a different position
     const currentPos = window.pageYOffset;
     window.scrollTo({ top: currentPos === 0 ? 1 : currentPos - 1, behavior: 'auto' });
 
-    // Use RAF to ensure first scroll is processed
     requestAnimationFrame(() => {
       window.scrollTo({
         top: Math.max(0, targetPosition),
@@ -137,24 +202,19 @@ export default function Header() {
       });
     });
 
-    // Update URL
     window.history.pushState(null, '', `/#${sectionId}`);
   }, []);
 
-  // NUCLEAR: Handle navigation that might need to go to homepage first
+  // Handle navigation - memoized
   const handleNavClick = useCallback((href: string) => {
-    // Close mobile menu if open
     setIsMobileMenuOpen(false);
 
-    // Check if it's a hash link
     if (href.startsWith('/#')) {
       const sectionId = href.substring(2);
 
       if (pathname === '/') {
-        // Already on homepage, just scroll
         scrollToSection(sectionId);
       } else {
-        // Need to navigate to homepage first, then scroll
         sessionStorage.setItem('scrollTarget', sectionId);
         router.push('/');
       }
@@ -162,33 +222,50 @@ export default function Header() {
       const sectionId = href.substring(1);
       scrollToSection(sectionId);
     }
-    // For other links, let them be handled normally
   }, [pathname, router, scrollToSection]);
 
+  // Scroll detection with RAF throttle - passive for performance
   useEffect(() => {
+    let ticking = false;
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          setIsScrolled(window.scrollY > 20);
+          ticking = false;
+        });
+        ticking = true;
+      }
     };
 
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Fetch sections from API
+  // Fetch sections from API - DEFERRED for performance
+  // Uses requestIdleCallback to avoid blocking main thread during initial render
   useEffect(() => {
     const fetchSections = async () => {
       try {
         const response = await fetch('/api/sections?products=false');
         if (response.ok) {
           const data = await response.json();
-          // API returns array directly, not { sections: [...] }
           setSections(Array.isArray(data) ? data : []);
+          setSectionsLoaded(true);
         }
       } catch (error) {
         console.error('Failed to fetch sections:', error);
+        setSectionsLoaded(true); // Mark as loaded even on error to prevent retries
       }
     };
-    fetchSections();
+
+    // Defer API call to after critical rendering is complete
+    if (typeof requestIdleCallback !== 'undefined') {
+      requestIdleCallback(() => fetchSections(), { timeout: 3000 });
+    } else {
+      // Fallback for browsers without requestIdleCallback
+      const timerId = setTimeout(fetchSections, 1000);
+      return () => clearTimeout(timerId);
+    }
   }, []);
 
   // Handle body scroll lock when mobile menu is open
@@ -203,43 +280,27 @@ export default function Header() {
     };
   }, [isMobileMenuOpen]);
 
-  // Helper to get icon component
-  const getIcon = (iconName: string | null): LucideIcon => {
+  // Helper to get icon component - stable reference
+  const getIcon = useCallback((iconName: string | null): LucideIcon => {
     if (iconName && iconMap[iconName]) {
       return iconMap[iconName];
     }
-    return Sparkles; // Default icon
-  };
+    return Sparkles;
+  }, []);
 
   return (
     <LazyMotion features={domAnimation}>
       <header
         role="banner"
         className={cn(
-          'fixed top-0 left-0 right-0 z-50 transition-all duration-500',
+          'fixed top-0 left-0 right-0 z-50 transition-shadow duration-300',
           isScrolled && 'shadow-lg shadow-gray-900/5'
         )}
-        style={getHeaderBackground()}
+        style={headerBackground}
       >
         {/* Optional: Top bar for additional trust/contact info */}
         <AnimatePresence>
-          {!isScrolled && isHomepage && (
-            <m.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              className="bg-secondary-700 text-white/90 text-sm overflow-hidden hidden md:block"
-            >
-              <div className="container-clinical py-2 flex items-center justify-between">
-                <div className="flex items-center gap-6">
-                </div>
-                <div className="flex items-center gap-2">
-                  <Phone className="w-3.5 h-3.5" />
-                  <span>الدعم: info@rasheqa.shop</span>
-                </div>
-              </div>
-            </m.div>
-          )}
+          <TopBar isScrolled={isScrolled} isHomepage={isHomepage} />
         </AnimatePresence>
 
         <div className="container-clinical">
@@ -247,7 +308,7 @@ export default function Header() {
             {/* Logo */}
             <Link href="/" className="flex items-center gap-3 group">
               <div className={cn(
-                "relative w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-105 overflow-hidden",
+                "relative w-11 h-11 rounded-xl flex items-center justify-center transition-transform duration-200 group-hover:scale-105 overflow-hidden",
                 !useLightText
                   ? "bg-white shadow-lg shadow-primary-500/20"
                   : "bg-white/20 backdrop-blur-sm"
@@ -263,13 +324,13 @@ export default function Header() {
               </div>
               <div className="flex flex-col">
                 <span className={cn(
-                  "text-2xl font-bold transition-colors duration-300",
+                  "text-2xl font-bold transition-colors duration-200",
                   !useLightText ? "text-gray-900" : "text-white"
                 )}>
                   رشيقة
                 </span>
                 <span className={cn(
-                  "text-xs font-medium transition-colors duration-300 -mt-1",
+                  "text-xs font-medium transition-colors duration-200 -mt-1",
                   !useLightText ? "text-gray-500" : "text-white/70"
                 )}>
                   برامج تغذية رقمية
@@ -279,41 +340,14 @@ export default function Header() {
 
             {/* Desktop Navigation */}
             <div className="hidden lg:flex items-center gap-1">
-              {navigation.main.map((item) => {
-                const isHashLink = item.href.includes('#');
-
-                if (isHashLink) {
-                  return (
-                    <button
-                      key={item.name}
-                      onClick={() => handleNavClick(item.href)}
-                      className={cn(
-                        "px-4 py-2 rounded-xl font-medium transition-all duration-300 cursor-pointer",
-                        !useLightText
-                          ? "text-gray-700 hover:text-primary-600 hover:bg-primary-50"
-                          : "text-white/90 hover:text-white hover:bg-white/10"
-                      )}
-                    >
-                      {item.name}
-                    </button>
-                  );
-                }
-
-                return (
-                  <Link
-                    key={item.name}
-                    href={item.href}
-                    className={cn(
-                      "px-4 py-2 rounded-xl font-medium transition-all duration-300",
-                      !useLightText
-                        ? "text-gray-700 hover:text-primary-600 hover:bg-primary-50"
-                        : "text-white/90 hover:text-white hover:bg-white/10"
-                    )}
-                  >
-                    {item.name}
-                  </Link>
-                );
-              })}
+              {navigation.main.map((item) => (
+                <NavLink
+                  key={item.name}
+                  item={item}
+                  useLightText={useLightText}
+                  handleNavClick={handleNavClick}
+                />
+              ))}
 
               {/* Products Dropdown */}
               <div className="relative">
@@ -326,13 +360,12 @@ export default function Header() {
                   onMouseLeave={() => setIsProductsOpen(false)}
                   onFocus={() => setIsProductsOpen(true)}
                   onBlur={(e) => {
-                    // Keep menu open if focus moves within the menu
                     if (!e.currentTarget.parentElement?.contains(e.relatedTarget as Node)) {
                       setIsProductsOpen(false);
                     }
                   }}
                   className={cn(
-                    "flex items-center gap-1.5 px-4 py-2 rounded-xl font-medium transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2",
+                    "flex items-center gap-1.5 px-4 py-2 rounded-xl font-medium transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2",
                     !useLightText
                       ? "text-gray-700 hover:text-primary-600 hover:bg-primary-50"
                       : "text-white/90 hover:text-white hover:bg-white/10"
@@ -340,7 +373,7 @@ export default function Header() {
                 >
                   الأقسام
                   <ChevronDown className={cn(
-                    "w-4 h-4 transition-transform duration-300",
+                    "w-4 h-4 transition-transform duration-200",
                     isProductsOpen && "rotate-180"
                   )} aria-hidden="true" />
                 </button>
@@ -365,7 +398,7 @@ export default function Header() {
                 variant="ghost"
                 onClick={() => handleNavClick('/#programs')}
                 className={cn(
-                  "font-medium rounded-xl transition-all duration-300 cursor-pointer",
+                  "font-medium rounded-xl transition-colors duration-200 cursor-pointer",
                   !useLightText
                     ? "text-gray-700 hover:text-primary-600 hover:bg-primary-50"
                     : "text-white hover:text-white hover:bg-white/20"
@@ -376,7 +409,7 @@ export default function Header() {
               <Button
                 onClick={() => handleNavClick('/#programs')}
                 className={cn(
-                  "rounded-xl font-semibold shadow-lg transition-all duration-300 flex items-center gap-2 cursor-pointer",
+                  "rounded-xl font-semibold shadow-lg transition-all duration-200 flex items-center gap-2 cursor-pointer",
                   !useLightText
                     ? "bg-primary-500 hover:bg-primary-600 shadow-primary-500/20"
                     : "bg-white text-secondary-700 hover:bg-white/90 shadow-white/20"
@@ -391,7 +424,7 @@ export default function Header() {
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className={cn(
-                "lg:hidden p-2.5 rounded-xl transition-all duration-300",
+                "lg:hidden p-2.5 rounded-xl transition-colors duration-200",
                 !useLightText
                   ? "text-gray-700 hover:bg-gray-100"
                   : "text-white hover:bg-white/20"

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, memo } from 'react';
 import {
   Download,
   Star,
@@ -36,17 +36,44 @@ const heroPromises = [
 /**
  * Performance-optimized HeroSection
  * 
- * Uses CSS animations instead of framer-motion for initial paint
- * This significantly reduces JavaScript execution on the main thread
- * and improves First Contentful Paint (FCP) and Largest Contentful Paint (LCP)
+ * CRITICAL LCP OPTIMIZATIONS:
+ * 1. All content is rendered immediately in the DOM (no JS-dependent visibility)
+ * 2. CSS animations only - no framer-motion for initial paint
+ * 3. Rotating promises deferred via requestIdleCallback
+ * 4. Minimal re-renders through memoization
  */
+
+// Memoized stat card to prevent re-renders
+const StatCard = memo(function StatCard({ stat, index }: { stat: typeof stats[0]; index: number }) {
+  return (
+    <div
+      className="group text-center p-4 bg-gradient-to-br from-gray-50 to-primary-50/50 rounded-xl hover:shadow-md transition-shadow duration-300 cursor-default hero-stat-card"
+      style={{ animationDelay: `${600 + index * 100}ms` }}
+    >
+      <stat.icon className="w-5 h-5 text-primary-600 mx-auto mb-2 group-hover:scale-110 transition-transform" aria-hidden="true" />
+      <div className="text-xl font-bold text-gray-900">{stat.value}</div>
+      <div className="text-xs text-gray-500">{stat.label}</div>
+    </div>
+  );
+});
+
+// Memoized trust marker to prevent re-renders
+const TrustMarker = memo(function TrustMarker({ marker }: { marker: typeof trustMarkers[0] }) {
+  return (
+    <div className="flex items-center gap-2 text-white/70 hover:text-white/90 transition-colors">
+      <marker.icon className="w-4 h-4 text-primary-400" aria-hidden="true" />
+      <span className="text-sm font-medium">{marker.text}</span>
+    </div>
+  );
+});
+
 export default function HeroSection() {
   const [currentPromise, setCurrentPromise] = useState(0);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
+  const promiseRotationRef = useRef<number | null>(null);
 
-  // Direct scroll function
+  // Direct scroll function - memoized
   const scrollToSection = useCallback((sectionId: string) => {
     const element = document.getElementById(sectionId);
     if (!element) return;
@@ -69,24 +96,30 @@ export default function HeroSection() {
     window.history.pushState(null, '', `/#${sectionId}`);
   }, []);
 
-  // Trigger animation after hydration
+  // Rotating promises - deferred to avoid blocking initial render
   useEffect(() => {
-    // Small delay to ensure CSS is ready
-    const timer = requestAnimationFrame(() => {
-      setIsVisible(true);
-    });
-    return () => cancelAnimationFrame(timer);
+    const startRotation = () => {
+      promiseRotationRef.current = window.setInterval(() => {
+        setCurrentPromise((prev) => (prev + 1) % heroPromises.length);
+      }, 3500);
+    };
+
+    // Defer rotation start to after LCP
+    if (typeof requestIdleCallback !== 'undefined') {
+      requestIdleCallback(startRotation, { timeout: 2000 });
+    } else {
+      const timerId = setTimeout(startRotation, 1500);
+      return () => clearTimeout(timerId);
+    }
+
+    return () => {
+      if (promiseRotationRef.current) {
+        clearInterval(promiseRotationRef.current);
+      }
+    };
   }, []);
 
-  // Rotating promises
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentPromise((prev) => (prev + 1) % heroPromises.length);
-    }, 3500);
-    return () => clearInterval(interval);
-  }, []);
-
-  // Scroll detection
+  // Scroll detection with passive listener and RAF throttle
   useEffect(() => {
     let ticking = false;
     const handleScroll = () => {
@@ -107,20 +140,20 @@ export default function HeroSection() {
       ref={sectionRef}
       className="relative min-h-[100dvh] flex flex-col justify-center overflow-hidden"
     >
-      {/* Premium gradient background - CSS only */}
+      {/* Premium gradient background - CSS only, no JS */}
       <div className="absolute inset-0 bg-gradient-to-br from-secondary-800 via-secondary-700 to-primary-700" />
 
-      {/* Ambient glow effects - CSS animations */}
+      {/* Ambient glow effects - will-change for GPU acceleration */}
       <div
-        className="absolute top-1/4 right-1/4 w-[600px] h-[600px] bg-primary-500/20 rounded-full blur-[120px]"
+        className="absolute top-1/4 right-1/4 w-[600px] h-[600px] bg-primary-500/20 rounded-full blur-[120px] will-change-transform"
         style={{ animation: 'pulse-slow 4s ease-in-out infinite' }}
       />
       <div
-        className="absolute bottom-1/4 left-1/4 w-[500px] h-[500px] bg-secondary-400/20 rounded-full blur-[100px]"
+        className="absolute bottom-1/4 left-1/4 w-[500px] h-[500px] bg-secondary-400/20 rounded-full blur-[100px] will-change-transform"
         style={{ animation: 'pulse-slow 4s ease-in-out infinite 1s' }}
       />
 
-      {/* Subtle pattern overlay */}
+      {/* Subtle pattern overlay - using inline data URI for no extra requests */}
       <div
         className="absolute inset-0 opacity-50"
         style={{
@@ -132,15 +165,12 @@ export default function HeroSection() {
       <div className="container-clinical relative z-10 pt-28 pb-20">
         <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           {/* Content Column - 7 cols */}
+          {/* CRITICAL: All content visible immediately, no JS-dependent opacity */}
           <div className="lg:col-span-7 text-center lg:text-right">
-            {/* Credibility badge - CSS animation */}
+            {/* Credibility badge - CSS animation only */}
             <div
-              className="
-                  inline-flex items-center gap-3 px-5 py-2.5 
-                  bg-white/10 backdrop-blur-md text-white/90 rounded-full mb-8 
-                  border border-white/10
-                  animate-in fade-in slide-in-from-bottom-4 duration-700
-                "
+              className="inline-flex items-center gap-3 px-5 py-2.5 bg-white/10 backdrop-blur-md text-white/90 rounded-full mb-8 border border-white/10 hero-fade-in"
+              style={{ animationDelay: '100ms' }}
             >
               <div className="flex items-center gap-1">
                 {[...Array(5)].map((_, i) => (
@@ -151,12 +181,10 @@ export default function HeroSection() {
               <span className="text-sm font-medium">موثوق من آلاف العملاء</span>
             </div>
 
-            {/* Main headline - CRITICAL FOR LCP - No JS dependency for visibility */}
+            {/* Main headline - CRITICAL LCP ELEMENT - No JS dependency */}
             <h1
-              className="
-                  text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold text-white mb-6 leading-[1.15]
-                  animate-in fade-in slide-in-from-bottom-6 duration-1000 fill-mode-both
-                "
+              className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold text-white mb-6 leading-[1.15] hero-fade-in"
+              style={{ animationDelay: '0ms' }}
             >
               <span className="block">ابدأ رحلتك نحو</span>
               <span className="block mt-2 bg-gradient-to-l from-primary-300 via-primary-400 to-primary-300 bg-clip-text text-transparent">
@@ -164,12 +192,10 @@ export default function HeroSection() {
               </span>
             </h1>
 
-            {/* Rotating promises - CSS transitions */}
+            {/* Rotating promises - CSS transitions only */}
             <div
-              className="
-                  h-8 mb-8 overflow-hidden
-                  animate-in fade-in slide-in-from-bottom-4 duration-700 delay-300 fill-mode-both
-                "
+              className="h-8 mb-8 overflow-hidden hero-fade-in"
+              style={{ animationDelay: '200ms' }}
             >
               <div
                 className="flex items-center justify-center lg:justify-start gap-2 text-primary-300 transition-opacity duration-400"
@@ -182,21 +208,17 @@ export default function HeroSection() {
 
             {/* Value proposition - CSS animation */}
             <p
-              className="
-                  text-lg sm:text-xl text-white/80 mb-10 max-w-2xl mx-auto lg:mx-0 leading-relaxed
-                  animate-in fade-in slide-in-from-bottom-4 duration-700 delay-500 fill-mode-both
-                "
+              className="text-lg sm:text-xl text-white/80 mb-10 max-w-2xl mx-auto lg:mx-0 leading-relaxed hero-fade-in"
+              style={{ animationDelay: '300ms' }}
             >
               برامج تغذية رقمية شاملة بصيغة PDF، مُعدّة بعناية من متخصصين.
               وصول فوري إلى خطة واضحة ومبنية بأسلوب مدروس.
             </p>
 
-            {/* CTA Buttons - CSS animation */}
+            {/* CTA Buttons - CSS animation, no JS for visibility */}
             <div
-              className="
-                  flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-12
-                  animate-in fade-in slide-in-from-bottom-4 duration-700 delay-700 fill-mode-both
-                "
+              className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-12 hero-fade-in"
+              style={{ animationDelay: '400ms' }}
             >
               {/* Primary CTA */}
               <button
@@ -220,39 +242,26 @@ export default function HeroSection() {
 
             {/* Trust markers - CSS animation */}
             <div
-              className="
-                  flex flex-wrap items-center gap-6 justify-center lg:justify-start
-                  animate-in fade-in duration-700 delay-1000 fill-mode-both
-                "
+              className="flex flex-wrap items-center gap-6 justify-center lg:justify-start hero-fade-in"
+              style={{ animationDelay: '500ms' }}
             >
               {trustMarkers.map((marker, index) => (
-                <div
-                  key={index}
-                  className="flex items-center gap-2 text-white/70 hover:text-white/90 transition-colors"
-                >
-                  <marker.icon className="w-4 h-4 text-primary-400" aria-hidden="true" />
-                  <span className="text-sm font-medium">{marker.text}</span>
-                </div>
+                <TrustMarker key={index} marker={marker} />
               ))}
             </div>
           </div>
 
           {/* Visual Column - 5 cols - CSS animation */}
           <div
-            className="
-              lg:col-span-5 relative
-              animate-in fade-in slide-in-from-bottom-6 duration-1000 delay-200 fill-mode-both
-            "
+            className="lg:col-span-5 relative hero-fade-in"
+            style={{ animationDelay: '150ms' }}
           >
             {/* Main card - Premium feel */}
             <div className="relative bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl p-8 border border-white/20">
               {/* Floating badge */}
               <div
-                className="
-                  absolute -top-4 -right-4 bg-gradient-to-br from-primary-500 to-primary-600 
-                  text-white px-5 py-2.5 rounded-xl shadow-lg shadow-primary-500/30
-                  animate-in fade-in slide-in-from-bottom-4 duration-700 delay-700 fill-mode-both
-                "
+                className="absolute -top-4 -right-4 bg-gradient-to-br from-primary-500 to-primary-600 text-white px-5 py-2.5 rounded-xl shadow-lg shadow-primary-500/30 hero-fade-in"
+                style={{ animationDelay: '600ms' }}
               >
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4" aria-hidden="true" />
@@ -278,31 +287,17 @@ export default function HeroSection() {
                 ابدأ فورًا بعد إتمام الشراء
               </p>
 
-              {/* Stats grid */}
+              {/* Stats grid - Memoized components */}
               <div className="grid grid-cols-3 gap-3">
                 {stats.map((stat, index) => (
-                  <div
-                    key={index}
-                    className="
-                      group text-center p-4 bg-gradient-to-br from-gray-50 to-primary-50/50 
-                      rounded-xl hover:shadow-md transition-all duration-300 cursor-default
-                      animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both
-                    "
-                    style={{ animationDelay: `${600 + index * 100}ms` }}
-                  >
-                    <stat.icon className="w-5 h-5 text-primary-600 mx-auto mb-2 group-hover:scale-110 transition-transform" aria-hidden="true" />
-                    <div className="text-xl font-bold text-gray-900">{stat.value}</div>
-                    <div className="text-xs text-gray-500">{stat.label}</div>
-                  </div>
+                  <StatCard key={index} stat={stat} index={index} />
                 ))}
               </div>
 
               {/* Social proof strip */}
               <div
-                className="
-                  mt-6 pt-6 border-t border-gray-100
-                  animate-in fade-in duration-700 delay-1000 fill-mode-both
-                "
+                className="mt-6 pt-6 border-t border-gray-100 hero-fade-in"
+                style={{ animationDelay: '700ms' }}
               >
                 <div className="flex items-center justify-center gap-3">
                   <div className="flex -space-x-2 rtl:space-x-reverse">
@@ -324,12 +319,10 @@ export default function HeroSection() {
               </div>
             </div>
 
-            {/* Floating elements for depth - CSS animation */}
+            {/* Floating elements for depth - CSS animation, hidden on mobile for performance */}
             <div
-              className="
-                absolute -left-6 top-1/4 bg-white rounded-xl shadow-lg p-3 hidden lg:flex items-center gap-3
-                animate-in fade-in slide-in-from-bottom-4 duration-700 delay-[800ms] fill-mode-both
-              "
+              className="absolute -left-6 top-1/4 bg-white rounded-xl shadow-lg p-3 hidden lg:flex items-center gap-3 hero-fade-in"
+              style={{ animationDelay: '800ms' }}
             >
               <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
                 <Award className="w-5 h-5 text-green-600" aria-hidden="true" />
@@ -341,10 +334,8 @@ export default function HeroSection() {
             </div>
 
             <div
-              className="
-                absolute -right-4 bottom-1/4 bg-white rounded-xl shadow-lg p-3 hidden lg:flex items-center gap-3
-                animate-in fade-in slide-in-from-bottom-4 duration-700 delay-[900ms] fill-mode-both
-              "
+              className="absolute -right-4 bottom-1/4 bg-white rounded-xl shadow-lg p-3 hidden lg:flex items-center gap-3 hero-fade-in"
+              style={{ animationDelay: '900ms' }}
             >
               <div className="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center">
                 <Heart className="w-5 h-5 text-rose-600 fill-rose-600" aria-hidden="true" />
@@ -360,11 +351,7 @@ export default function HeroSection() {
 
       {/* Scroll indicator - CSS animation */}
       <div
-        className={`
-          absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2
-          transition-opacity duration-300
-          ${isScrolled ? 'opacity-0 pointer-events-none' : 'opacity-100'}
-        `}
+        className={`absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 transition-opacity duration-300 ${isScrolled ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
       >
         <span className="text-white/60 text-sm">اكتشف المزيد</span>
         <div

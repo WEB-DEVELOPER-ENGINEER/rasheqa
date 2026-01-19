@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useRef } from 'react';
 import Script from 'next/script';
 import dynamic from 'next/dynamic';
 import { captureUtmFromUrl } from '@/lib/utm';
@@ -7,46 +7,42 @@ import { captureUtmFromUrl } from '@/lib/utm';
 // Lazy load CookieConsent - not needed for initial render
 const CookieConsent = dynamic(() => import('./CookieConsent'), {
   ssr: false,
-  loading: () => null, // No loading state needed
+  loading: () => null,
 });
 
 /**
  * AnalyticsLoader - Production-grade analytics initialization
  * 
- * ARCHITECTURE:
- * 1. GTM is the ONLY orchestrator - all pixels should be configured within GTM
- * 2. Consent Mode v2 is initialized BEFORE any scripts load
- * 3. Scripts use Next.js <Script> with proper loading strategies
- * 4. Session recording tools are deduplicated - only Clarity is used
- * 5. All scripts are loaded via afterInteractive or lazyOnload strategy
- * 
  * PERFORMANCE OPTIMIZATIONS:
- * - No render-blocking scripts in <head>
- * - Deferred loading via requestIdleCallback for non-essential tools
- * - Single source of truth (GTM) - no duplicate pixel loading
- * - Proper consent gating before any tracking
+ * 1. All analytics deferred until after LCP via requestIdleCallback
+ * 2. No synchronous script execution
+ * 3. GTM loaded with lazyOnload strategy (after page is interactive)
+ * 4. Clarity loaded only after idle with 5 second timeout
+ * 5. No blocking consent checks during initial render
  */
 
-// Environment variable IDs (configured in GTM container)
+// Environment variable IDs
 const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID;
 const CLARITY_ID = process.env.NEXT_PUBLIC_CLARITY_ID;
 
-// Track initialization state to prevent duplicate loads
-let isAnalyticsInitialized = false;
-let isConsentInitialized = false;
+// Track initialization to prevent duplicate loads
+const initState = {
+  dataLayer: false,
+  consent: false,
+  analytics: false,
+};
 
 /**
- * Initialize dataLayer before any scripts load.
- * This ensures GTM and all other tools have a dataLayer to push to.
+ * Initialize dataLayer before any scripts load
  */
 function initDataLayer(): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || initState.dataLayer) return;
   window.dataLayer = window.dataLayer || [];
+  initState.dataLayer = true;
 }
 
 /**
- * Helper to push gtag commands to dataLayer
- * Google's consent mode expects commands in a specific format
+ * Push gtag commands to dataLayer
  */
 function gtag(command: string, ...args: unknown[]): void {
   if (typeof window === 'undefined') return;
@@ -55,18 +51,15 @@ function gtag(command: string, ...args: unknown[]): void {
 }
 
 /**
- * Initialize GTM Consent Mode v2 BEFORE GTM loads
- * This is critical for GDPR/CCPA compliance and Google Ads conversion modeling
- * 
- * IMPORTANT: This must run synchronously before GTM script loads
+ * Initialize Consent Mode v2 defaults
+ * MUST run before GTM loads
  */
 function initConsentMode(): void {
-  if (typeof window === 'undefined' || isConsentInitialized) return;
+  if (typeof window === 'undefined' || initState.consent) return;
 
   initDataLayer();
 
-  // Set default consent to denied for all storage types
-  // This must happen BEFORE GTM loads
+  // Default consent to denied
   gtag('consent', 'default', {
     'analytics_storage': 'denied',
     'ad_storage': 'denied',
@@ -77,18 +70,18 @@ function initConsentMode(): void {
     'wait_for_update': 500,
   });
 
-  // Set region-specific defaults (stricter for GDPR/CCPA regions)
+  // Region-specific defaults
   gtag('consent', 'default', {
     'analytics_storage': 'denied',
     'ad_storage': 'denied',
     'region': ['EG', 'EU', 'US-CA'],
   });
 
-  isConsentInitialized = true;
+  initState.consent = true;
 }
 
 /**
- * Update consent when user accepts cookies
+ * Update consent when user accepts
  */
 function updateConsentGranted(): void {
   if (typeof window === 'undefined') return;
@@ -100,7 +93,6 @@ function updateConsentGranted(): void {
     'ad_personalization': 'granted',
   });
 
-  // Push consent update event for GTM triggers
   window.dataLayer?.push({
     event: 'consent_update',
     consent_granted: true,
@@ -108,16 +100,14 @@ function updateConsentGranted(): void {
 }
 
 /**
- * Load Microsoft Clarity - Session Recording (preferred over Hotjar for performance)
- * Clarity is lightweight (~17KB) vs Hotjar (~100KB+)
+ * Load Microsoft Clarity with maximum deferral
+ * Clarity is ~17KB - much lighter than Hotjar
  */
 function loadClarity(id: string): void {
   if (!id || typeof window === 'undefined') return;
-
-  // Check if already loaded
   if ((window as Window & { clarity?: unknown }).clarity) return;
 
-  // Use requestIdleCallback for non-blocking load
+  // Maximum deferral - wait for idle with long timeout
   const load = () => {
     ((c: Window, l: Document, a: string, r: string, i: string) => {
       const w = c as Window & { [key: string]: unknown };
@@ -128,22 +118,22 @@ function loadClarity(id: string): void {
       const t = l.createElement(r) as HTMLScriptElement;
       t.async = true;
       t.src = `https://www.clarity.ms/tag/${i}`;
-      t.setAttribute('data-no-cookie', '1'); // Respect consent
+      t.setAttribute('data-no-cookie', '1');
       const y = l.getElementsByTagName(r)[0];
       y?.parentNode?.insertBefore(t, y);
     })(window, document, 'clarity', 'script', id);
   };
 
+  // Use requestIdleCallback with 5 second timeout for maximum deferral
   if (typeof requestIdleCallback !== 'undefined') {
-    requestIdleCallback(load, { timeout: 3000 });
+    requestIdleCallback(load, { timeout: 5000 });
   } else {
-    setTimeout(load, 2000);
+    setTimeout(load, 3000);
   }
 }
 
 /**
- * Initialize GTM by pushing the start event
- * The actual script is loaded via Next.js <Script> component
+ * Initialize GTM via dataLayer push
  */
 function initGTM(): void {
   if (!GTM_ID || typeof window === 'undefined') return;
@@ -157,53 +147,66 @@ function initGTM(): void {
 }
 
 export default function AnalyticsLoader() {
-  /**
-   * Handle analytics loading after consent
-   */
-  const loadAnalytics = useCallback(() => {
-    if (isAnalyticsInitialized) return;
-    isAnalyticsInitialized = true;
+  const isInitializedRef = useRef(false);
 
-    // Update consent to granted
+  const loadAnalytics = useCallback(() => {
+    if (initState.analytics) return;
+    initState.analytics = true;
+
     updateConsentGranted();
 
-    // Initialize GTM (script is loaded by Next.js <Script>)
     if (GTM_ID) {
       initGTM();
     }
 
-    // Load Clarity for session recording (only one session recording tool)
-    // Note: Meta Pixel, TikTok, Google Ads should all be configured in GTM
     if (CLARITY_ID) {
       loadClarity(CLARITY_ID);
     }
   }, []);
 
   useEffect(() => {
-    // 1. Initialize Consent Mode FIRST (synchronously)
-    initConsentMode();
+    if (isInitializedRef.current) return;
+    isInitializedRef.current = true;
 
-    // 2. Initialize dataLayer immediately
-    initDataLayer();
+    // Defer all initialization to avoid blocking main thread
+    const initialize = () => {
+      // 1. Initialize Consent Mode
+      initConsentMode();
 
-    // 3. Capture UTM parameters on first load
-    captureUtmFromUrl();
+      // 2. Initialize dataLayer
+      initDataLayer();
 
-    // 4. Check if cookies already accepted
-    const cookiesAccepted = localStorage.getItem('cookies_accepted') === 'true';
+      // 3. Capture UTM parameters
+      captureUtmFromUrl();
 
-    if (cookiesAccepted) {
-      // Load immediately if already consented
-      loadAnalytics();
-    }
+      // 4. Check for existing consent
+      const cookiesAccepted = localStorage.getItem('cookies_accepted') === 'true';
 
-    // 5. Listen for consent acceptance
-    const handleConsent = () => loadAnalytics();
-    window.addEventListener('cookies:accepted', handleConsent);
+      if (cookiesAccepted) {
+        loadAnalytics();
+      }
 
-    return () => {
-      window.removeEventListener('cookies:accepted', handleConsent);
+      // 5. Listen for consent acceptance
+      const handleConsent = () => loadAnalytics();
+      window.addEventListener('cookies:accepted', handleConsent);
+
+      return () => {
+        window.removeEventListener('cookies:accepted', handleConsent);
+      };
     };
+
+    // Use requestIdleCallback to defer initialization
+    if (typeof requestIdleCallback !== 'undefined') {
+      const idleId = requestIdleCallback(() => {
+        initialize();
+      }, { timeout: 2000 });
+
+      return () => cancelIdleCallback(idleId);
+    } else {
+      // Fallback with setTimeout
+      const timerId = setTimeout(initialize, 500);
+      return () => clearTimeout(timerId);
+    }
   }, [loadAnalytics]);
 
   return (
@@ -211,7 +214,6 @@ export default function AnalyticsLoader() {
       {/* 
         GTM Script - loaded via Next.js Script component
         Strategy: lazyOnload - loads after page is fully loaded and idle
-        This gives priority to critical rendering resources
       */}
       {GTM_ID && (
         <Script
@@ -221,7 +223,7 @@ export default function AnalyticsLoader() {
         />
       )}
 
-      {/* Cookie Consent Banner */}
+      {/* Cookie Consent Banner - dynamically imported */}
       <CookieConsent />
     </>
   );
