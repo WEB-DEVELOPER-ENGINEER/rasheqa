@@ -39,7 +39,7 @@ export default function AdminLoginPage() {
   return (
     <main className="min-h-screen bg-gradient-to-br from-gray-100 via-gray-50 to-white flex items-center justify-center p-4" dir="rtl">
       <Toaster position="top-center" />
-      
+
       <div className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md border border-gray-100">
         <div className="text-center mb-8">
           <div className="flex justify-center mb-4">
@@ -69,7 +69,7 @@ export default function AdminLoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF]"
-              placeholder="admin@rasheqa.com"
+              placeholder="admin@rasheqa.shop"
               required
               dir="ltr"
             />

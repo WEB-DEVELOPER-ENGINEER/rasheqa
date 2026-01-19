@@ -351,8 +351,8 @@ export default function EditProductPage() {
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-6 py-4 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${activeTab === tab.id
-                    ? 'border-[#286CAF] text-[#286CAF] bg-blue-50/50'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+                  ? 'border-[#286CAF] text-[#286CAF] bg-blue-50/50'
+                  : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
                   }`}
               >
                 <tab.icon className="w-4 h-4" />
@@ -682,7 +682,7 @@ export default function EditProductPage() {
                 <p className="text-sm text-gray-500 mb-6">
                   ارفع ملفات PDF التي سيحصل عليها العميل بعد الشراء. يمكنك رفع ملف واحد أو أكثر.
                 </p>
-                
+
                 <ProductFileUpload
                   productId={productId}
                   files={pdfFiles}
@@ -713,7 +713,7 @@ export default function EditProductPage() {
                     الحجم الإجمالي
                   </label>
                   <div className="px-4 py-3 bg-gray-50 rounded-xl text-gray-600">
-                    {pdfFiles.length > 0 
+                    {pdfFiles.length > 0
                       ? `${pdfFiles.reduce((sum, f) => sum + f.sizeMb, 0).toFixed(2)} MB`
                       : 'لم يتم رفع ملفات'
                     }
@@ -879,7 +879,7 @@ export default function EditProductPage() {
                     {formData.metaTitleAr || formData.nameAr || 'عنوان المنتج'}
                   </p>
                   <p className="text-green-700 text-sm">
-                    rasheqa.com/products/{formData.slug || 'slug'}
+                    rasheqa.shop/products/{formData.slug || 'slug'}
                   </p>
                   <p className="text-gray-600 text-sm">
                     {formData.metaDescAr || formData.shortDescAr || 'وصف المنتج...'}

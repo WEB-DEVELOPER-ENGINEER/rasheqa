@@ -23,13 +23,13 @@ export default function FunnelPageClient({ funnel, product }: FunnelPageClientPr
     import('@/lib/analytics').then((mod) => {
       mod.default.pageView(funnel.heroHeadline || product.nameAr);
       mod.default.viewContent({ id: product.id, name: product.nameAr, price: product.priceAmount });
-    }).catch(() => {});
+    }).catch(() => { });
   }, [funnel, product]);
 
   const scrollToCheckout = () => {
     checkoutRef.current?.scrollIntoView({ behavior: 'smooth' });
-  // Track user initiating checkout from CTA
-  import('@/lib/analytics').then((mod) => mod.default.initiateCheckout({ id: product.id, name: product.nameAr, price: product.priceAmount })).catch(() => {});
+    // Track user initiating checkout from CTA
+    import('@/lib/analytics').then((mod) => mod.default.initiateCheckout({ id: product.id, name: product.nameAr, price: product.priceAmount })).catch(() => { });
   };
 
   // Parse JSON arrays safely
@@ -154,7 +154,7 @@ export default function FunnelPageClient({ funnel, product }: FunnelPageClientPr
             title: funnel.faqHeadline || undefined,
             layout: 'accordion',
             showContact: true,
-            contactEmail: 'info@rasheqa.com',
+            contactEmail: 'info@rasheqa.shop',
           }}
         />
       )}
