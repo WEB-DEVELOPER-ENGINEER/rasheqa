@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { generateOrderNumber } from '@/lib/utils';
+import { generateOrderNumber, getSiteUrl } from '@/lib/utils';
 import { checkoutSchema, formatPhoneNumber } from '@/lib/validation';
 import { createPaymentSession } from '@/services/payments/kashier';
 import { addHours } from 'date-fns';
@@ -38,16 +38,16 @@ export async function GET(request: NextRequest) {
     if (order.paymentStatus === 'PAID') {
       // Order already paid - redirect to success page
       return NextResponse.redirect(
-        `${process.env.NEXT_PUBLIC_APP_URL}/payment-instructions/${order.orderNumber}?status=already-paid`
+        getSiteUrl(`/payment-instructions/${order.orderNumber}?status=already-paid`)
       );
     }
 
     // Build Kashier payment session
     const amountEgp = (order.total / 100).toFixed(2); // convert from piastres to EGP
-    const webhookUrl = `${process.env.NEXT_PUBLIC_APP_URL}/api/webhooks/kashier`;
-    const redirectUrl = `${process.env.NEXT_PUBLIC_APP_URL}/payment-instructions/${order.orderNumber}?status=success`;
+    const webhookUrl = getSiteUrl('/api/webhooks/kashier');
+    const redirectUrl = getSiteUrl(`/payment-instructions/${order.orderNumber}?status=success`);
     const expireAt = addHours(new Date(), 2).toISOString();
-    
+
     // Use unique order ID for each payment attempt (Kashier requires unique order per session)
     const kashierOrderId = `${order.orderNumber}-${Date.now()}`;
 
@@ -57,12 +57,12 @@ export async function GET(request: NextRequest) {
       order: kashierOrderId,
       merchantRedirect: redirectUrl,
       serverWebhook: webhookUrl,
-      customer: order.customerEmail 
-        ? { email: order.customerEmail, reference: order.customerPhone } 
+      customer: order.customerEmail
+        ? { email: order.customerEmail, reference: order.customerPhone }
         : undefined,
       expireAt,
-      metaData: { 
-        productId: order.product.id, 
+      metaData: {
+        productId: order.product.id,
         productName: order.product.nameAr,
         originalOrderNumber: order.orderNumber, // Store original order number for webhook
       },
@@ -123,7 +123,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { productId, fullName, phone, email } = validation.data;
+    const { productId, fullName, phone, email, paymentMethod } = validation.data;
     const formattedPhone = formatPhoneNumber(phone);
 
     // Get product
@@ -150,11 +150,19 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    if (!order) {
+    if (order) {
+      // Update payment method if it changed
+      if (order.paymentMethod !== paymentMethod) {
+        await prisma.order.update({
+          where: { id: order.id },
+          data: { paymentMethod }
+        });
+      }
+    } else {
       // Get IP and user agent for fraud prevention
-      const ipAddress = request.headers.get('x-forwarded-for')?.split(',')[0] || 
-                        request.headers.get('x-real-ip') ||
-                        null;
+      const ipAddress = request.headers.get('x-forwarded-for')?.split(',')[0] ||
+        request.headers.get('x-real-ip') ||
+        null;
       const userAgent = request.headers.get('user-agent') || null;
 
       const orderNumber = generateOrderNumber();
@@ -171,6 +179,7 @@ export async function POST(request: NextRequest) {
           total: product.priceAmount,
           currency: 'EGP',
           paymentStatus: 'PENDING_PAYMENT',
+          paymentMethod,
           ipAddress,
           userAgent,
         },
@@ -194,10 +203,10 @@ export async function POST(request: NextRequest) {
 
     // Build Kashier payment session
     const amountEgp = (order.total / 100).toFixed(2); // convert from piastres to EGP
-    const webhookUrl = `${process.env.NEXT_PUBLIC_APP_URL}/api/webhooks/kashier`;
-    const redirectUrl = `${process.env.NEXT_PUBLIC_APP_URL}/payment-instructions/${order.orderNumber}?status=success`;
+    const webhookUrl = getSiteUrl('/api/webhooks/kashier');
+    const redirectUrl = getSiteUrl(`/payment-instructions/${order.orderNumber}?status=success`);
     const expireAt = addHours(new Date(), 2).toISOString();
-    
+
     // Use unique order ID for each payment attempt (Kashier requires unique order per session)
     const kashierOrderId = `${order.orderNumber}-${Date.now()}`;
 
@@ -209,8 +218,8 @@ export async function POST(request: NextRequest) {
       serverWebhook: webhookUrl,
       customer: email ? { email, reference: order.customerPhone } : undefined,
       expireAt,
-      metaData: { 
-        productId: product.id, 
+      metaData: {
+        productId: product.id,
         productName: product.nameAr,
         originalOrderNumber: order.orderNumber, // Store original order number for webhook
       },

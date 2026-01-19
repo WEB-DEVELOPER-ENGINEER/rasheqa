@@ -11,7 +11,7 @@ export function generateOrderNumber(): string {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   const random = crypto.randomBytes(3).toString('hex').toUpperCase();
-  
+
   return `ORD-${year}${month}${day}-${random}`;
 }
 
@@ -147,9 +147,17 @@ export function truncate(text: string, length: number): string {
 
 /**
  * Get site URL (with or without trailing slash)
+ * Prioritizes environment variables, falls back to production domain
  */
 export function getSiteUrl(path: string = ''): string {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+  const baseUrl =
+    process.env.NEXT_PUBLIC_APP_URL ||
+    process.env.NEXT_PUBLIC_BASE_URL ||
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    'https://rasheqa.shop';
+
   const cleanPath = path.startsWith('/') ? path : `/${path}`;
-  return `${baseUrl}${cleanPath}`;
+  // Ensure no double slashes if baseUrl ends with /
+  const normalizedBase = baseUrl.endsWith('/') ? baseUrl.slice(0, -1) : baseUrl;
+  return `${normalizedBase}${cleanPath}`;
 }

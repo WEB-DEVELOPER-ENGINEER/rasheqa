@@ -45,6 +45,14 @@ export async function POST(request: NextRequest) {
     });
 
     if (existingOrder) {
+      // Update payment method if it changed
+      if (existingOrder.paymentMethod !== paymentMethod) {
+        await prisma.order.update({
+          where: { id: existingOrder.id },
+          data: { paymentMethod }
+        });
+      }
+
       // Return existing order number instead of creating duplicate
       return NextResponse.json({
         orderNumber: existingOrder.orderNumber,
@@ -56,9 +64,9 @@ export async function POST(request: NextRequest) {
     const orderNumber = generateOrderNumber();
 
     // Get IP and user agent for fraud prevention
-    const ipAddress = request.headers.get('x-forwarded-for')?.split(',')[0] || 
-                      request.headers.get('x-real-ip') ||
-                      null;
+    const ipAddress = request.headers.get('x-forwarded-for')?.split(',')[0] ||
+      request.headers.get('x-real-ip') ||
+      null;
     const userAgent = request.headers.get('user-agent') || null;
 
     const order = await prisma.order.create({

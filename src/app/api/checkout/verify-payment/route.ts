@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { sendAccessLinkEmail } from '@/lib/email';
-import { generateSecureToken, getExpirationDate } from '@/lib/utils';
+import { generateSecureToken, getExpirationDate, getSiteUrl } from '@/lib/utils';
 
 /**
  * POST /api/checkout/verify-payment
@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
         success: true,
         alreadyProcessed: true,
         accessLink: existingLink
-          ? `${process.env.NEXT_PUBLIC_APP_URL}/view/${existingLink.secureToken}`
+          ? getSiteUrl(`/view/${existingLink.secureToken}`)
           : null,
       });
     }
@@ -93,7 +93,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    const accessLink = `${process.env.NEXT_PUBLIC_APP_URL}/view/${downloadLink.secureToken}`;
+    const accessLink = getSiteUrl(`/view/${downloadLink.secureToken}`);
 
     // Send email if customer has email
     if (order.customerEmail) {

@@ -1,16 +1,17 @@
 import { Resend } from 'resend';
 import { isSmtpConfigured, sendSmtpEmail } from './smtp';
+import { getSiteUrl } from './utils';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 // Base URL for assets - needed for email images
-const getBaseUrl = () => process.env.NEXT_PUBLIC_BASE_URL || 'https://rasheqa.shop';
+const getBaseUrl = () => getSiteUrl();
 
 /**
  * Get the logo URL for email templates
  * Uses absolute URL for proper rendering across email clients
  */
-const getLogoUrl = () => `${getBaseUrl()}/logo.webp`;
+const getLogoUrl = () => getSiteUrl('/logo.webp');
 
 /**
  * Common email header with logo - compatible with major email clients
