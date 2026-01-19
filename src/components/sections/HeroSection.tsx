@@ -135,13 +135,12 @@ export default function HeroSection() {
           <div className="lg:col-span-7 text-center lg:text-right">
             {/* Credibility badge - CSS animation */}
             <div
-              className={`
-                inline-flex items-center gap-3 px-5 py-2.5 
-                bg-white/10 backdrop-blur-md text-white/90 rounded-full mb-8 
-                border border-white/10
-                transition-all duration-700 ease-out
-                ${isVisible ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-5 scale-95'}
-              `}
+              className="
+                  inline-flex items-center gap-3 px-5 py-2.5 
+                  bg-white/10 backdrop-blur-md text-white/90 rounded-full mb-8 
+                  border border-white/10
+                  animate-in fade-in slide-in-from-bottom-4 duration-700
+                "
             >
               <div className="flex items-center gap-1">
                 {[...Array(5)].map((_, i) => (
@@ -152,13 +151,12 @@ export default function HeroSection() {
               <span className="text-sm font-medium">موثوق من آلاف العملاء</span>
             </div>
 
-            {/* Main headline - CSS animation */}
+            {/* Main headline - CRITICAL FOR LCP - No JS dependency for visibility */}
             <h1
-              className={`
-                text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold text-white mb-6 leading-[1.15]
-                transition-all duration-700 ease-out delay-100
-                ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}
-              `}
+              className="
+                  text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold text-white mb-6 leading-[1.15]
+                  animate-in fade-in slide-in-from-bottom-6 duration-1000 fill-mode-both
+                "
             >
               <span className="block">ابدأ رحلتك نحو</span>
               <span className="block mt-2 bg-gradient-to-l from-primary-300 via-primary-400 to-primary-300 bg-clip-text text-transparent">
@@ -168,11 +166,10 @@ export default function HeroSection() {
 
             {/* Rotating promises - CSS transitions */}
             <div
-              className={`
-                h-8 mb-8 overflow-hidden
-                transition-all duration-700 ease-out delay-200
-                ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'}
-              `}
+              className="
+                  h-8 mb-8 overflow-hidden
+                  animate-in fade-in slide-in-from-bottom-4 duration-700 delay-300 fill-mode-both
+                "
             >
               <div
                 className="flex items-center justify-center lg:justify-start gap-2 text-primary-300 transition-opacity duration-400"
@@ -185,11 +182,10 @@ export default function HeroSection() {
 
             {/* Value proposition - CSS animation */}
             <p
-              className={`
-                text-lg sm:text-xl text-white/80 mb-10 max-w-2xl mx-auto lg:mx-0 leading-relaxed
-                transition-all duration-700 ease-out delay-300
-                ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'}
-              `}
+              className="
+                  text-lg sm:text-xl text-white/80 mb-10 max-w-2xl mx-auto lg:mx-0 leading-relaxed
+                  animate-in fade-in slide-in-from-bottom-4 duration-700 delay-500 fill-mode-both
+                "
             >
               برامج تغذية رقمية شاملة بصيغة PDF، مُعدّة بعناية من متخصصين.
               وصول فوري إلى خطة واضحة ومبنية بأسلوب مدروس.
@@ -197,11 +193,10 @@ export default function HeroSection() {
 
             {/* CTA Buttons - CSS animation */}
             <div
-              className={`
-                flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-12
-                transition-all duration-700 ease-out delay-[400ms]
-                ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'}
-              `}
+              className="
+                  flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-12
+                  animate-in fade-in slide-in-from-bottom-4 duration-700 delay-700 fill-mode-both
+                "
             >
               {/* Primary CTA */}
               <button
@@ -225,11 +220,10 @@ export default function HeroSection() {
 
             {/* Trust markers - CSS animation */}
             <div
-              className={`
-                flex flex-wrap items-center gap-6 justify-center lg:justify-start
-                transition-all duration-700 ease-out delay-500
-                ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'}
-              `}
+              className="
+                  flex flex-wrap items-center gap-6 justify-center lg:justify-start
+                  animate-in fade-in duration-700 delay-1000 fill-mode-both
+                "
             >
               {trustMarkers.map((marker, index) => (
                 <div
@@ -245,22 +239,20 @@ export default function HeroSection() {
 
           {/* Visual Column - 5 cols - CSS animation */}
           <div
-            className={`
+            className="
               lg:col-span-5 relative
-              transition-all duration-1000 ease-out delay-200
-              ${isVisible ? 'opacity-100 translate-x-0 scale-100' : 'opacity-0 translate-x-10 scale-95'}
-            `}
+              animate-in fade-in slide-in-from-bottom-6 duration-1000 delay-200 fill-mode-both
+            "
           >
             {/* Main card - Premium feel */}
             <div className="relative bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl p-8 border border-white/20">
               {/* Floating badge */}
               <div
-                className={`
+                className="
                   absolute -top-4 -right-4 bg-gradient-to-br from-primary-500 to-primary-600 
                   text-white px-5 py-2.5 rounded-xl shadow-lg shadow-primary-500/30
-                  transition-all duration-700 ease-out delay-700
-                  ${isVisible ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-80 translate-y-2'}
-                `}
+                  animate-in fade-in slide-in-from-bottom-4 duration-700 delay-700 fill-mode-both
+                "
               >
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4" aria-hidden="true" />
@@ -291,12 +283,12 @@ export default function HeroSection() {
                 {stats.map((stat, index) => (
                   <div
                     key={index}
-                    className={`
+                    className="
                       group text-center p-4 bg-gradient-to-br from-gray-50 to-primary-50/50 
                       rounded-xl hover:shadow-md transition-all duration-300 cursor-default
-                      ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}
-                    `}
-                    style={{ transitionDelay: `${600 + index * 100}ms` }}
+                      animate-in fade-in slide-in-from-bottom-4 duration-500 fill-mode-both
+                    "
+                    style={{ animationDelay: `${600 + index * 100}ms` }}
                   >
                     <stat.icon className="w-5 h-5 text-primary-600 mx-auto mb-2 group-hover:scale-110 transition-transform" aria-hidden="true" />
                     <div className="text-xl font-bold text-gray-900">{stat.value}</div>
@@ -307,11 +299,10 @@ export default function HeroSection() {
 
               {/* Social proof strip */}
               <div
-                className={`
+                className="
                   mt-6 pt-6 border-t border-gray-100
-                  transition-all duration-700 ease-out delay-[900ms]
-                  ${isVisible ? 'opacity-100' : 'opacity-0'}
-                `}
+                  animate-in fade-in duration-700 delay-1000 fill-mode-both
+                "
               >
                 <div className="flex items-center justify-center gap-3">
                   <div className="flex -space-x-2 rtl:space-x-reverse">
@@ -335,11 +326,10 @@ export default function HeroSection() {
 
             {/* Floating elements for depth - CSS animation */}
             <div
-              className={`
+              className="
                 absolute -left-6 top-1/4 bg-white rounded-xl shadow-lg p-3 hidden lg:flex items-center gap-3
-                transition-all duration-700 ease-out delay-[800ms]
-                ${isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-5'}
-              `}
+                animate-in fade-in slide-in-from-bottom-4 duration-700 delay-[800ms] fill-mode-both
+              "
             >
               <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
                 <Award className="w-5 h-5 text-green-600" aria-hidden="true" />
@@ -351,11 +341,10 @@ export default function HeroSection() {
             </div>
 
             <div
-              className={`
+              className="
                 absolute -right-4 bottom-1/4 bg-white rounded-xl shadow-lg p-3 hidden lg:flex items-center gap-3
-                transition-all duration-700 ease-out delay-[900ms]
-                ${isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-5'}
-              `}
+                animate-in fade-in slide-in-from-bottom-4 duration-700 delay-[900ms] fill-mode-both
+              "
             >
               <div className="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center">
                 <Heart className="w-5 h-5 text-rose-600 fill-rose-600" aria-hidden="true" />

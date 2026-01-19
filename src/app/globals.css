@@ -5,6 +5,80 @@
 */
 @import "tailwindcss";
 
+/* === Custom Animations for Performance === */
+@layer utilities {
+  .animate-in {
+    animation-fill-mode: both;
+    animation-duration: 700ms;
+  }
+
+  .fade-in {
+    animation-name: fade-in;
+  }
+
+  .slide-in-from-bottom-4 {
+    animation-name: slide-in-from-bottom-4;
+  }
+
+  .slide-in-from-bottom-6 {
+    animation-name: slide-in-from-bottom-6;
+  }
+
+  .fill-mode-both {
+    animation-fill-mode: both;
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slide-in-from-bottom-4 {
+    from {
+      transform: translateY(1rem);
+      opacity: 0;
+    }
+
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes slide-in-from-bottom-6 {
+    from {
+      transform: translateY(1.5rem);
+      opacity: 0;
+    }
+
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  .delay-300 {
+    animation-delay: 300ms;
+  }
+
+  .delay-500 {
+    animation-delay: 500ms;
+  }
+
+  .delay-700 {
+    animation-delay: 700ms;
+  }
+
+  .delay-1000 {
+    animation-delay: 1000ms;
+  }
+}
+
 /* ============================================
    Healthcare Platform Design System
    رشيقة للتغذية العلاجية - Clinical Design Tokens
@@ -23,7 +97,7 @@
   --primary-800: #1F5A3E;
   --primary-900: #1A4832;
   --primary-950: #0D2A1C;
-  
+
   /* === Secondary Colors - Medical Authority === */
   --secondary-50: #EDF5FC;
   --secondary-100: #D8E9F8;
@@ -36,7 +110,7 @@
   --secondary-800: #153966;
   --secondary-900: #132F55;
   --secondary-950: #0C1E38;
-  
+
   /* === Neutral Colors - Clinical Clean === */
   --gray-25: #FCFCFD;
   --gray-50: #F9FAFB;
@@ -50,35 +124,35 @@
   --gray-800: #1F2937;
   --gray-900: #111827;
   --gray-950: #030712;
-  
+
   /* === Semantic Colors === */
   --success-50: #ECFDF5;
   --success-500: #10B981;
   --success-600: #059669;
   --success-700: #047857;
-  
+
   --warning-50: #FFFBEB;
   --warning-500: #F59E0B;
   --warning-600: #D97706;
   --warning-700: #B45309;
-  
+
   --error-50: #FEF2F2;
   --error-500: #EF4444;
   --error-600: #DC2626;
   --error-700: #B91C1C;
-  
+
   --info-50: #EFF6FF;
   --info-500: #3B82F6;
   --info-600: #2563EB;
   --info-700: #1D4ED8;
-  
+
   /* === Nature Accents - Holistic Wellness === */
   --nature-sage: #A8C4A2;
   --nature-eucalyptus: #6B9B84;
   --nature-sand: #E8DED1;
   --nature-cream: #FBF9F6;
   --nature-stone: #ADA79A;
-  
+
   /* === Spacing Scale === */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -93,11 +167,11 @@
   --space-20: 5rem;
   --space-24: 6rem;
   --space-32: 8rem;
-  
+
   /* === Typography === */
   --font-sans: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
   --font-display: 'Cairo', Georgia, 'Times New Roman', serif;
-  
+
   /* === Shadows - Clinical Depth === */
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
@@ -105,7 +179,7 @@
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
   --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
   --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
-  
+
   /* === Border Radius === */
   --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
@@ -113,13 +187,13 @@
   --radius-xl: 1rem;
   --radius-2xl: 1.5rem;
   --radius-full: 9999px;
-  
+
   /* === Transitions === */
   --ease-clinical: cubic-bezier(0.25, 0.1, 0.25, 1);
   --duration-fast: 150ms;
   --duration-normal: 250ms;
   --duration-slow: 400ms;
-  
+
   /* === Z-Index Scale === */
   --z-base: 0;
   --z-dropdown: 1000;
@@ -137,7 +211,7 @@
   --color-background: var(--gray-25);
   --color-foreground: var(--gray-900);
   --font-sans: var(--font-sans);
-  
+
   /* Primary Colors */
   --color-primary-50: var(--primary-50);
   --color-primary-100: var(--primary-100);
@@ -149,7 +223,7 @@
   --color-primary-700: var(--primary-700);
   --color-primary-800: var(--primary-800);
   --color-primary-900: var(--primary-900);
-  
+
   /* Secondary Colors */
   --color-secondary-50: var(--secondary-50);
   --color-secondary-100: var(--secondary-100);
@@ -161,7 +235,7 @@
   --color-secondary-700: var(--secondary-700);
   --color-secondary-800: var(--secondary-800);
   --color-secondary-900: var(--secondary-900);
-  
+
   /* Nature Accents */
   --color-nature-sage: var(--nature-sage);
   --color-nature-eucalyptus: var(--nature-eucalyptus);
@@ -207,7 +281,12 @@ body {
 /* ============================================
    Typography - Medical Authority
    ============================================ */
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: var(--font-sans);
   font-weight: 700;
   line-height: 1.2;
@@ -312,29 +391,23 @@ h1, h2, h3, h4, h5, h6 {
    Gradients - Clinical & Calming
    ============================================ */
 .gradient-hero {
-  background: linear-gradient(
-    135deg,
-    var(--secondary-600) 0%,
-    var(--secondary-500) 35%,
-    var(--primary-500) 100%
-  );
+  background: linear-gradient(135deg,
+      var(--secondary-600) 0%,
+      var(--secondary-500) 35%,
+      var(--primary-500) 100%);
 }
 
 .gradient-trust {
-  background: linear-gradient(
-    180deg,
-    var(--gray-25) 0%,
-    var(--primary-50) 100%
-  );
+  background: linear-gradient(180deg,
+      var(--gray-25) 0%,
+      var(--primary-50) 100%);
 }
 
 .gradient-nature {
-  background: linear-gradient(
-    135deg,
-    var(--nature-cream) 0%,
-    var(--primary-50) 50%,
-    var(--nature-sand) 100%
-  );
+  background: linear-gradient(135deg,
+      var(--nature-cream) 0%,
+      var(--primary-50) 50%,
+      var(--nature-sand) 100%);
 }
 
 .gradient-text-primary {
@@ -491,15 +564,20 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 @keyframes blob-float {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translate(0, 0) scale(1);
   }
+
   25% {
     transform: translate(20px, -20px) scale(1.05);
   }
+
   50% {
     transform: translate(0, 20px) scale(0.95);
   }
+
   75% {
     transform: translate(-20px, -10px) scale(1.02);
   }
@@ -512,6 +590,7 @@ h1, h2, h3, h4, h5, h6 {
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -522,6 +601,7 @@ h1, h2, h3, h4, h5, h6 {
     opacity: 0;
     transform: translateY(20px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -533,6 +613,7 @@ h1, h2, h3, h4, h5, h6 {
     opacity: 0;
     transform: scale(0.95);
   }
+
   to {
     opacity: 1;
     transform: scale(1);
@@ -544,6 +625,7 @@ h1, h2, h3, h4, h5, h6 {
     opacity: 0;
     transform: translateX(-20px);
   }
+
   to {
     opacity: 1;
     transform: translateX(0);
@@ -551,19 +633,25 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 @keyframes pulse-gentle {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 1;
   }
+
   50% {
     opacity: 0.7;
   }
 }
 
 @keyframes pulse-slow {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.4;
     transform: scale(1);
   }
+
   50% {
     opacity: 0.6;
     transform: scale(1.05);
@@ -574,15 +662,19 @@ h1, h2, h3, h4, h5, h6 {
   0% {
     background-position: -200% 0;
   }
+
   100% {
     background-position: 200% 0;
   }
 }
 
 @keyframes float {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0);
   }
+
   50% {
     transform: translateY(-10px);
   }
@@ -592,6 +684,7 @@ h1, h2, h3, h4, h5, h6 {
   from {
     height: 0;
   }
+
   to {
     height: var(--radix-accordion-content-height);
   }
@@ -601,6 +694,7 @@ h1, h2, h3, h4, h5, h6 {
   from {
     height: var(--radix-accordion-content-height);
   }
+
   to {
     height: 0;
   }
@@ -610,6 +704,7 @@ h1, h2, h3, h4, h5, h6 {
   from {
     width: 0;
   }
+
   to {
     width: var(--progress-width, 100%);
   }
@@ -641,7 +736,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .animate-shimmer {
   animation: shimmer 2s linear infinite;
-  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.4) 50%, transparent 100%);
   background-size: 200% 100%;
 }
 
@@ -704,12 +799,10 @@ h1, h2, h3, h4, h5, h6 {
    Loading States
    ============================================ */
 .skeleton {
-  background: linear-gradient(
-    90deg,
-    var(--gray-100) 25%,
-    var(--gray-50) 50%,
-    var(--gray-100) 75%
-  );
+  background: linear-gradient(90deg,
+      var(--gray-100) 25%,
+      var(--gray-50) 50%,
+      var(--gray-100) 75%);
   background-size: 200% 100%;
   animation: skeleton-loading 1.5s ease-in-out infinite;
   border-radius: var(--radius-md);
@@ -719,6 +812,7 @@ h1, h2, h3, h4, h5, h6 {
   0% {
     background-position: 200% 0;
   }
+
   100% {
     background-position: -200% 0;
   }
@@ -771,6 +865,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
@@ -782,12 +877,13 @@ h1, h2, h3, h4, h5, h6 {
 
 /* High contrast mode support */
 @media (prefers-contrast: high) {
+
   .card-clinical,
   .card-elevated {
     border-width: 2px;
     border-color: var(--gray-900);
   }
-  
+
   .btn-primary,
   .btn-secondary {
     border: 2px solid currentColor;
@@ -801,12 +897,12 @@ h1, h2, h3, h4, h5, h6 {
   .no-print {
     display: none !important;
   }
-  
+
   body {
     background: white;
     color: black;
   }
-  
+
   .card-clinical,
   .card-elevated {
     box-shadow: none;
@@ -1036,10 +1132,13 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 @keyframes highlight-pulse {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0;
     transform: scale(1);
   }
+
   50% {
     opacity: 0.1;
     transform: scale(1.02);
@@ -1103,7 +1202,7 @@ h1, h2, h3, h4, h5, h6 {
   left: -100%;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
   transition: left 0.5s ease;
 }
 
@@ -1152,6 +1251,7 @@ h1, h2, h3, h4, h5, h6 {
     opacity: 0;
     transform: translateX(20px);
   }
+
   to {
     opacity: 1;
     transform: translateX(0);
