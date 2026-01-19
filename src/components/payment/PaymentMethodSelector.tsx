@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import SecureInstapayQR from '@/components/payment/SecureInstapayQR';
 import { formatPriceNumber, getWhatsAppLink } from '@/lib/utils';
+import analytics from '@/lib/analytics';
 
 interface PaymentMethodSelectorProps {
   order: {
@@ -11,6 +12,7 @@ interface PaymentMethodSelectorProps {
     total: number;
     customerName: string;
     productName: string;
+    productId: string;
   };
   initialPaymentMethod?: 'card' | 'instapay' | null;
   instapayNumber: string;
@@ -37,6 +39,17 @@ export default function PaymentMethodSelector({
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethod>(getInitialMethod);
   const [showChangeOption, setShowChangeOption] = useState(!!initialPaymentMethod);
 
+  // Track payment method selection
+  useEffect(() => {
+    if (selectedMethod === 'none') return;
+
+    analytics.addPaymentInfo(selectedMethod === 'kashier' ? 'card' : 'instapay', {
+      id: order.productId,
+      name: order.productName,
+      price: order.total
+    });
+  }, [selectedMethod, order.productId, order.productName, order.total]);
+
   // WhatsApp message for payment confirmation
   const whatsappMessage = `السلام عليكم 👋
 أنا أكملت الدفع للطلب رقم: ${order.orderNumber}
@@ -49,6 +62,19 @@ export default function PaymentMethodSelector({
 
   // If we have an initial method, show instructions directly without selection UI
   const hasPreselectedMethod = showChangeOption && selectedMethod !== 'none';
+
+  const handleKashierClick = () => {
+    analytics.addPaymentInfo('card', {
+      id: order.productId,
+      name: order.productName,
+      price: order.total
+    });
+    analytics.track('click_pay_now', {
+      order_number: order.orderNumber,
+      product_id: order.productId,
+      value: order.total
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -102,8 +128,8 @@ export default function PaymentMethodSelector({
             <button
               onClick={() => setSelectedMethod(selectedMethod === 'instapay' ? 'none' : 'instapay')}
               className={`p-4 rounded-xl border-2 transition-all text-right ${selectedMethod === 'instapay'
-                  ? 'border-[#286CAF] bg-[#286CAF]/5'
-                  : 'border-gray-200 hover:border-gray-300'
+                ? 'border-[#286CAF] bg-[#286CAF]/5'
+                : 'border-gray-200 hover:border-gray-300'
                 }`}
             >
               <div className="flex items-center gap-3">
@@ -137,8 +163,8 @@ export default function PaymentMethodSelector({
             <button
               onClick={() => setSelectedMethod(selectedMethod === 'kashier' ? 'none' : 'kashier')}
               className={`p-4 rounded-xl border-2 transition-all text-right ${selectedMethod === 'kashier'
-                  ? 'border-[#7DD6A5] bg-[#7DD6A5]/5'
-                  : 'border-gray-200 hover:border-gray-300'
+                ? 'border-[#7DD6A5] bg-[#7DD6A5]/5'
+                : 'border-gray-200 hover:border-gray-300'
                 }`}
             >
               <div className="flex items-center gap-3">
@@ -265,6 +291,7 @@ export default function PaymentMethodSelector({
             </p>
             <Link
               href={`/api/checkout/create-payment?orderNumber=${order.orderNumber}`}
+              onClick={handleKashierClick}
               className="inline-flex items-center gap-2 bg-gradient-to-r from-[#7DD6A5] to-[#5bc48a] hover:from-[#6bc996] hover:to-[#4ab37a] active:scale-[0.98] text-white px-8 py-4 rounded-xl font-bold text-lg shadow-lg shadow-[#7DD6A5]/25 hover:shadow-xl hover:shadow-[#7DD6A5]/40 transition-all duration-200"
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

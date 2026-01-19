@@ -50,17 +50,17 @@ export default async function PaymentInstructionsPage({ params }: PaymentInstruc
   return (
     <main className="min-h-screen bg-white">
       <Header />
-      <TrackPageView 
-        pageName="تعليمات الدفع" 
-        pageType="checkout" 
-        additionalData={{ 
-          order_number: order.orderNumber, 
+      <TrackPageView
+        pageName="تعليمات الدفع"
+        pageType="checkout"
+        additionalData={{
+          order_number: order.orderNumber,
           product_id: order.product.id,
           product_name: order.product.nameAr,
           value: order.total
         }}
       />
-      
+
       <div className="pt-20">
         {/* Breadcrumb */}
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
@@ -74,8 +74,8 @@ export default async function PaymentInstructionsPage({ params }: PaymentInstruc
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           {/* Payment Success Handler - processes Kashier callback */}
           <Suspense fallback={null}>
-            <PaymentSuccessHandler 
-              orderNumber={order.orderNumber} 
+            <PaymentSuccessHandler
+              orderNumber={order.orderNumber}
               customerEmail={order.customerEmail}
             />
           </Suspense>
@@ -119,6 +119,7 @@ export default async function PaymentInstructionsPage({ params }: PaymentInstruc
               total: order.total,
               customerName: order.customerName,
               productName: order.product.nameAr,
+              productId: order.product.id,
             }}
             initialPaymentMethod={order.paymentMethod as 'card' | 'instapay' | null}
             instapayNumber={instapayNumber}

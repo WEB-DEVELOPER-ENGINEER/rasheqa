@@ -1,19 +1,11 @@
 /**
- * Client-side analytics helper: fires to GTM dataLayer and internal /api/analytics/log.
+ * Client-side analytics helper: fires to GTM dataLayer and direct pixels (Meta, TikTok).
  * 
  * ARCHITECTURE:
- * All events push to dataLayer ONLY. GTM is the single source of truth 
- * for orchestrating all downstream pixels (GA4, Meta, TikTok, etc.).
- * 
- * This approach provides:
- * - Single network overhead (GTM handles everything)
- * - Consistent event naming across platforms
- * - Centralized management through GTM UI
- * - Proper consent gating handled by GTM
- * - No duplicate pixel fires
- * 
- * IMPORTANT: Do not call window.fbq, window.gtag, etc. directly.
- * Configure all pixels in GTM container to fire based on dataLayer events.
+ * 1. Pushes to dataLayer for GTM orchestration (Single Source of Truth).
+ * 2. Pushes directly to Meta (fbq) and TikTok (ttq) as a ROBUST FALLBACK.
+ *    This ensures tracking works even if GTM tags are not yet configured.
+ * 3. Logs to internal API for server-side correlation.
  */
 
 // Type definitions
@@ -62,6 +54,9 @@ export type ErrorData = {
 declare global {
   interface Window {
     dataLayer: DataLayerEvent[];
+    fbq: any;
+    ttq: any;
+    mixpanel: any;
   }
 }
 
@@ -106,8 +101,8 @@ function getSessionId(): string {
  */
 function getDataLayer(): DataLayerEvent[] {
   if (typeof window === 'undefined') return [];
-  window.dataLayer = window.dataLayer || [];
-  return window.dataLayer;
+  (window as any).dataLayer = (window as any).dataLayer || [];
+  return (window as any).dataLayer;
 }
 
 /**
@@ -202,6 +197,13 @@ export const analytics = {
 
     pushToDataLayer('page_view', eventData);
     logInternal('PAGE_VIEW', eventData);
+
+    // Direct Pixel Fallbacks
+    if (typeof window !== 'undefined') {
+      if (window.fbq) window.fbq('track', 'PageView');
+      if (window.ttq) window.ttq.page();
+      if (window.mixpanel) window.mixpanel.track('Page View', eventData);
+    }
   },
 
   viewContent: (product: ProductLike): void => {
@@ -226,6 +228,30 @@ export const analytics = {
 
     pushToDataLayer('view_content', eventData);
     logInternal('VIEW_CONTENT', eventData);
+
+    // Direct Pixel Fallbacks
+    if (typeof window !== 'undefined') {
+      if (window.fbq) {
+        window.fbq('track', 'ViewContent', {
+          content_ids: [product.id],
+          content_name: product.name,
+          content_type: 'product',
+          value: price,
+          currency: product.currency || 'EGP',
+        });
+      }
+      if (window.ttq) {
+        window.ttq.track('ViewContent', {
+          contents: [{
+            content_id: product.id,
+            content_name: product.name,
+            content_type: 'product',
+          }],
+          value: price,
+          currency: product.currency || 'EGP',
+        });
+      }
+    }
   },
 
   initiateCheckout: (product: ProductLike): void => {
@@ -252,6 +278,30 @@ export const analytics = {
 
     pushToDataLayer('begin_checkout', eventData);
     logInternal('INITIATE_CHECKOUT', eventData);
+
+    // Direct Pixel Fallbacks
+    if (typeof window !== 'undefined') {
+      if (window.fbq) {
+        window.fbq('track', 'InitiateCheckout', {
+          content_ids: [product.id],
+          content_name: product.name,
+          content_type: 'product',
+          value: price,
+          currency: product.currency || 'EGP',
+        });
+      }
+      if (window.ttq) {
+        window.ttq.track('InitiateCheckout', {
+          contents: [{
+            content_id: product.id,
+            content_name: product.name,
+            content_type: 'product',
+          }],
+          value: price,
+          currency: product.currency || 'EGP',
+        });
+      }
+    }
   },
 
   addPaymentInfo: (method: string, product?: ProductLike): void => {
@@ -268,6 +318,12 @@ export const analytics = {
 
     pushToDataLayer('add_payment_info', eventData);
     logInternal('ADD_PAYMENT_INFO', eventData);
+
+    // Direct Pixel Fallbacks
+    if (typeof window !== 'undefined') {
+      if (window.fbq) window.fbq('track', 'AddPaymentInfo');
+      if (window.ttq) window.ttq.track('AddPaymentInfo');
+    }
   },
 
   placeOrder: (order: PurchaseData): void => {
@@ -295,6 +351,23 @@ export const analytics = {
 
     pushToDataLayer('place_order', eventData);
     logInternal('PLACE_ORDER', eventData);
+
+    // Direct Pixel Fallbacks
+    if (typeof window !== 'undefined') {
+      // TikTok "PlaceAnOrder" is a standard event
+      if (window.ttq) {
+        window.ttq.track('PlaceAnOrder', {
+          contents: [{
+            content_id: order.productId,
+            content_name: order.productName,
+            content_type: 'product',
+          }],
+          value: price,
+          currency: order.currency || 'EGP',
+        });
+      }
+      // Meta doesn't have "PlaceOrder", usually mapped to "InitiateCheckout" or custom
+    }
   },
 
   purchase: (order: PurchaseData): void => {
@@ -322,11 +395,40 @@ export const analytics = {
 
     pushToDataLayer('purchase', eventData);
     logInternal('PURCHASE', eventData);
+
+    // Direct Pixel Fallbacks
+    if (typeof window !== 'undefined') {
+      if (window.fbq) {
+        window.fbq('track', 'Purchase', {
+          content_ids: [order.productId],
+          content_name: order.productName,
+          content_type: 'product',
+          value: price,
+          currency: order.currency || 'EGP',
+          transaction_id: order.orderId,
+        });
+      }
+      if (window.ttq) {
+        window.ttq.track('CompletePayment', {
+          contents: [{
+            content_id: order.productId,
+            content_name: order.productName,
+            content_type: 'product',
+          }],
+          value: price,
+          currency: order.currency || 'EGP',
+        });
+      }
+    }
   },
 
   track: (eventName: string, data: DataLayerEvent = {}): void => {
     pushToDataLayer(eventName, data);
     logInternal(eventName.toUpperCase().replace(/-/g, '_'), data);
+
+    if (typeof window !== 'undefined' && window.mixpanel) {
+      window.mixpanel.track(eventName, data);
+    }
   },
 
   ctaClick: (data: CTAClickData): void => {
@@ -366,6 +468,11 @@ export const analytics = {
         form_id: data.formId,
         form_name: data.formName,
       });
+
+      if (typeof window !== 'undefined') {
+        if (window.fbq) window.fbq('track', 'Lead');
+        if (window.ttq) window.ttq.track('SubmitForm');
+      }
     }
 
     logInternal('FORM_SUBMIT', eventData);
