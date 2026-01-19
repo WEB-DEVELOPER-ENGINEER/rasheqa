@@ -11,7 +11,7 @@ import { generateSecureToken, getExpirationDate } from '@/lib/utils';
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    
+
     const {
       orderNumber,
       paymentStatus,
@@ -47,11 +47,11 @@ export async function POST(request: NextRequest) {
       const existingLink = await prisma.downloadLink.findFirst({
         where: { orderId: order.id, isActive: true },
       });
-      
+
       return NextResponse.json({
         success: true,
         alreadyProcessed: true,
-        accessLink: existingLink 
+        accessLink: existingLink
           ? `${process.env.NEXT_PUBLIC_APP_URL}/view/${existingLink.secureToken}`
           : null,
       });
@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
     // Optional: Verify signature if provided
     // For test mode, we might skip this
     // In production, you should verify the signature
-    
+
     // Update order status
     await prisma.order.update({
       where: { id: order.id },
@@ -150,6 +150,8 @@ export async function POST(request: NextRequest) {
       success: true,
       accessLink,
       orderNumber: order.orderNumber,
+      productId: order.productId,
+      productName: order.productNameSnapshot,
     });
   } catch (error) {
     console.error('Error verifying payment:', error);

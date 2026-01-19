@@ -16,9 +16,9 @@ export default function PaymentSuccessHandler({ orderNumber, customerEmail }: Pa
   const merchantOrderId = searchParams.get('merchantOrderId');
   const amount = searchParams.get('amount');
   const currency = searchParams.get('currency');
-  
+
   const isPaymentSuccess = paymentStatus === 'SUCCESS' || paymentStatus === 'success';
-  
+
   const [status, setStatus] = useState<'idle' | 'checking' | 'success' | 'error'>(
     isPaymentSuccess ? 'checking' : 'idle'
   );
@@ -30,7 +30,7 @@ export default function PaymentSuccessHandler({ orderNumber, customerEmail }: Pa
     // Only process if we have payment success params and haven't verified yet
     if (isPaymentSuccess && !hasVerified.current) {
       hasVerified.current = true;
-      
+
       fetch('/api/checkout/verify-payment', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -54,8 +54,14 @@ export default function PaymentSuccessHandler({ orderNumber, customerEmail }: Pa
             setAccessLink(data.accessLink);
             // fire client purchase event for external pixels
             import('@/lib/analytics').then((mod) => {
-              mod.default.purchase({ orderId: orderNumber, value: Number(amount) || 0, currency: currency || 'EGP', productId: data?.productId || '', productName: data?.productName || '' });
-            }).catch(() => {});
+              mod.default.purchase({
+                orderId: orderNumber,
+                value: Number(amount) || 0,
+                currency: currency || 'EGP',
+                productId: data.productId || '',
+                productName: data.productName || ''
+              });
+            }).catch(() => { });
           } else {
             setStatus('error');
             setError(data.error || 'فشل التحقق من الدفع');

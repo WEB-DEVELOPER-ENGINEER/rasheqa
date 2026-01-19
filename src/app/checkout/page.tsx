@@ -172,9 +172,15 @@ function CheckoutContent() {
       const data = await response.json();
 
       if (response.ok) {
-        // Track successful form submission
+        // Track successful form submission and place order
         import('@/lib/analytics').then((mod) => {
           mod.default.formSubmit({ formId: 'checkout-form', formName: 'Checkout', success: true });
+          mod.default.placeOrder({
+            orderId: data.orderNumber,
+            value: product.priceAmount,
+            productId: product.id,
+            productName: product.nameAr
+          });
           mod.default.pageView('Payment Instructions');
         }).catch(() => { });
         router.push(`/payment-instructions/${data.orderNumber}`);
@@ -222,8 +228,15 @@ function CheckoutContent() {
 
   // Track payment method selection
   useEffect(() => {
-    import('@/lib/analytics').then((mod) => mod.default.addPaymentInfo(selectedPaymentMethod)).catch(() => { });
-  }, [selectedPaymentMethod]);
+    if (!product) return;
+    import('@/lib/analytics').then((mod) =>
+      mod.default.addPaymentInfo(selectedPaymentMethod, {
+        id: product.id,
+        name: product.nameAr,
+        price: product.priceAmount
+      })
+    ).catch(() => { });
+  }, [selectedPaymentMethod, product]);
 
   if (loading) {
     return (
@@ -429,8 +442,8 @@ function CheckoutContent() {
                 type="submit"
                 disabled={submitting || !isFormValid}
                 className={`w-full px-8 py-4 rounded-xl font-bold text-lg transition-all duration-200 flex items-center justify-center gap-2 ${submitting || !isFormValid
-                    ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                    : 'bg-[#7DD6A5] hover:bg-[#5FC994] active:scale-[0.98] text-white shadow-lg shadow-[#7DD6A5]/30 hover:shadow-xl hover:shadow-[#7DD6A5]/40'
+                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                  : 'bg-[#7DD6A5] hover:bg-[#5FC994] active:scale-[0.98] text-white shadow-lg shadow-[#7DD6A5]/30 hover:shadow-xl hover:shadow-[#7DD6A5]/40'
                   }`}
               >
                 {submitting ? (
