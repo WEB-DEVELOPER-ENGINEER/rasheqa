@@ -1,21 +1,22 @@
 import dynamic from 'next/dynamic';
 import Header from '@/components/Header';
-import Footer from '@/components/Footer';
-
-// Dynamic import for StickyActionBar since it's not needed immediately
-const StickyActionBar = dynamic(() => import('@/components/StickyActionBar'));
+const Footer = dynamic(() => import('@/components/Footer'));
 import HeroSection from '@/components/sections/HeroSection';
-import CategoriesSection from '@/components/sections/CategoriesSection';
-import DynamicCategoriesSection from '@/components/sections/DynamicCategoriesSection';
-import ProgramsSection from '@/components/sections/ProgramsSection';
-import FeaturesSection from '@/components/sections/FeaturesSection';
-import TestimonialsSection from '@/components/sections/TestimonialsSection';
-import HowItWorksSection from '@/components/sections/HowItWorksSection';
-import FAQSection from '@/components/sections/FAQSection';
-import CTASection from '@/components/sections/CTASection';
 import TrackPageView from '@/components/TrackPageView';
 import { prisma } from '@/lib/db';
 import { Product, Section } from '@/types';
+
+// Dynamic imports for below-fold sections - reduces initial bundle size
+// These components are loaded when they come into view or after initial render
+const FeaturesSection = dynamic(() => import('@/components/sections/FeaturesSection'));
+const ProgramsSection = dynamic(() => import('@/components/sections/ProgramsSection'));
+const HowItWorksSection = dynamic(() => import('@/components/sections/HowItWorksSection'));
+const TestimonialsSection = dynamic(() => import('@/components/sections/TestimonialsSection'));
+const CategoriesSection = dynamic(() => import('@/components/sections/CategoriesSection'));
+const DynamicCategoriesSection = dynamic(() => import('@/components/sections/DynamicCategoriesSection'));
+const FAQSection = dynamic(() => import('@/components/sections/FAQSection'));
+const CTASection = dynamic(() => import('@/components/sections/CTASection'));
+const StickyActionBar = dynamic(() => import('@/components/StickyActionBar'));
 
 async function getProducts(): Promise<Product[]> {
   try {
@@ -64,7 +65,10 @@ export default async function HomePage() {
       {/* Track homepage view */}
       <TrackPageView pageName="الرئيسية - رشيقة" pageType="homepage" />
       <main id="main-content" role="main" aria-label="المحتوى الرئيسي" className="min-h-screen">
+        {/* Critical above-fold content - loaded immediately */}
         <HeroSection />
+
+        {/* Below-fold content - dynamically imported */}
         <FeaturesSection />
         <ProgramsSection products={products} />
         <HowItWorksSection />

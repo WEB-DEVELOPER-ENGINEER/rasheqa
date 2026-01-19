@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import { Cairo, Inter } from "next/font/google";
-import { Toaster } from "react-hot-toast";
+import dynamic from 'next/dynamic';
 import ScrollHandler from "@/components/ScrollHandler";
 import { HeaderThemeProvider } from "@/components/HeaderThemeProvider";
-import AnalyticsLoader from '@/components/AnalyticsLoader';
-import RouteTracker from '@/components/RouteTracker';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import SkipLink from '@/components/SkipLink';
+
+// Dynamic imports for non-critical layout components
+const AnalyticsLoader = dynamic(() => import('@/components/AnalyticsLoader'));
+const RouteTracker = dynamic(() => import('@/components/RouteTracker'));
+const Toaster = dynamic(() => import('react-hot-toast').then(mod => mod.Toaster));
+
 import "./globals.css";
 
 const cairo = Cairo({

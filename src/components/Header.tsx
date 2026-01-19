@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
+import { LazyMotion, domAnimation, m, AnimatePresence } from 'framer-motion';
+import dynamic from 'next/dynamic';
 import {
   Menu,
   X,
@@ -30,6 +31,10 @@ import {
 import { cn } from '@/lib/cn';
 import { Button } from '@/components/ui/button';
 import { useHeaderTheme } from '@/components/HeaderThemeProvider';
+
+// Dynamic imports for sub-components
+const MobileMenu = dynamic(() => import('./MobileMenu'), { ssr: false });
+const SectionsDropdown = dynamic(() => import('./SectionsDropdown'), { ssr: false });
 
 // Map icon names to Lucide components
 const iconMap: Record<string, LucideIcon> = {
@@ -207,7 +212,7 @@ export default function Header() {
   };
 
   return (
-    <>
+    <LazyMotion features={domAnimation}>
       <header
         role="banner"
         className={cn(
@@ -219,7 +224,7 @@ export default function Header() {
         {/* Optional: Top bar for additional trust/contact info */}
         <AnimatePresence>
           {!isScrolled && isHomepage && (
-            <motion.div
+            <m.div
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
@@ -233,7 +238,7 @@ export default function Header() {
                   <span>الدعم: info@rasheqa.shop</span>
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
 
@@ -342,61 +347,13 @@ export default function Header() {
 
                 <AnimatePresence>
                   {isProductsOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                      onMouseEnter={() => setIsProductsOpen(true)}
-                      onMouseLeave={() => setIsProductsOpen(false)}
-                      id="sections-menu"
-                      role="menu"
-                      aria-labelledby="sections-menu-button"
-                      className="absolute top-full right-0 mt-2 w-72 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden"
-                    >
-                      <div className="p-3">
-                        {sections.length > 0 ? (
-                          sections.map((section, index) => {
-                            const IconComponent = getIcon(section.iconName);
-                            return (
-                              <motion.div
-                                key={section.id}
-                                initial={{ opacity: 0, x: -10 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={{ delay: index * 0.05 }}
-                              >
-                                <Link
-                                  href={`/sections/${section.slug}`}
-                                  role="menuitem"
-                                  className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 hover:bg-gradient-to-l hover:from-primary-50 hover:to-transparent hover:text-primary-700 transition-all duration-200 group focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500"
-                                >
-                                  <div className="w-10 h-10 rounded-xl bg-primary-100 flex items-center justify-center group-hover:bg-primary-200 transition-colors" aria-hidden="true">
-                                    <IconComponent className="w-5 h-5 text-primary-600" />
-                                  </div>
-                                  <span className="font-medium">{section.nameAr}</span>
-                                </Link>
-                              </motion.div>
-                            );
-                          })
-                        ) : (
-                          <div className="px-4 py-6 text-center text-gray-500">
-                            <Sparkles className="w-8 h-8 mx-auto mb-2 text-gray-300" />
-                            <p className="text-sm">لا توجد أقسام متاحة</p>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Dropdown footer */}
-                      <div className="p-3 bg-gray-50 border-t border-gray-100">
-                        <button
-                          onClick={() => handleNavClick('/#programs')}
-                          className="flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-xl transition-colors cursor-pointer"
-                        >
-                          <span>تصفح جميع البرامج</span>
-                          <ArrowLeft className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </motion.div>
+                    <SectionsDropdown
+                      isOpen={isProductsOpen}
+                      sections={sections}
+                      handleNavClick={handleNavClick}
+                      setIsProductsOpen={setIsProductsOpen}
+                      getIcon={getIcon}
+                    />
                   )}
                 </AnimatePresence>
               </div>
@@ -453,105 +410,20 @@ export default function Header() {
         {/* Mobile Menu */}
         <AnimatePresence>
           {isMobileMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:hidden bg-white border-t border-gray-100 shadow-xl overflow-hidden"
-            >
-              <div className="container-clinical py-6 space-y-2">
-                {navigation.main.map((item, index) => {
-                  const isHashLink = item.href.includes('#');
-
-                  return (
-                    <motion.div
-                      key={item.name}
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: index * 0.05 }}
-                    >
-                      {isHashLink ? (
-                        <button
-                          onClick={() => handleNavClick(item.href)}
-                          className="flex items-center justify-between w-full px-4 py-3 rounded-xl text-gray-700 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium cursor-pointer"
-                        >
-                          {item.name}
-                          <ArrowLeft className="w-4 h-4 text-gray-400" />
-                        </button>
-                      ) : (
-                        <Link
-                          href={item.href}
-                          onClick={() => setIsMobileMenuOpen(false)}
-                          className="flex items-center justify-between px-4 py-3 rounded-xl text-gray-700 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium"
-                        >
-                          {item.name}
-                          <ArrowLeft className="w-4 h-4 text-gray-400" />
-                        </Link>
-                      )}
-                    </motion.div>
-                  );
-                })}
-
-                {/* Mobile Sections */}
-                {sections.length > 0 && (
-                  <motion.div
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: navigation.main.length * 0.05 }}
-                    className="pt-4 border-t border-gray-100"
-                  >
-                    <p className="px-4 py-2 text-sm font-semibold text-gray-500">الأقسام</p>
-                    <div className="space-y-1">
-                      {sections.map((section, index) => {
-                        const IconComponent = getIcon(section.iconName);
-                        return (
-                          <motion.div
-                            key={section.id}
-                            initial={{ opacity: 0, x: -20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay: (navigation.main.length + index + 1) * 0.05 }}
-                          >
-                            <Link
-                              href={`/sections/${section.slug}`}
-                              onClick={() => setIsMobileMenuOpen(false)}
-                              className="flex items-center gap-3 px-4 py-3 rounded-xl text-gray-700 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium"
-                            >
-                              <div className="w-8 h-8 rounded-lg bg-primary-100 flex items-center justify-center">
-                                <IconComponent className="w-4 h-4 text-primary-600" />
-                              </div>
-                              {section.nameAr}
-                            </Link>
-                          </motion.div>
-                        );
-                      })}
-                    </div>
-                  </motion.div>
-                )}
-
-                {/* Mobile CTA */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3 }}
-                  className="pt-4 border-t border-gray-100"
-                >
-                  <button
-                    onClick={() => handleNavClick('/#programs')}
-                    className="flex items-center justify-center gap-2 w-full px-6 py-4 bg-primary-500 hover:bg-primary-600 text-white font-bold rounded-xl transition-colors cursor-pointer"
-                  >
-                    <Download className="w-5 h-5" />
-                    <span>تصفح البرامج</span>
-                  </button>
-                </motion.div>
-              </div>
-            </motion.div>
+            <MobileMenu
+              isOpen={isMobileMenuOpen}
+              navigation={navigation}
+              sections={sections}
+              handleNavClick={handleNavClick}
+              setIsMobileMenuOpen={setIsMobileMenuOpen}
+              getIcon={getIcon}
+            />
           )}
         </AnimatePresence>
       </header>
 
       {/* Spacer for fixed header - only needed when there's a top bar */}
       <div className="h-0" />
-    </>
+    </LazyMotion>
   );
 }

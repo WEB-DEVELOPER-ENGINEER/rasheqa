@@ -1,4 +1,8 @@
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+/* 
+  IMPORTANT: Google Fonts are loaded via next/font in layout.tsx
+  Do NOT use @import here as it is render-blocking!
+  The Cairo and Inter fonts are already optimized with display: swap
+*/
 @import "tailwindcss";
 
 /* ============================================
