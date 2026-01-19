@@ -23,6 +23,8 @@ export type PurchaseData = {
   currency?: string;
   productId: string;
   productName?: string;
+  email?: string;
+  phone?: string;
 };
 
 export type FormEventData = {
@@ -298,7 +300,7 @@ export const analytics = {
     }
   },
 
-  initiateCheckout: (product: ProductLike): void => {
+  initiateCheckout: (product: ProductLike, userData?: { email?: string; phone?: string }): void => {
     const price = product.price || 0;
     const eventData: DataLayerEvent = {
       content_id: product.id,
@@ -307,6 +309,7 @@ export const analytics = {
       value: price,
       currency: product.currency || 'EGP',
       quantity: 1,
+      ...userData,
       ecommerce: {
         items: [{
           item_id: product.id,
@@ -332,9 +335,18 @@ export const analytics = {
           content_type: 'product',
           value: price,
           currency: product.currency || 'EGP',
-        });
+        }, userData ? {
+          em: userData.email,
+          ph: userData.phone
+        } : undefined);
       }
       if (window.ttq) {
+        if (userData?.email || userData?.phone) {
+          window.ttq.identify({
+            email: userData.email,
+            phone_number: userData.phone,
+          });
+        }
         window.ttq.track('InitiateCheckout', {
           contents: [{
             content_id: product.id,
@@ -348,7 +360,7 @@ export const analytics = {
     }
   },
 
-  addPaymentInfo: (method: string, product?: ProductLike): void => {
+  addPaymentInfo: (method: string, product?: ProductLike, userData?: { email?: string; phone?: string }): void => {
     const price = product?.price || 0;
     const eventData: DataLayerEvent = {
       payment_type: method,
@@ -358,6 +370,7 @@ export const analytics = {
       content_name: product?.name,
       content_type: 'product',
       quantity: 1,
+      ...userData,
     };
 
     pushToDataLayer('add_payment_info', eventData);
@@ -371,9 +384,18 @@ export const analytics = {
           content_type: 'product',
           value: price,
           currency: product?.currency || 'EGP',
-        });
+        }, userData ? {
+          em: userData.email,
+          ph: userData.phone
+        } : undefined);
       }
       if (window.ttq) {
+        if (userData?.email || userData?.phone) {
+          window.ttq.identify({
+            email: userData.email,
+            phone_number: userData.phone,
+          });
+        }
         window.ttq.track('AddPaymentInfo', {
           contents: product?.id ? [{
             content_id: product.id,
@@ -397,6 +419,8 @@ export const analytics = {
       content_name: order.productName,
       content_type: 'product',
       quantity: 1,
+      email: order.email,
+      phone: order.phone,
       ecommerce: {
         transaction_id: order.orderId,
         value: price,
@@ -417,6 +441,13 @@ export const analytics = {
     if (typeof window !== 'undefined') {
       // TikTok "PlaceAnOrder" is a standard event
       if (window.ttq) {
+        if (order.email || order.phone || order.orderId) {
+          window.ttq.identify({
+            email: order.email,
+            phone_number: order.phone,
+            external_id: order.orderId,
+          });
+        }
         window.ttq.track('PlaceAnOrder', {
           contents: [{
             content_id: order.productId,
@@ -438,6 +469,10 @@ export const analytics = {
           value: price,
           currency: order.currency || 'EGP',
           order_id: order.orderId,
+        }, {
+          em: order.email,
+          ph: order.phone,
+          external_id: order.orderId
         });
       }
     }
@@ -453,6 +488,8 @@ export const analytics = {
       content_name: order.productName,
       content_type: 'product',
       quantity: 1,
+      email: order.email,
+      phone: order.phone,
       ecommerce: {
         transaction_id: order.orderId,
         value: price,
@@ -479,10 +516,21 @@ export const analytics = {
           value: price,
           currency: order.currency || 'EGP',
           transaction_id: order.orderId,
+        }, {
+          em: order.email,
+          ph: order.phone,
+          external_id: order.orderId
         });
       }
       if (window.ttq) {
         debugLog('TikTok', { event: 'Purchase', order });
+        if (order.email || order.phone || order.orderId) {
+          window.ttq.identify({
+            email: order.email,
+            phone_number: order.phone,
+            external_id: order.orderId,
+          });
+        }
         const ttqParams = {
           content_id: order.productId,
           content_name: order.productName,

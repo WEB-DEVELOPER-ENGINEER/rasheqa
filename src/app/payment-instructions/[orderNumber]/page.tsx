@@ -77,6 +77,7 @@ export default async function PaymentInstructionsPage({ params }: PaymentInstruc
             <PaymentSuccessHandler
               orderNumber={order.orderNumber}
               customerEmail={order.customerEmail}
+              customerPhone={order.customerPhone}
             />
           </Suspense>
 
@@ -120,6 +121,8 @@ export default async function PaymentInstructionsPage({ params }: PaymentInstruc
               customerName: order.customerName,
               productName: order.product.nameAr,
               productId: order.product.id,
+              customerEmail: order.customerEmail,
+              customerPhone: order.customerPhone,
             }}
             initialPaymentMethod={order.paymentMethod as 'card' | 'instapay' | null}
             instapayNumber={instapayNumber}

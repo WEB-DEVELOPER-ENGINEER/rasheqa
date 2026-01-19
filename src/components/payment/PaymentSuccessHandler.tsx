@@ -7,9 +7,10 @@ import Link from 'next/link';
 interface PaymentSuccessHandlerProps {
   orderNumber: string;
   customerEmail?: string | null;
+  customerPhone?: string | null;
 }
 
-export default function PaymentSuccessHandler({ orderNumber, customerEmail }: PaymentSuccessHandlerProps) {
+export default function PaymentSuccessHandler({ orderNumber, customerEmail, customerPhone }: PaymentSuccessHandlerProps) {
   const searchParams = useSearchParams();
   const paymentStatus = searchParams.get('paymentStatus');
   const statusParam = searchParams.get('status');
@@ -66,7 +67,9 @@ export default function PaymentSuccessHandler({ orderNumber, customerEmail }: Pa
                 value: data.total ? data.total / 100 : (Number(amount) || 0),
                 currency: currency || 'EGP',
                 productId: data.productId || '',
-                productName: data.productName || ''
+                productName: data.productName || '',
+                email: customerEmail || undefined,
+                phone: customerPhone || undefined
               });
             }).catch(() => { });
           } else {

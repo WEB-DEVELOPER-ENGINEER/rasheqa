@@ -13,6 +13,8 @@ interface PaymentMethodSelectorProps {
     customerName: string;
     productName: string;
     productId: string;
+    customerEmail?: string | null;
+    customerPhone?: string | null;
   };
   initialPaymentMethod?: 'card' | 'instapay' | null;
   instapayNumber: string;
@@ -69,6 +71,9 @@ export default function PaymentMethodSelector({
       id: order.productId,
       name: order.productName,
       price: order.total / 100
+    }, {
+      email: order.customerEmail || undefined,
+      phone: order.customerPhone || undefined
     });
 
     analytics.track('click_pay_now', {

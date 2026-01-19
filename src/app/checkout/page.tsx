@@ -185,13 +185,18 @@ function CheckoutContent() {
           id: product.id,
           name: product.nameAr,
           price: product.priceAmount / 100
+        }, {
+          email: formData.email,
+          phone: formData.phone
         });
 
         analytics.placeOrder({
           orderId: data.orderNumber,
           value: product.priceAmount / 100,
           productId: product.id,
-          productName: product.nameAr
+          productName: product.nameAr,
+          email: formData.email,
+          phone: formData.phone
         });
         analytics.pageView('Payment Instructions');
 

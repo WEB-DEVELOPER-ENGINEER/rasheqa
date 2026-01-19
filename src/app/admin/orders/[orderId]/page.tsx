@@ -12,6 +12,7 @@ interface Order {
   orderNumber: string;
   customerName: string;
   customerPhone: string;
+  customerEmail: string | null;
   paymentStatus: string;
   total: number;
   createdAt: string;
@@ -81,7 +82,9 @@ export default function AdminOrderDetailPage() {
           value: order.total / 100,
           productId: order.product.id,
           productName: order.product.nameAr,
-          currency: 'EGP'
+          currency: 'EGP',
+          email: order.customerEmail || undefined,
+          phone: order.customerPhone
         });
 
         fetchOrder();
