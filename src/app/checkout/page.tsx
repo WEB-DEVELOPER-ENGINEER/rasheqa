@@ -73,7 +73,7 @@ function CheckoutContent() {
       analytics.initiateCheckout({
         id: product.id,
         name: product.nameAr,
-        price: product.priceAmount / 100
+        price: product.priceAmount
       });
     }).catch(() => { });
   }, [product]);
@@ -184,7 +184,7 @@ function CheckoutContent() {
         await analytics.addPaymentInfo(selectedPaymentMethod, {
           id: product.id,
           name: product.nameAr,
-          price: product.priceAmount / 100
+          price: product.priceAmount
         }, {
           email: formData.email,
           phone: formData.phone
@@ -192,7 +192,7 @@ function CheckoutContent() {
 
         await analytics.placeOrder({
           orderId: data.orderNumber,
-          value: product.priceAmount / 100,
+          value: product.priceAmount,
           productId: product.id,
           productName: product.nameAr,
           email: formData.email,

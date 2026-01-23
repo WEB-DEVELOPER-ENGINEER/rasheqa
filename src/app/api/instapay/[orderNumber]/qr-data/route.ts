@@ -46,7 +46,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
     }
 
     // Calculate amount in EGP
-    const amountEgp = order.total / 100;
+    const amountEgp = order.total;
 
     // Create a timestamp for freshness validation
     const timestamp = Date.now();

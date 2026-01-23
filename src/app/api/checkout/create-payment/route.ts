@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
     }
 
     // Build Kashier payment session
-    const amountEgp = (order.total / 100).toFixed(2); // convert from piastres to EGP
+    const amountEgp = order.total.toFixed(2);
     const webhookUrl = getSiteUrl('/api/webhooks/kashier');
     const redirectUrl = getSiteUrl(`/payment-instructions/${order.orderNumber}?status=success`);
     const expireAt = addHours(new Date(), 2).toISOString();
@@ -202,7 +202,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Build Kashier payment session
-    const amountEgp = (order.total / 100).toFixed(2); // convert from piastres to EGP
+    const amountEgp = order.total.toFixed(2);
     const webhookUrl = getSiteUrl('/api/webhooks/kashier');
     const redirectUrl = getSiteUrl(`/payment-instructions/${order.orderNumber}?status=success`);
     const expireAt = addHours(new Date(), 2).toISOString();

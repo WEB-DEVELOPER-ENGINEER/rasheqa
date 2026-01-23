@@ -64,7 +64,7 @@ export default function PaymentSuccessHandler({ orderNumber, customerEmail, cust
             import('@/lib/analytics').then((mod) => {
               mod.default.purchase({
                 orderId: orderNumber,
-                value: data.total ? data.total / 100 : (Number(amount) || 0),
+                value: data.total || (Number(amount) || 0),
                 currency: currency || 'EGP',
                 productId: data.productId || '',
                 productName: data.productName || '',

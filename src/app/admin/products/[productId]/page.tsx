@@ -212,8 +212,8 @@ export default function EditProductPage() {
     try {
       const payload = {
         ...formData,
-        priceAmount: Math.round(formData.priceAmount),
-        compareAtPrice: formData.compareAtPrice ? parseInt(formData.compareAtPrice) : null,
+        priceAmount: formData.priceAmount,
+        compareAtPrice: formData.compareAtPrice ? parseFloat(formData.compareAtPrice) : null,
         pageCount: formData.pageCount ? parseInt(formData.pageCount) : null,
         averageRating: formData.averageRating ? parseFloat(formData.averageRating) : null,
         benefitsListAr: benefitsList,
@@ -599,7 +599,7 @@ export default function EditProductPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    السعر (بالقروش) *
+                    السعر (بالجنيه المصري) *
                   </label>
                   <input
                     type="number"
@@ -608,16 +608,14 @@ export default function EditProductPage() {
                     onChange={handleInputChange}
                     className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent"
                     min="0"
+                    step="0.01"
                     required
                   />
-                  <p className="text-xs text-gray-500 mt-1">
-                    يساوي: {(formData.priceAmount / 100).toFixed(2)} ج.م
-                  </p>
                 </div>
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    السعر قبل الخصم (بالقروش)
+                    السعر قبل الخصم (بالجنيه المصري)
                   </label>
                   <input
                     type="number"
@@ -626,13 +624,9 @@ export default function EditProductPage() {
                     onChange={handleInputChange}
                     className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#286CAF] focus:border-transparent"
                     min="0"
+                    step="0.01"
                     placeholder="اتركه فارغاً إذا لم يوجد خصم"
                   />
-                  {formData.compareAtPrice && (
-                    <p className="text-xs text-gray-500 mt-1">
-                      يساوي: {(parseInt(formData.compareAtPrice) / 100).toFixed(2)} ج.م
-                    </p>
-                  )}
                 </div>
               </div>
 

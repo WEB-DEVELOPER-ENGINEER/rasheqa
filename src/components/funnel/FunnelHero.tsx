@@ -149,12 +149,12 @@ export default function FunnelHero({ funnel, product, onCtaClick }: FunnelHeroPr
               className="flex items-center justify-center lg:justify-start gap-4 mb-8"
             >
               <span className="text-5xl sm:text-6xl font-bold text-white">
-                {new Intl.NumberFormat('ar-EG').format(product.priceAmount / 100)}
+                {new Intl.NumberFormat('ar-EG').format(product.priceAmount)}
               </span>
               <span className="text-2xl text-gray-400">جنيه</span>
               {hasDiscount && (
                 <span className="text-xl text-gray-500 line-through">
-                  {new Intl.NumberFormat('ar-EG').format(product.compareAtPrice! / 100)}
+                  {new Intl.NumberFormat('ar-EG').format(product.compareAtPrice!)}
                 </span>
               )}
             </motion.div>

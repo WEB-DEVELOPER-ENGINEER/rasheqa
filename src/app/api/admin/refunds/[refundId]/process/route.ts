@@ -39,7 +39,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
 
     // If the order was paid via Kashier, call the Kashier refund API
     if (order.paymentProvider === 'KASHIER' && order.paymentTransactionId) {
-      const amountEgp = (refund.amount / 100).toFixed(2);
+      const amountEgp = refund.amount.toFixed(2);
 
       try {
         await refundTransaction({
