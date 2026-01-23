@@ -119,8 +119,8 @@ export default function EditProductPage() {
         longDescAr: data.longDescAr || '',
         taglineAr: data.taglineAr || '',
         whoItsForAr: data.whoItsForAr || '',
-        priceAmount: data.priceAmount || 0,
-        compareAtPrice: data.compareAtPrice?.toString() || '',
+        priceAmount: data.priceAmount ? data.priceAmount / 100 : 0, // Convert piastres to EGP for display
+        compareAtPrice: data.compareAtPrice ? (data.compareAtPrice / 100).toString() : '', // Convert piastres to EGP for display
         pageCount: data.pageCount?.toString() || '',
         coverImageUrl: data.coverImageUrl || '',
         metaTitleAr: data.metaTitleAr || '',
@@ -212,8 +212,8 @@ export default function EditProductPage() {
     try {
       const payload = {
         ...formData,
-        priceAmount: formData.priceAmount,
-        compareAtPrice: formData.compareAtPrice ? parseFloat(formData.compareAtPrice) : null,
+        priceAmount: Math.round(formData.priceAmount * 100), // Convert EGP to piastres
+        compareAtPrice: formData.compareAtPrice ? Math.round(parseFloat(formData.compareAtPrice) * 100) : null, // Convert EGP to piastres
         pageCount: formData.pageCount ? parseInt(formData.pageCount) : null,
         averageRating: formData.averageRating ? parseFloat(formData.averageRating) : null,
         benefitsListAr: benefitsList,
@@ -611,6 +611,9 @@ export default function EditProductPage() {
                     step="0.01"
                     required
                   />
+                  <p className="text-xs text-gray-500 mt-1">
+                    أدخل السعر بالجنيه المصري (مثال: 100 أو 99.99)
+                  </p>
                 </div>
 
                 <div>
@@ -627,6 +630,11 @@ export default function EditProductPage() {
                     step="0.01"
                     placeholder="اتركه فارغاً إذا لم يوجد خصم"
                   />
+                  {formData.compareAtPrice && (
+                    <p className="text-xs text-gray-500 mt-1">
+                      اختياري - السعر الأصلي قبل الخصم (مثال: 150)
+                    </p>
+                  )}
                 </div>
               </div>
 

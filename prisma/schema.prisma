@@ -26,10 +26,10 @@ model Product {
   benefitsListAr  Json?    @map("benefits_list_ar")
   whoItsForAr     String?  @map("who_its_for_ar") @db.Text
   
-  // Pricing (stored in EGP)
-  priceAmount     Float    @map("price_amount")
+  // Pricing (stored in piastres, 1 EGP = 100 piastres)
+  priceAmount     Int      @map("price_amount")
   priceCurrency   String   @default("EGP") @map("price_currency")
-  compareAtPrice  Float?   @map("compare_at_price")
+  compareAtPrice  Int?     @map("compare_at_price")
   
   // File Storage (supports multiple PDFs)
   pdfFilePath     String   @map("pdf_file_path") // Legacy single file path (kept for backward compatibility)
@@ -77,10 +77,10 @@ model Order {
   product         Product     @relation(fields: [productId], references: [id])
   productNameSnapshot String  @map("product_name_snapshot")
   
-  // Pricing (in EGP)
-  subtotal        Float
-  discount        Float       @default(0)
-  total           Float
+  // Pricing
+  subtotal        Int
+  discount        Int         @default(0)
+  total           Int
   currency        String      @default("EGP")
   
   // Payment Status
@@ -182,7 +182,7 @@ model Customer {
   
   // Purchase Analytics
   totalOrders     Int       @default(0) @map("total_orders")
-  totalSpent      Float     @default(0) @map("total_spent")
+  totalSpent      Int       @default(0) @map("total_spent")
   
   // Purchase Timestamps
   firstPurchaseAt DateTime? @map("first_purchase_at")
@@ -205,7 +205,7 @@ model Refund {
   orderId         String       @map("order_id")
   order           Order        @relation(fields: [orderId], references: [id])
   
-  amount          Float
+  amount          Int
   reason          String       @db.Text
   status          RefundStatus @default(REQUESTED)
   
@@ -332,8 +332,8 @@ model PromoCode {
   id              String   @id @default(uuid())
   code            String   @unique
   discountType    String   @map("discount_type") // percentage, fixed
-  discountValue   Float    @map("discount_value") // percentage or EGP amount
-  minPurchase     Float?   @map("min_purchase")
+  discountValue   Int      @map("discount_value") // percentage or piastres
+  minPurchase     Int?     @map("min_purchase")
   maxUses         Int?     @map("max_uses")
   usedCount       Int      @default(0) @map("used_count")
   isActive        Boolean  @default(true) @map("is_active")

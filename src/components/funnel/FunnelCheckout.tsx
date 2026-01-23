@@ -252,7 +252,7 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
                   <div className="flex justify-between">
                     <span className="text-gray-600">السعر</span>
                     <span className="text-gray-900">
-                      {new Intl.NumberFormat('ar-EG').format(originalPrice)} جنيه
+                      {new Intl.NumberFormat('ar-EG').format(originalPrice / 100)} جنيه
                     </span>
                   </div>
 
@@ -262,7 +262,7 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
                         <Gift className="w-4 h-4" />
                         الخصم
                       </span>
-                      <span>- {new Intl.NumberFormat('ar-EG').format(discount)} جنيه</span>
+                      <span>- {new Intl.NumberFormat('ar-EG').format(discount / 100)} جنيه</span>
                     </div>
                   )}
                 </div>
@@ -272,7 +272,7 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
                   <div className="flex justify-between items-center">
                     <span className="text-lg font-bold text-gray-900">الإجمالي</span>
                     <span className="text-2xl font-bold text-primary-600">
-                      {new Intl.NumberFormat('ar-EG').format(finalPrice)} جنيه
+                      {new Intl.NumberFormat('ar-EG').format(finalPrice / 100)} جنيه
                     </span>
                   </div>
                 </div>
@@ -453,7 +453,7 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
                     ) : (
                       <>
                         <CreditCard className="w-5 h-5" />
-                        إتمام الطلب - {new Intl.NumberFormat('ar-EG').format(finalPrice)} جنيه
+                        إتمام الطلب - {new Intl.NumberFormat('ar-EG').format(finalPrice / 100)} جنيه
                       </>
                     )}
                   </button>

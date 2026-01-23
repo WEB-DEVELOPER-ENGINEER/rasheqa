@@ -79,7 +79,7 @@ export default function AdminOrderDetailPage() {
         // Fire Purchase event for analytics
         await analytics.purchase({
           orderId: order.orderNumber,
-          value: order.total,
+          value: order.total / 100,
           productId: order.product.id,
           productName: order.product.nameAr,
           currency: 'EGP',
@@ -160,7 +160,7 @@ export default function AdminOrderDetailPage() {
   };
 
   const formatPrice = (amount: number) => {
-    return amount.toLocaleString('ar-EG');
+    return (amount / 100).toLocaleString('ar-EG');
   };
 
   if (loading) {

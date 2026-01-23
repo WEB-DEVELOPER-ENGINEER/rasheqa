@@ -38,25 +38,41 @@ export function hashDeviceFingerprint(fingerprint: string): string {
 }
 
 /**
- * Format price in EGP for display
+ * Format price from piastres to EGP display
  */
-export function formatPrice(amount: number, currency: string = 'EGP'): string {
+export function formatPrice(amountInPiastres: number, currency: string = 'EGP'): string {
+  const amount = amountInPiastres / 100;
   return new Intl.NumberFormat('ar-EG', {
     style: 'currency',
     currency,
     minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
+    maximumFractionDigits: 0,
   }).format(amount);
 }
 
 /**
  * Format price as simple number (for display without currency symbol)
  */
-export function formatPriceNumber(amount: number): string {
+export function formatPriceNumber(amountInPiastres: number): string {
+  const amount = amountInPiastres / 100;
   return new Intl.NumberFormat('ar-EG', {
     minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
+    maximumFractionDigits: 0,
   }).format(amount);
+}
+
+/**
+ * Convert EGP to piastres
+ */
+export function toPiastres(egp: number): number {
+  return Math.round(egp * 100);
+}
+
+/**
+ * Convert piastres to EGP
+ */
+export function toEgp(piastres: number): number {
+  return piastres / 100;
 }
 
 /**

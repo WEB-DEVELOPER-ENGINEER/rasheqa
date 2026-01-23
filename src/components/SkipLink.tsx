@@ -38,16 +38,7 @@ export default function SkipLink() {
         <a
             href="#main-content"
             onClick={handleClick}
-            className="
-        sr-only focus:not-sr-only
-        focus:fixed focus:top-4 focus:left-1/2 focus:-translate-x-1/2
-        focus:z-[9999] focus:px-6 focus:py-3
-        focus:bg-primary-600 focus:text-white
-        focus:rounded-xl focus:shadow-2xl
-        focus:font-bold focus:text-base
-        focus:outline-none focus:ring-4 focus:ring-primary-300
-        transition-all duration-200
-      "
+            className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-1/2 focus:-translate-x-1/2 focus:z-[9999] focus:px-6 focus:py-3 focus:bg-primary-600 focus:text-white focus:rounded-xl focus:shadow-2xl focus:font-bold focus:text-base focus:outline-none focus:ring-4 focus:ring-primary-300 transition-all duration-200"
         >
             تخطي إلى المحتوى الرئيسي
         </a>
