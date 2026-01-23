@@ -36,8 +36,8 @@ const correctPrices = {
   },
   'al-hemya-al-solokiya': {
     nameAr: 'الحمية السلوكية',
-    priceEGP: 111,
-    compareAtPriceEGP: 1111,
+    priceEGP: 1000,
+    compareAtPriceEGP: 1500,
   },
 };
 
