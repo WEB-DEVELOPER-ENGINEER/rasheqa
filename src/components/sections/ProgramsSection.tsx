@@ -245,11 +245,15 @@ export default function ProgramsSection({ products }: ProgramsSectionProps) {
     >
       <div className="container-clinical relative">
         <div className="text-center mb-16">
+          <div className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-100 text-primary-700 rounded-full mb-6">
+            <Sparkles className="w-4 h-4" />
+            <span className="font-semibold">برامج مُعدّة بعناية من متخصصين</span>
+          </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
             اختر البرنامج الذي يناسبك
           </h2>
           <p className="text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
-            برامج تغذية رقمية مُعدّة بعناية من متخصصين.
+            برامج تغذية رقمية شاملة، مُصممة خصيصاً للمطبخ العربي مع خطط واضحة ونتائج مضمونة
           </p>
         </div>
 

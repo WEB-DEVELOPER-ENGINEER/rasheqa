@@ -13,10 +13,16 @@ const Footer = dynamic(() => import('@/components/Footer'), {
 const FeaturesSection = dynamic(() => import('@/components/sections/FeaturesSection'), {
   loading: () => <SectionSkeleton />,
 });
+const ProblemAgitationSection = dynamic(() => import('@/components/sections/ProblemAgitationSection'), {
+  loading: () => <SectionSkeleton />,
+});
 const ProgramsSection = dynamic(() => import('@/components/sections/ProgramsSection'), {
   loading: () => <SectionSkeleton />,
 });
 const HowItWorksSection = dynamic(() => import('@/components/sections/HowItWorksSection'), {
+  loading: () => <SectionSkeleton />,
+});
+const GuaranteeSection = dynamic(() => import('@/components/sections/GuaranteeSection'), {
   loading: () => <SectionSkeleton />,
 });
 const TestimonialsSection = dynamic(() => import('@/components/sections/TestimonialsSection'), {
@@ -116,7 +122,9 @@ export default async function HomePage() {
 
         {/* Below-fold content - dynamically imported for code splitting */}
         <FeaturesSection />
+        <ProblemAgitationSection />
         <ProgramsSection products={products} />
+        <GuaranteeSection />
         <HowItWorksSection />
         <TestimonialsSection />
         {hasDynamicSections ? (

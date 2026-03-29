@@ -138,9 +138,9 @@ export default function HeroSection() {
 
             {/* Headline - No animations that hide content */}
             <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold text-white mb-6 leading-[1.15]">
-              <span className="block">ابدأ رحلتك نحو</span>
+              <span className="block">دليلك الشامل لخسارة الوزن</span>
               <span className="block mt-2 text-[#7DD6A5]">
-                جسم صحي ورشيق
+                بطريقة صحية ومستدامة
               </span>
             </h1>
 
@@ -153,8 +153,8 @@ export default function HeroSection() {
             </div>
 
             <p className="text-lg sm:text-xl text-white/80 mb-10 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
-              برامج تغذية رقمية شاملة بصيغة PDF، مُعدّة بعناية من متخصصين.
-              وصول فوري إلى خطة واضحة ومبنية بأسلوب مدروس.
+              برامج تغذية رقمية مُعدّة بعناية من متخصصين، مُصممة خصيصاً للمطبخ العربي.
+              خطط واضحة ومفصلة مع وصفات سهلة التحضير ونتائج مضمونة.
             </p>
 
             {/* CTA Buttons */}

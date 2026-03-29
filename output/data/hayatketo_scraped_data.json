@@ -1,0 +1,80 @@
+{
+  "site": "https://hayatketo.shop",
+  "scraped_at": "2026-03-29T17:05:04.896285",
+  "platform": "React SPA (Vite) — NOT Shopify",
+  "language": "Arabic (RTL)",
+  "title": "كيتو لايف | دليلك الشامل لحمية الكيتو وخسارة الوزن",
+  "pages": [
+    "https://hayatketo.shop/",
+    "https://hayatketo.shop/v2"
+  ],
+  "products": [
+    {
+      "name": "كتاب كيتو البيت المصري (Keto Life Book)",
+      "name_en": "Keto Egyptian House Guide",
+      "format": "Digital PDF Download",
+      "pages_count": 110,
+      "price": "299 EGP",
+      "original_price": "598 EGP (50% off)",
+      "currency": "EGP",
+      "cta_buttons": [
+        "احصل على الكتاب الآن",
+        "احجز نسختك دلوقتي"
+      ],
+      "description": "دليل شامل يساعدك على خسارة الوزن بطريقة صحية ومستدامة عبر نظام الكيتو",
+      "description_en": "A comprehensive 110-page guide to the keto diet for the Egyptian market, helping you lose weight healthily and sustainably.",
+      "features": [
+        "+80 Egyptian Keto recipes",
+        "30-day meal plan",
+        "Calorie calculator",
+        "Shopping lists",
+        "Tips for breaking weight plateaus",
+        "Common mistakes guide",
+        "Low-cost meal alternatives"
+      ],
+      "bonus": "7 free gifts included (limited time offer)",
+      "guarantee": "7-day 100% money-back guarantee",
+      "cover_image": "https://hayatketo.shop/assets/keto-book-cover-ulKtOq83.webp"
+    }
+  ],
+  "social_proof": {
+    "readers": "+50,000",
+    "happy_customers": "2,847+",
+    "rating": "4.9/5",
+    "expert_references": [
+      "Dr. Jason Fung (The Obesity Code)"
+    ],
+    "scientific_sources": [
+      "The New England Journal of Medicine",
+      "The American Journal of Clinical Nutrition",
+      "Diabetes Care (2022)",
+      "Journal of Clinical Lipidology (2021)"
+    ]
+  },
+  "contact": {
+    "whatsapp": "https://wa.me/201XXXXXXXXX"
+  },
+  "headings": [
+    "الدليل الشامل لنظام الكيتو وعلاقته بمقاومة الأنسولين",
+    "ما هو نظام الكيتو؟",
+    "ماذا يحدث في الكيتوزيس؟",
+    "الكيتو vs الدايت التقليدي",
+    "مميزات نظام الكيتو",
+    "مشاكل الدايت التقليدي",
+    "من الشخص المثالي لنظام الكيتو؟",
+    "مقاومة الأنسولين: السبب الحقيقي وراء زيادة الوزن",
+    "إحصائيات ودراسات عالمية",
+    "جاهز تبدأ الكيتو؟ ابدأ رحلتك دلوقتي! 🚀"
+  ],
+  "images_discovered": [
+    "https://hayatketo.shop/assets/keto-book-cover-ulKtOq83.webp",
+    "https://hayatketo.shop/assets/keto-food-hero-CTgsQhXO.webp",
+    "https://hayatketo.shop/assets/recipe-eggplant-CMrbkOdu.webp",
+    "https://hayatketo.shop/assets/recipe-kebab-zJht0V7e.webp",
+    "https://hayatketo.shop/assets/recipe-fatta-DGu69jrK.webp",
+    "https://hayatketo.shop/assets/recipe-falafel-Bbhq31Cz.webp",
+    "https://hayatketo.shop/assets/recipe-basbousa-OVYRnBIb.webp",
+    "https://hayatketo.shop/assets/recipe-sahlab-BtP5itC4.webp",
+    "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/68285a28-4fcc-4845-8d32-a1c7355b3d90/id-preview-dd878e43--aec30f27-df4e-4208-8b79-d2ad82fd6391.lovable.app-1770201922039.png"
+  ]
+}

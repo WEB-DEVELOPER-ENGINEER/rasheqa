@@ -2,53 +2,58 @@
 
 import { useRef, useState } from 'react';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
-import { Star, Quote, ChevronRight, ChevronLeft, Award, TrendingDown } from 'lucide-react';
+import Image from 'next/image';
+import { Star, Quote, ChevronRight, ChevronLeft, Award, TrendingDown, Users, Download, Heart } from 'lucide-react';
 
+// Real testimonials with images (images contain the full testimonial content)
 const testimonials = [
   {
-    name: 'سارة المحمد',
-    result: 'خسرت 15 كيلو',
-    duration: '3 أشهر',
-    content: 'برنامج رائع ومفصل! المعلومات واضحة وسهلة التطبيق. خسرت 25 كيلو خلال 3 أشهر بفضل هذا البرنامج. أنصح الجميع به.',
-    rating: 5,
-    verified: true,
-    program: 'الحمية المائية',
+    image: '/images/testimonials/testimonial-1.jpeg',
+    alt: 'شهادة عميل - نتائج حقيقية',
   },
   {
-    name: 'أحمد العلي',
-    result: 'تحسن نمط حياتي',
-    duration: 'شهرين',
-    content: 'أفضل استثمار في صحتي! المحتوى علمي وموثق، والوصفات لذيذة وصحية. أنصح الجميع بشراء هذا البرنامج.',
-    rating: 5,
-    verified: true,
-    program: 'حمية الطوارئ',
+    image: '/images/testimonials/testimonial-2.jpeg',
+    alt: 'شهادة عميل - نتائج حقيقية',
   },
   {
-    name: 'نورة القحطاني',
-    result: 'خسرت 10 كيلو',
-    duration: '6 أسابيع',
-    content: 'التحميل كان فوري والملف منظم بشكل ممتاز. أعجبني جدًا قسم الوصفات والجداول الأسبوعية. نتائج مذهلة!',
-    rating: 5,
-    verified: true,
-    program: 'الحمية السلوكية',
+    image: '/images/testimonials/testimonial-3.jpeg',
+    alt: 'شهادة عميل - نتائج حقيقية',
   },
   {
-    name: 'خالد الشمري',
-    result: 'تحسن الأداء الرياضي',
-    duration: 'شهر',
-    content: 'البرنامج ساعدني في فهم التغذية الصحيحة للرياضيين. النتائج كانت واضحة خلال شهر واحد فقط!',
-    rating: 5,
-    verified: true,
-    program: 'كتيب القرنفل',
+    image: '/images/testimonials/testimonial-4.jpeg',
+    alt: 'شهادة عميل - نتائج حقيقية',
   },
   {
-    name: 'ريم السالم',
-    result: 'صحة أفضل للعائلة',
-    duration: 'شهرين',
-    content: 'وجدت وصفات صحية سهلة وسريعة التحضير. الآن كل العائلة تستمتع بوجبات صحية ولذيذة.',
-    rating: 5,
-    verified: true,
-    program: 'تكميم بلا تكميم',
+    image: '/images/testimonials/testimonial-5.jpeg',
+    alt: 'شهادة عميل - نتائج حقيقية',
+  },
+];
+
+// Social proof stats
+const stats = [
+  {
+    icon: Users,
+    value: '9,000+',
+    label: 'عميل سعيد',
+    color: 'from-blue-500 to-blue-600',
+  },
+  {
+    icon: Download,
+    value: '10,000+',
+    label: 'تحميل ناجح',
+    color: 'from-green-500 to-green-600',
+  },
+  {
+    icon: Star,
+    value: '4.9/5',
+    label: 'تقييم العملاء',
+    color: 'from-yellow-500 to-yellow-600',
+  },
+  {
+    icon: TrendingDown,
+    value: '12 كجم',
+    label: 'متوسط الخسارة',
+    color: 'from-purple-500 to-purple-600',
   },
 ];
 
@@ -69,19 +74,19 @@ export default function TestimonialsSection() {
     <section 
       ref={ref}
       id="testimonials" 
-      className="py-24 lg:py-32 bg-gradient-to-b from-gray-50 to-white relative overflow-hidden"
+      className="py-24 lg:py-32 bg-gradient-to-b from-gray-50 via-white to-gray-50 relative overflow-hidden"
     >
       {/* Background decoration */}
-      <div className="absolute top-1/2 left-0 w-[400px] h-[400px] bg-primary-100/40 rounded-full blur-[120px] -translate-y-1/2" />
-      <div className="absolute top-1/2 right-0 w-[400px] h-[400px] bg-secondary-100/40 rounded-full blur-[120px] -translate-y-1/2" />
+      <div className="absolute top-1/4 left-0 w-[500px] h-[500px] bg-primary-100/40 rounded-full blur-[120px]" />
+      <div className="absolute bottom-1/4 right-0 w-[500px] h-[500px] bg-secondary-100/40 rounded-full blur-[120px]" />
 
       <div className="container-clinical relative z-10">
-        {/* Section header */}
+        {/* Section header with social proof */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="text-center max-w-3xl mx-auto mb-16"
+          className="text-center max-w-4xl mx-auto mb-16"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
@@ -90,24 +95,43 @@ export default function TestimonialsSection() {
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-100 text-primary-700 rounded-full mb-6"
           >
             <Award className="w-4 h-4" />
-            <span className="font-semibold">قصص نجاح حقيقية</span>
+            <span className="font-semibold">موثوق من آلاف العملاء</span>
           </motion.div>
           
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
             نتائج عملائنا{' '}
             <span className="bg-gradient-to-l from-primary-600 to-secondary-600 bg-clip-text text-transparent">
-              تتحدث
+              تتحدث عن نفسها
             </span>
           </h2>
           
-          <p className="text-lg text-gray-600 leading-relaxed">
+          <p className="text-lg text-gray-600 leading-relaxed mb-8">
             اكتشف كيف ساعدت برامجنا الرقمية آلاف العملاء في تحقيق أهدافهم الصحية
           </p>
+
+          {/* Inline stats */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 max-w-3xl mx-auto">
+            {stats.map((stat, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                animate={isInView ? { opacity: 1, y: 0 } : {}}
+                transition={{ duration: 0.5, delay: 0.2 + index * 0.05 }}
+                className="bg-white rounded-xl p-4 shadow-sm border border-gray-100"
+              >
+                <stat.icon className={`w-6 h-6 mx-auto mb-2 bg-gradient-to-br ${stat.color} bg-clip-text`} style={{ WebkitTextFillColor: 'transparent' }} />
+                <div className={`text-2xl font-bold bg-gradient-to-br ${stat.color} bg-clip-text text-transparent mb-1`}>
+                  {stat.value}
+                </div>
+                <div className="text-xs text-gray-600">{stat.label}</div>
+              </motion.div>
+            ))}
+          </div>
         </motion.div>
 
         {/* Featured testimonial - Mobile carousel */}
         <div className="lg:hidden mb-12">
-          <div className="relative bg-white rounded-3xl p-8 shadow-xl border border-gray-100">
+          <div className="relative bg-white rounded-3xl overflow-hidden shadow-xl border border-gray-100">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeIndex}
@@ -115,53 +139,21 @@ export default function TestimonialsSection() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -50 }}
                 transition={{ duration: 0.3 }}
+                className="relative w-full aspect-[3/4]"
               >
-                {/* Quote icon */}
-                <Quote className="w-10 h-10 text-primary-200 mb-4" />
-                
-                {/* Rating */}
-                <div className="flex gap-1 mb-4">
-                  {[...Array(testimonials[activeIndex].rating)].map((_, i) => (
-                    <Star key={i} className="w-5 h-5 fill-yellow-400 text-yellow-400" />
-                  ))}
-                </div>
-
-                {/* Content */}
-                <p className="text-gray-700 text-lg leading-relaxed mb-6">
-                  &ldquo;{testimonials[activeIndex].content}&rdquo;
-                </p>
-
-                {/* Result badge */}
-                <div className="flex items-center gap-2 mb-6">
-                  <div className="flex items-center gap-1.5 px-3 py-1.5 bg-green-100 text-green-700 rounded-full text-sm font-medium">
-                    <TrendingDown className="w-4 h-4" />
-                    {testimonials[activeIndex].result}
-                  </div>
-                  <span className="text-gray-500 text-sm">
-                    في {testimonials[activeIndex].duration}
-                  </span>
-                </div>
-
-                {/* Author */}
-                <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 rounded-full bg-gradient-to-br from-primary-400 to-secondary-500 flex items-center justify-center text-white font-bold text-xl">
-                    {testimonials[activeIndex].name.charAt(0)}
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-gray-900">{testimonials[activeIndex].name}</h4>
-                    <p className="text-sm text-primary-600">{testimonials[activeIndex].program}</p>
-                  </div>
-                  {testimonials[activeIndex].verified && (
-                    <div className="mr-auto px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
-                      ✓ موثق
-                    </div>
-                  )}
-                </div>
+                <Image
+                  src={testimonials[activeIndex].image}
+                  alt={testimonials[activeIndex].alt}
+                  fill
+                  className="object-contain"
+                  sizes="(max-width: 768px) 100vw, 400px"
+                  priority={activeIndex === 0}
+                />
               </motion.div>
             </AnimatePresence>
 
             {/* Navigation */}
-            <div className="flex items-center justify-between mt-6 pt-6 border-t border-gray-100">
+            <div className="flex items-center justify-between px-8 py-6 bg-white">
               <button
                 onClick={prevTestimonial}
                 className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors"
@@ -195,86 +187,79 @@ export default function TestimonialsSection() {
         </div>
 
         {/* Testimonials grid - Desktop */}
-        <div className="hidden lg:grid grid-cols-3 gap-6 mb-16">
-          {testimonials.map((testimonial, index) => (
+        <div className="hidden lg:grid grid-cols-3 gap-6 mb-8">
+          {testimonials.slice(0, 3).map((testimonial, index) => (
             <motion.div
               key={index}
               initial={{ opacity: 0, y: 30 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.6, delay: 0.1 + index * 0.08 }}
-              className="group bg-white rounded-2xl p-8 relative shadow-sm hover:shadow-xl transition-all duration-500 border border-gray-100 hover:border-primary-100"
+              className="group bg-white rounded-2xl overflow-hidden relative shadow-sm hover:shadow-2xl transition-all duration-500 border border-gray-100 hover:border-primary-100"
             >
-              {/* Quote icon */}
-              <div className="absolute top-6 left-6 opacity-10 group-hover:opacity-20 transition-opacity">
-                <Quote className="w-12 h-12 text-primary-500" />
-              </div>
-
-              {/* Rating */}
-              <div className="flex gap-1 mb-4">
-                {[...Array(testimonial.rating)].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                ))}
-              </div>
-
-              {/* Content */}
-              <p className="text-gray-700 leading-relaxed mb-6 relative z-10">
-                &ldquo;{testimonial.content}&rdquo;
-              </p>
-
-              {/* Result badge */}
-              <div className="flex items-center gap-2 mb-6">
-                <div className="flex items-center gap-1.5 px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">
-                  <TrendingDown className="w-3 h-3" />
-                  {testimonial.result}
-                </div>
-                <span className="text-gray-500 text-xs">
-                  في {testimonial.duration}
-                </span>
-              </div>
-
-              {/* Author */}
-              <div className="flex items-center gap-4 pt-4 border-t border-gray-100">
-                <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary-400 to-secondary-500 flex items-center justify-center text-white font-bold text-lg">
-                  {testimonial.name.charAt(0)}
-                </div>
-                <div className="flex-1">
-                  <h4 className="font-bold text-gray-900">{testimonial.name}</h4>
-                  <p className="text-sm text-primary-600">{testimonial.program}</p>
-                </div>
-                {testimonial.verified && (
-                  <div className="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-medium">
-                    ✓ موثق
-                  </div>
-                )}
+              <div className="relative w-full aspect-[3/4]">
+                <Image
+                  src={testimonial.image}
+                  alt={testimonial.alt}
+                  fill
+                  className="object-contain group-hover:scale-105 transition-transform duration-500"
+                  sizes="(max-width: 1024px) 50vw, 33vw"
+                />
               </div>
             </motion.div>
           ))}
         </div>
 
-        {/* Trust message */}
+        {/* Additional testimonials row - Desktop */}
+        <div className="hidden lg:grid grid-cols-2 gap-6 max-w-4xl mx-auto mb-16">
+          {testimonials.slice(3, 5).map((testimonial, index) => (
+            <motion.div
+              key={index + 3}
+              initial={{ opacity: 0, y: 30 }}
+              animate={isInView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.6, delay: 0.3 + index * 0.08 }}
+              className="group bg-white rounded-2xl overflow-hidden relative shadow-sm hover:shadow-2xl transition-all duration-500 border border-gray-100 hover:border-primary-100"
+            >
+              <div className="relative w-full aspect-[3/4]">
+                <Image
+                  src={testimonial.image}
+                  alt={testimonial.alt}
+                  fill
+                  className="object-contain group-hover:scale-105 transition-transform duration-500"
+                  sizes="(max-width: 1024px) 50vw, 40vw"
+                />
+              </div>
+            </motion.div>
+          ))}
+        </div>
+
+        {/* Trust message with community */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6, delay: 0.5 }}
           className="text-center"
         >
-          <div className="inline-flex items-center gap-4 px-8 py-4 bg-gradient-to-l from-primary-50 to-secondary-50 rounded-2xl border border-primary-100">
+          <div className="inline-flex flex-col sm:flex-row items-center gap-4 px-8 py-6 bg-gradient-to-l from-primary-50 via-white to-secondary-50 rounded-2xl border border-primary-100 shadow-lg">
             <div className="flex -space-x-2 rtl:space-x-reverse">
-              {[...Array(4)].map((_, i) => (
+              {[...Array(5)].map((_, i) => (
                 <div
                   key={i}
-                  className="w-10 h-10 rounded-full bg-gradient-to-br from-primary-400 to-secondary-500 border-2 border-white flex items-center justify-center text-white text-sm font-bold"
-                  style={{ zIndex: 4 - i }}
+                  className="w-12 h-12 rounded-full bg-gradient-to-br from-primary-400 to-secondary-500 border-2 border-white flex items-center justify-center text-white text-sm font-bold shadow-md"
+                  style={{ zIndex: 5 - i }}
                 >
-                  {['س', 'أ', 'ن', 'خ'][i]}
+                  {['س', 'أ', 'ن', 'خ', 'ر'][i]}
                 </div>
               ))}
             </div>
-            <div className="text-right">
-              <p className="text-gray-600">
-                انضم إلى أكثر من{' '}
-                <span className="text-primary-600 font-bold">+9,000</span>{' '}
-                عميل سعيد
+            <div className="text-center sm:text-right">
+              <div className="flex items-center gap-2 mb-1">
+                <Heart className="w-5 h-5 text-red-500 fill-red-500" />
+                <p className="text-gray-900 font-bold">
+                  انضم إلى أكثر من <span className="text-primary-600">+9,000</span> عميل سعيد
+                </p>
+              </div>
+              <p className="text-sm text-gray-600">
+                حققوا أهدافهم الصحية وغيروا حياتهم للأفضل
               </p>
             </div>
           </div>
