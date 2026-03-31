@@ -193,7 +193,7 @@ export default function ServicesSection() {
             هل تحتاج مساعدة في اختيار الخدمة المناسبة؟
           </p>
           <Button variant="secondary" size="lg" asChild>
-            <a href="tel:+201029307157">
+            <a href="tel:+971563658457">
               تحدث مع متخصص مجاناً
             </a>
           </Button>
