@@ -149,12 +149,12 @@ export default function FunnelHero({ funnel, product, onCtaClick }: FunnelHeroPr
               className="flex items-center justify-center lg:justify-start gap-4 mb-8"
             >
               <span className="text-5xl sm:text-6xl font-bold text-white">
-                {new Intl.NumberFormat('ar-EG').format(product.priceAmount / 100)}
+                {new Intl.NumberFormat('ar-EG').format(product.priceAmount)}
               </span>
               <span className="text-2xl text-gray-400">جنيه</span>
               {hasDiscount && (
                 <span className="text-xl text-gray-500 line-through">
-                  {new Intl.NumberFormat('ar-EG').format(product.compareAtPrice! / 100)}
+                  {new Intl.NumberFormat('ar-EG').format(product.compareAtPrice!)}
                 </span>
               )}
             </motion.div>
@@ -167,7 +167,7 @@ export default function FunnelHero({ funnel, product, onCtaClick }: FunnelHeroPr
             >
               <button
                 onClick={onCtaClick}
-                className="group relative inline-flex items-center gap-3 px-10 py-5 bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white font-bold text-xl rounded-2xl shadow-2xl shadow-primary-500/30 transition-all duration-300 hover:scale-105 hover:shadow-primary-500/50"
+                className="group relative inline-flex items-center gap-3 px-10 py-5 bg-[rgb(45,140,95)] hover:bg-[rgb(35,120,80)] text-white font-bold text-xl rounded-2xl shadow-2xl shadow-[rgb(45,140,95)]/30 transition-all duration-300 hover:scale-105 hover:shadow-[rgb(45,140,95)]/50"
               >
                 <ShoppingCart className="w-6 h-6 transition-transform group-hover:-translate-x-1" />
                 <span>{ctaText}</span>

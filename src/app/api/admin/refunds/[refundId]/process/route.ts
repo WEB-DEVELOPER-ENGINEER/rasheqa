@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { auth } from '@/lib/auth';
-import { refundTransaction } from '@/services/payments/kashier';
 
 interface RouteParams {
   params: Promise<{ refundId: string }>;
@@ -9,8 +8,8 @@ interface RouteParams {
 
 /**
  * POST /api/admin/refunds/[refundId]/process
- * Processes an approved refund via Kashier API (for orders paid through Kashier).
- * For manual/Instapay payments, it only updates the status.
+ * Processes an approved refund.
+ * For manual/Instapay payments, it updates the status.
  */
 export async function POST(request: NextRequest, { params }: RouteParams) {
   try {
@@ -36,23 +35,6 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
     }
 
     const order = refund.order;
-
-    // If the order was paid via Kashier, call the Kashier refund API
-    if (order.paymentProvider === 'KASHIER' && order.paymentTransactionId) {
-      const amountEgp = (refund.amount / 100).toFixed(2);
-
-      try {
-        await refundTransaction({
-          transactionId: order.paymentTransactionId,
-          amount: amountEgp,
-          currency: order.currency,
-          reason: refund.reason,
-        });
-      } catch (err) {
-        console.error('Kashier refund failed:', err);
-        return NextResponse.json({ error: 'فشل الاسترجاع عبر بوابة الدفع' }, { status: 500 });
-      }
-    }
 
     // Update refund and order statuses
     await prisma.$transaction([

@@ -161,8 +161,8 @@ export default function NewProductPage() {
     try {
       const payload = {
         ...formData,
-        priceAmount: Math.round(formData.priceAmount * 100), // Convert EGP to piastres
-        compareAtPrice: formData.compareAtPrice ? Math.round(parseFloat(formData.compareAtPrice) * 100) : null, // Convert EGP to piastres
+        priceAmount: formData.priceAmount,
+        compareAtPrice: formData.compareAtPrice ? parseFloat(formData.compareAtPrice) : null,
         pageCount: formData.pageCount ? parseInt(formData.pageCount) : null,
         averageRating: formData.averageRating ? parseFloat(formData.averageRating) : null,
         benefitsListAr: benefitsList,

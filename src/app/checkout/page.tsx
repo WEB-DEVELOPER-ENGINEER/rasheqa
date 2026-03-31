@@ -18,7 +18,7 @@ interface Product {
   coverImageUrl: string | null;
 }
 
-type PaymentMethod = 'instapay' | 'card';
+type PaymentMethod = 'instapay';
 
 function CheckoutContent() {
   const searchParams = useSearchParams();
@@ -28,7 +28,7 @@ function CheckoutContent() {
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethod>('card');
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PaymentMethod>('instapay');
   const [formData, setFormData] = useState({
     fullName: '',
     phone: '',
@@ -73,7 +73,7 @@ function CheckoutContent() {
       analytics.initiateCheckout({
         id: product.id,
         name: product.nameAr,
-        price: product.priceAmount / 100
+        price: product.priceAmount
       });
     }).catch(() => { });
   }, [product]);
@@ -92,13 +92,8 @@ function CheckoutContent() {
       return false;
     }
 
-    // Email validation - required for card, optional for instapay
-    if (selectedPaymentMethod === 'card') {
-      if (!formData.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-        return false;
-      }
-    } else if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      // If email is provided for instapay, it must be valid
+    // Email validation - optional but must be valid if provided
+    if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       return false;
     }
 
@@ -124,14 +119,8 @@ function CheckoutContent() {
       newErrors.phone = 'يرجى إدخال رقم هاتف مصري صحيح (مثال: +201234567890)';
     }
 
-    // Email is required for card payments (Kashier)
-    if (selectedPaymentMethod === 'card') {
-      if (!formData.email.trim()) {
-        newErrors.email = 'البريد الإلكتروني مطلوب للدفع بالبطاقة';
-      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-        newErrors.email = 'البريد الإلكتروني غير صحيح';
-      }
-    } else if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    // Email is optional but must be valid if provided
+    if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       newErrors.email = 'البريد الإلكتروني غير صحيح';
     }
 
@@ -184,7 +173,7 @@ function CheckoutContent() {
         await analytics.addPaymentInfo(selectedPaymentMethod, {
           id: product.id,
           name: product.nameAr,
-          price: product.priceAmount / 100
+          price: product.priceAmount
         }, {
           email: formData.email,
           phone: formData.phone
@@ -192,7 +181,7 @@ function CheckoutContent() {
 
         await analytics.placeOrder({
           orderId: data.orderNumber,
-          value: product.priceAmount / 100,
+          value: product.priceAmount,
           productId: product.id,
           productName: product.nameAr,
           email: formData.email,
@@ -324,7 +313,7 @@ function CheckoutContent() {
               {/* Email */}
               <div>
                 <label htmlFor="email" className="block text-gray-700 font-medium mb-2">
-                  البريد الإلكتروني {selectedPaymentMethod === 'card' ? <span className="text-red-500">*</span> : <span className="text-gray-400">(اختياري)</span>}
+                  البريد الإلكتروني <span className="text-gray-400">(اختياري)</span>
                 </label>
                 <input
                   type="email"
@@ -339,95 +328,13 @@ function CheckoutContent() {
                 {errors.email && (
                   <p className="mt-1 text-red-500 text-sm">{errors.email}</p>
                 )}
-                {selectedPaymentMethod === 'card' && (
-                  <p className="mt-1 text-[#286CAF] text-sm flex items-center gap-1">
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    سيتم إرسال رابط المنتج تلقائياً على هذا البريد فور اكتمال الدفع
-                  </p>
-                )}
+                <p className="mt-1 text-gray-500 text-sm">
+                  سيتم إرسال رابط الوصول على البريد الإلكتروني إذا تم إدخاله
+                </p>
               </div>
 
-              {/* Payment Method Selection */}
-              <div>
-                <label className="block text-gray-700 font-medium mb-3">
-                  طريقة الدفع <span className="text-red-500">*</span>
-                </label>
-                <div className="grid grid-cols-2 gap-3">
-                  {/* Card Payment Option */}
-                  <button
-                    type="button"
-                    onClick={() => setSelectedPaymentMethod('card')}
-                    className={`p-4 rounded-xl border-2 transition-all text-right ${selectedPaymentMethod === 'card'
-                      ? 'border-[#7DD6A5] bg-[#7DD6A5]/5'
-                      : 'border-gray-200 hover:border-gray-300'
-                      }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${selectedPaymentMethod === 'card' ? 'bg-[#7DD6A5]' : 'bg-gray-100'
-                        }`}>
-                        <svg
-                          className={`w-5 h-5 ${selectedPaymentMethod === 'card' ? 'text-white' : 'text-gray-500'}`}
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                        </svg>
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-gray-900 text-sm">بطاقة ائتمان</h4>
-                        <p className="text-xs text-gray-500">Visa / Mastercard</p>
-                      </div>
-                    </div>
-                    {selectedPaymentMethod === 'card' && (
-                      <div className="mt-2 flex items-center gap-1 text-[#7DD6A5] text-xs">
-                        <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                        </svg>
-                        <span>تسليم فوري تلقائي</span>
-                      </div>
-                    )}
-                  </button>
-
-                  {/* InstaPay Option */}
-                  <button
-                    type="button"
-                    onClick={() => setSelectedPaymentMethod('instapay')}
-                    className={`p-4 rounded-xl border-2 transition-all text-right ${selectedPaymentMethod === 'instapay'
-                      ? 'border-[#286CAF] bg-[#286CAF]/5'
-                      : 'border-gray-200 hover:border-gray-300'
-                      }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${selectedPaymentMethod === 'instapay' ? 'bg-[#286CAF]' : 'bg-gray-100'
-                        }`}>
-                        <svg
-                          className={`w-5 h-5 ${selectedPaymentMethod === 'instapay' ? 'text-white' : 'text-gray-500'}`}
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                        </svg>
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-gray-900 text-sm">InstaPay</h4>
-                        <p className="text-xs text-gray-500">محفظة إلكترونية</p>
-                      </div>
-                    </div>
-                    {selectedPaymentMethod === 'instapay' && (
-                      <div className="mt-2 flex items-center gap-1 text-[#286CAF] text-xs">
-                        <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                        </svg>
-                        <span>تم الاختيار</span>
-                      </div>
-                    )}
-                  </button>
-                </div>
-              </div>
+              {/* Payment Method - Hidden, always InstaPay */}
+              <input type="hidden" value="instapay" />
 
               {/* Terms */}
               <div className="bg-gray-50 p-4 rounded-xl">
@@ -450,7 +357,7 @@ function CheckoutContent() {
                 disabled={submitting || !isFormValid}
                 className={`w-full px-8 py-4 rounded-xl font-bold text-lg transition-all duration-200 flex items-center justify-center gap-2 ${submitting || !isFormValid
                   ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                  : 'bg-[#7DD6A5] hover:bg-[#5FC994] active:scale-[0.98] text-white shadow-lg shadow-[#7DD6A5]/30 hover:shadow-xl hover:shadow-[#7DD6A5]/40'
+                  : 'bg-[rgb(45,140,95)] hover:bg-[rgb(35,120,80)] active:scale-[0.98] text-white shadow-lg shadow-[rgb(45,140,95)]/30 hover:shadow-xl hover:shadow-[rgb(45,140,95)]/40'
                   }`}
               >
                 {submitting ? (
@@ -481,14 +388,8 @@ function CheckoutContent() {
 
             {/* Payment Methods Info */}
             <div className="mt-8 p-6 bg-gradient-to-br from-[#286CAF]/5 to-[#7DD6A5]/5 rounded-xl border border-gray-100">
-              <h3 className="font-bold text-gray-900 mb-4">طرق الدفع المتاحة</h3>
+              <h3 className="font-bold text-gray-900 mb-4">طريقة الدفع المتاحة</h3>
               <div className="flex items-center gap-3 flex-wrap">
-                <div className="bg-white px-4 py-2 rounded-lg border border-gray-200 flex items-center gap-2">
-                  <svg className="w-5 h-5 text-[#7DD6A5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                  </svg>
-                  <span className="font-medium text-gray-700">Visa / Mastercard</span>
-                </div>
                 <div className="bg-white px-4 py-2 rounded-lg border border-gray-200 flex items-center gap-2">
                   <svg className="w-5 h-5 text-[#286CAF]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
@@ -497,12 +398,6 @@ function CheckoutContent() {
                 </div>
               </div>
               <div className="mt-4 space-y-2">
-                <p className="text-gray-600 text-sm flex items-center gap-2">
-                  <svg className="w-4 h-4 text-[#7DD6A5] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                  </svg>
-                  <span><strong>بطاقة ائتمان:</strong> تسليم فوري تلقائي على البريد الإلكتروني</span>
-                </p>
                 <p className="text-gray-600 text-sm flex items-center gap-2">
                   <svg className="w-4 h-4 text-[#286CAF] flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />

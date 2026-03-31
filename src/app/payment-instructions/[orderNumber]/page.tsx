@@ -1,11 +1,9 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { Suspense } from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import PaymentMethodSelector from '@/components/payment/PaymentMethodSelector';
-import PaymentSuccessHandler from '@/components/payment/PaymentSuccessHandler';
 import TrackPageView from '@/components/TrackPageView';
 import { prisma } from '@/lib/db';
 import { formatPriceNumber, getWhatsAppLink } from '@/lib/utils';
@@ -57,7 +55,7 @@ export default async function PaymentInstructionsPage({ params }: PaymentInstruc
           order_number: order.orderNumber,
           product_id: order.product.id,
           product_name: order.product.nameAr,
-          value: order.total / 100
+          value: order.total
         }}
       />
 
@@ -72,15 +70,6 @@ export default async function PaymentInstructionsPage({ params }: PaymentInstruc
         </div>
 
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          {/* Payment Success Handler - processes Kashier callback */}
-          <Suspense fallback={null}>
-            <PaymentSuccessHandler
-              orderNumber={order.orderNumber}
-              customerEmail={order.customerEmail}
-              customerPhone={order.customerPhone}
-            />
-          </Suspense>
-
           {/* Success Message */}
           <div className="bg-[#7DD6A5]/10 border border-[#7DD6A5] rounded-2xl p-6 mb-8 text-center">
             <div className="text-5xl mb-4">✅</div>
@@ -124,7 +113,7 @@ export default async function PaymentInstructionsPage({ params }: PaymentInstruc
               customerEmail: order.customerEmail,
               customerPhone: order.customerPhone,
             }}
-            initialPaymentMethod={order.paymentMethod as 'card' | 'instapay' | null}
+            initialPaymentMethod={order.paymentMethod as 'instapay' | null}
             instapayNumber={instapayNumber}
             instapayName={instapayName}
             whatsappNumber={whatsappNumber}
@@ -134,10 +123,6 @@ export default async function PaymentInstructionsPage({ params }: PaymentInstruc
           <div className="bg-blue-50 border border-blue-200 rounded-2xl p-6 mt-8 mb-8">
             <h3 className="font-bold text-blue-800 mb-3">ملاحظات هامة</h3>
             <ul className="space-y-2 text-blue-800">
-              <li className="flex items-start gap-2">
-                <span className="text-blue-600">•</span>
-                <span><strong>الدفع بالبطاقة:</strong> تسليم فوري تلقائي على البريد الإلكتروني</span>
-              </li>
               <li className="flex items-start gap-2">
                 <span className="text-blue-600">•</span>
                 <span><strong>InstaPay:</strong> أرسل إيصال الدفع مع رقم الطلب على واتساب</span>

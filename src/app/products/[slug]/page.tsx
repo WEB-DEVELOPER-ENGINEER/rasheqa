@@ -176,7 +176,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
               {/* CTA Button */}
               <Link
                 href={`/checkout?product=${product.id}`}
-                className="block w-full text-center bg-[#7DD6A5] hover:bg-[#5FC994] active:scale-[0.98] text-white px-8 py-4 rounded-xl font-bold text-xl transition-all duration-200 shadow-lg shadow-[#7DD6A5]/30 hover:shadow-xl hover:shadow-[#7DD6A5]/40 mb-6"
+                className="block w-full text-center bg-[rgb(45,140,95)] hover:bg-[rgb(35,120,80)] active:scale-[0.98] text-white px-8 py-4 rounded-xl font-bold text-xl transition-all duration-200 shadow-lg shadow-[rgb(45,140,95)]/30 hover:shadow-xl hover:shadow-[rgb(45,140,95)]/40 mb-6"
               >
                 <span className="flex items-center justify-center gap-2">
                   <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">

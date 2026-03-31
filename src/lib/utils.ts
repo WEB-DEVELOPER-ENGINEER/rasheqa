@@ -38,10 +38,10 @@ export function hashDeviceFingerprint(fingerprint: string): string {
 }
 
 /**
- * Format price from piastres to EGP display
+ * Format price for display
+ * Database stores in EGP, display as EGP without decimals
  */
-export function formatPrice(amountInPiastres: number, currency: string = 'EGP'): string {
-  const amount = amountInPiastres / 100;
+export function formatPrice(amount: number, currency: string = 'EGP'): string {
   return new Intl.NumberFormat('ar-EG', {
     style: 'currency',
     currency,
@@ -52,9 +52,9 @@ export function formatPrice(amountInPiastres: number, currency: string = 'EGP'):
 
 /**
  * Format price as simple number (for display without currency symbol)
+ * Database stores in EGP, display as EGP without decimals
  */
-export function formatPriceNumber(amountInPiastres: number): string {
-  const amount = amountInPiastres / 100;
+export function formatPriceNumber(amount: number): string {
   return new Intl.NumberFormat('ar-EG', {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
@@ -62,14 +62,14 @@ export function formatPriceNumber(amountInPiastres: number): string {
 }
 
 /**
- * Convert EGP to piastres
+ * Convert EGP to piastres (deprecated - keeping for backward compatibility)
  */
 export function toPiastres(egp: number): number {
   return Math.round(egp * 100);
 }
 
 /**
- * Convert piastres to EGP
+ * Convert piastres to EGP (deprecated - keeping for backward compatibility)
  */
 export function toEgp(piastres: number): number {
   return piastres / 100;

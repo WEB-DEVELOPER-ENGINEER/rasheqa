@@ -119,8 +119,8 @@ export default function EditProductPage() {
         longDescAr: data.longDescAr || '',
         taglineAr: data.taglineAr || '',
         whoItsForAr: data.whoItsForAr || '',
-        priceAmount: data.priceAmount ? data.priceAmount / 100 : 0, // Convert piastres to EGP for display
-        compareAtPrice: data.compareAtPrice ? (data.compareAtPrice / 100).toString() : '', // Convert piastres to EGP for display
+        priceAmount: data.priceAmount || 0,
+        compareAtPrice: data.compareAtPrice?.toString() || '',
         pageCount: data.pageCount?.toString() || '',
         coverImageUrl: data.coverImageUrl || '',
         metaTitleAr: data.metaTitleAr || '',
@@ -212,8 +212,8 @@ export default function EditProductPage() {
     try {
       const payload = {
         ...formData,
-        priceAmount: Math.round(formData.priceAmount * 100), // Convert EGP to piastres
-        compareAtPrice: formData.compareAtPrice ? Math.round(parseFloat(formData.compareAtPrice) * 100) : null, // Convert EGP to piastres
+        priceAmount: formData.priceAmount,
+        compareAtPrice: formData.compareAtPrice ? parseFloat(formData.compareAtPrice) : null,
         pageCount: formData.pageCount ? parseInt(formData.pageCount) : null,
         averageRating: formData.averageRating ? parseFloat(formData.averageRating) : null,
         benefitsListAr: benefitsList,

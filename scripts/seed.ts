@@ -33,8 +33,8 @@ async function main() {
 
 يعتمد على نظام غذائي مدروس يخليك تحس بالشبع بسرعة، يرفع معدل الحرق، ويساعدك تستمر على نمط صحي يناسب حياتك اليومية. مناسب للي جرّبوا دايتات كثيرة وما نجحت، أو اللي متخوفين من عملية التكميم.`,
       taglineAr: 'غير جسمك… وغير حياتك، بدون عملية 💪🔥',
-      priceAmount: 250000, // 2500 EGP in piastres
-      compareAtPrice: null,
+      priceAmount: 1000, // 1000 EGP
+      compareAtPrice: 1400, // 1400 EGP
       coverImageUrl: '/images/products/takmeem-bila-takmeem.jpeg',
       previewImages: [],
       benefitsListAr: [
@@ -62,8 +62,8 @@ async function main() {
 
 مناسبة للي تعبوا من الرجيمات القاسية ويبغون حل واقعي يستمر معهم، وينزل وزنهم بطريقة طبيعية وآمنة.`,
       taglineAr: 'غير تفكيرك بالأكل… ويتغير جسمك تلقائيًا 💪🔥',
-      priceAmount: 200000, // 2000 EGP in piastres
-      compareAtPrice: null,
+      priceAmount: 1000, // 1000 EGP
+      compareAtPrice: 1500, // 1500 EGP
       coverImageUrl: '/images/products/al-hemya-al-solokiya.jpeg',
       previewImages: [],
       benefitsListAr: [
@@ -91,8 +91,8 @@ async function main() {
 
 مناسبة للي يبغون بداية خفيفة، أو يبغون يصفّون الجسم من السموم، ويحسّنون الهضم بدون دايت قاسي أو التزام معقّد.`,
       taglineAr: 'اشرب صح… وجسمك يرد عليك 💧✨',
-      priceAmount: 300000, // 3000 EGP in piastres
-      compareAtPrice: null,
+      priceAmount: 650, // 650 EGP
+      compareAtPrice: 900, // 900 EGP
       coverImageUrl: '/images/products/al-hemya-al-maiya.jpeg',
       previewImages: [],
       benefitsListAr: [
@@ -120,8 +120,8 @@ async function main() {
 
 مو دايت قاسي ولا مؤقت وبس، هي خطة طوارئ تجهّز جسمك للمرحلة اللي بعدها وتخليك تدخل أي حمية أو نظام صحي وأنت جاهز نفسيًا وجسديًا.`,
       taglineAr: 'لما الوقت يضغطك… الحل يكون ذكي وسريع 🔥💪',
-      priceAmount: 100000, // 1000 EGP in piastres
-      compareAtPrice: null,
+      priceAmount: 400, // 400 EGP
+      compareAtPrice: 700, // 700 EGP
       coverImageUrl: '/images/products/hemyet-al-taware.jpeg',
       previewImages: [],
       benefitsListAr: [
@@ -149,8 +149,8 @@ async function main() {
 
 هذا الكتيب صُمم خصيصاً لكل شخص يبغى يبدأ رحلته نحو رشاقة وصحة أفضل بطريقة آمنة وطبيعية.`,
       taglineAr: 'أسرار طبيعية لجسم رشيق 🌿',
-      priceAmount: 90000, // 900 EGP in piastres
-      compareAtPrice: null,
+      priceAmount: 500, // 500 EGP
+      compareAtPrice: 800, // 800 EGP
       coverImageUrl: '/images/products/kutayeb-al-qurunful.jpeg',
       previewImages: [],
       benefitsListAr: [

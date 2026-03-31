@@ -442,7 +442,7 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
                     disabled={isSubmitting || !isFormValid}
                     className={`w-full py-4 font-bold text-lg rounded-xl transition-all duration-300 flex items-center justify-center gap-3 ${isSubmitting || !isFormValid
                         ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                        : 'bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 active:scale-[0.98] text-white shadow-lg shadow-primary-500/25 hover:shadow-xl hover:shadow-primary-500/40'
+                        : 'bg-[rgb(45,140,95)] hover:bg-[rgb(35,120,80)] active:scale-[0.98] text-white shadow-lg shadow-[rgb(45,140,95)]/25 hover:shadow-xl hover:shadow-[rgb(45,140,95)]/40'
                       }`}
                   >
                     {isSubmitting ? (
@@ -453,7 +453,7 @@ export default function FunnelCheckout({ funnel, product, checkoutRef }: FunnelC
                     ) : (
                       <>
                         <CreditCard className="w-5 h-5" />
-                        إتمام الطلب - {new Intl.NumberFormat('ar-EG').format(finalPrice / 100)} جنيه
+                        إتمام الطلب - {new Intl.NumberFormat('ar-EG').format(finalPrice)} جنيه
                       </>
                     )}
                   </button>

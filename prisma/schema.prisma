@@ -450,7 +450,7 @@ enum ViolationType {
 // Webhook Events Table - Idempotency Tracking for Payment Webhooks
 model WebhookEvent {
   id               String   @id @default(uuid())
-  provider         String   // e.g. KASHIER
+  provider         String   // Payment provider name
   providerEventId  String   @map("provider_event_id") // e.g. transactionId
   payload          String   @db.Text
   processedAt      DateTime @default(now()) @map("processed_at")
