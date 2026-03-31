@@ -28,9 +28,6 @@ const GuaranteeSection = dynamic(() => import('@/components/sections/GuaranteeSe
 const TestimonialsSection = dynamic(() => import('@/components/sections/TestimonialsSection'), {
   loading: () => <SectionSkeleton />,
 });
-const CategoriesSection = dynamic(() => import('@/components/sections/CategoriesSection'), {
-  loading: () => <SectionSkeleton />,
-});
 const DynamicCategoriesSection = dynamic(() => import('@/components/sections/DynamicCategoriesSection'), {
   loading: () => <SectionSkeleton />,
 });
@@ -110,8 +107,6 @@ export default async function HomePage() {
     getSections(),
   ]);
 
-  const hasDynamicSections = sections.length > 0;
-
   return (
     <>
       <Header />
@@ -127,15 +122,13 @@ export default async function HomePage() {
         <GuaranteeSection />
         <HowItWorksSection />
         <TestimonialsSection />
-        {hasDynamicSections ? (
+        {sections.length > 0 && (
           <DynamicCategoriesSection sections={sections} />
-        ) : (
-          <CategoriesSection />
         )}
         <FAQSection />
         <CTASection />
       </main>
-      <Footer />
+      <Footer sections={sections} />
       <StickyActionBarWrapper />
     </>
   );

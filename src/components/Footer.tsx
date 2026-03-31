@@ -8,10 +8,8 @@ import {
   Mail,
   ArrowUp,
   Sparkles,
-  Heart,
-  MapPin,
-  Phone
 } from 'lucide-react';
+import { Section } from '@/types';
 
 const Tiktok = ({ className }: { className?: string }) => (
   <svg
@@ -28,12 +26,6 @@ const Tiktok = ({ className }: { className?: string }) => (
 );
 
 const footerLinks = {
-  products: [
-    { name: 'برامج إنقاص الوزن', href: '#programs' },
-    { name: 'أدلة الحياة الصحية', href: '#programs' },
-    { name: 'كتب الوصفات', href: '#programs' },
-    { name: 'جميع البرامج', href: '#programs' },
-  ],
   legal: [
     { name: 'سياسة الخصوصية', href: '/privacy' },
     { name: 'الشروط والأحكام', href: '/terms' },
@@ -44,7 +36,11 @@ const socialLinks = [
   { name: 'تيك توك', icon: Tiktok, href: 'https://www.tiktok.com/@rasheqa1', color: 'hover:bg-black' },
 ];
 
-export default function Footer() {
+interface FooterProps {
+  sections?: Section[];
+}
+
+export default function Footer({ sections = [] }: FooterProps) {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, amount: 0.1 });
 
@@ -175,37 +171,54 @@ export default function Footer() {
 
           {/* Navigation Columns */}
           <div className="lg:col-span-7 grid grid-cols-2 md:grid-cols-3 gap-8 lg:gap-12">
-            {/* Products */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.7, delay: 0.1, ease: [0.25, 0.1, 0.25, 1] }}
-            >
-              <div className="flex items-center gap-2 mb-6">
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500/20 to-primary-600/30 flex items-center justify-center">
-                  <Sparkles className="w-4 h-4 text-primary-400" />
+            {/* Sections from Database */}
+            {sections.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                animate={isInView ? { opacity: 1, y: 0 } : {}}
+                transition={{ duration: 0.7, delay: 0.1, ease: [0.25, 0.1, 0.25, 1] }}
+              >
+                <div className="flex items-center gap-2 mb-6">
+                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500/20 to-primary-600/30 flex items-center justify-center">
+                    <Sparkles className="w-4 h-4 text-primary-400" />
+                  </div>
+                  <h4 className="!text-white font-bold text-lg">البرامج</h4>
                 </div>
-                <h4 className="!text-white font-bold text-lg">البرامج</h4>
-              </div>
-              <ul className="space-y-4">
-                {footerLinks.products.map((link, index) => (
-                  <motion.li
-                    key={link.name}
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={isInView ? { opacity: 1, x: 0 } : {}}
-                    transition={{ duration: 0.4, delay: 0.2 + index * 0.05 }}
-                  >
-                    <Link
-                      href={link.href}
-                      className="text-gray-400 hover:text-primary-400 transition-all duration-300 inline-flex items-center gap-2 group"
+                <ul className="space-y-4">
+                  {sections.slice(0, 4).map((section, index) => (
+                    <motion.li
+                      key={section.id}
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={isInView ? { opacity: 1, x: 0 } : {}}
+                      transition={{ duration: 0.4, delay: 0.2 + index * 0.05 }}
                     >
-                      <span className="w-1.5 h-1.5 rounded-full bg-gray-700 group-hover:bg-primary-400 group-hover:shadow-lg group-hover:shadow-primary-400/50 transition-all duration-300" />
-                      <span className="group-hover:translate-x-1 transition-transform duration-300">{link.name}</span>
-                    </Link>
-                  </motion.li>
-                ))}
-              </ul>
-            </motion.div>
+                      <Link
+                        href={`/sections/${section.slug}`}
+                        className="text-gray-400 hover:text-primary-400 transition-all duration-300 inline-flex items-center gap-2 group"
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-gray-700 group-hover:bg-primary-400 group-hover:shadow-lg group-hover:shadow-primary-400/50 transition-all duration-300" />
+                        <span className="group-hover:translate-x-1 transition-transform duration-300">{section.nameAr}</span>
+                      </Link>
+                    </motion.li>
+                  ))}
+                  {sections.length > 4 && (
+                    <motion.li
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={isInView ? { opacity: 1, x: 0 } : {}}
+                      transition={{ duration: 0.4, delay: 0.4 }}
+                    >
+                      <Link
+                        href="#programs"
+                        className="text-gray-400 hover:text-primary-400 transition-all duration-300 inline-flex items-center gap-2 group"
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-gray-700 group-hover:bg-primary-400 group-hover:shadow-lg group-hover:shadow-primary-400/50 transition-all duration-300" />
+                        <span className="group-hover:translate-x-1 transition-transform duration-300">جميع البرامج</span>
+                      </Link>
+                    </motion.li>
+                  )}
+                </ul>
+              </motion.div>
+            )}
 
             {/* Legal */}
             <motion.div
