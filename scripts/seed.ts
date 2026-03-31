@@ -6,31 +6,21 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('🌱 Starting database seed...');
 
-  // Create admin user (idempotent)
-  try {
-    const existingAdmin = await prisma.adminUser.findUnique({
-      where: { email: 'admin@rasheqa.shop' },
-    });
+  // Create admin user
+  const adminPassword = await bcrypt.hash('admin123', 12);
+  const admin = await prisma.adminUser.upsert({
+    where: { email: 'admin@rasheqa.shop' },
+    update: {},
+    create: {
+      email: 'admin@rasheqa.shop',
+      name: 'مدير النظام',
+      passwordHash: adminPassword,
+      isActive: true,
+    },
+  });
+  console.log('✅ Admin user created:', admin.email);
 
-    if (existingAdmin) {
-      console.log('⏭️  Admin user already exists, skipping...');
-    } else {
-      const adminPassword = await bcrypt.hash('admin123', 12);
-      const admin = await prisma.adminUser.create({
-        data: {
-          email: 'admin@rasheqa.shop',
-          name: 'مدير النظام',
-          passwordHash: adminPassword,
-          isActive: true,
-        },
-      });
-      console.log('✅ Admin user created:', admin.email);
-    }
-  } catch (error) {
-    console.error('⚠️  Error with admin user:', error);
-  }
-
-  // Create sections (categories) with ALL fields - idempotent
+  // Create sections (categories) with ALL fields
   const sections = [
     {
       slug: 'weight-loss-programs',
@@ -170,25 +160,15 @@ async function main() {
   ];
 
   for (const sectionData of sections) {
-    try {
-      const existingSection = await prisma.section.findUnique({
-        where: { slug: sectionData.slug },
-      });
-
-      if (existingSection) {
-        console.log('⏭️  Section already exists, skipping:', sectionData.nameAr);
-      } else {
-        const section = await prisma.section.create({
-          data: sectionData,
-        });
-        console.log('✅ Section created:', section.nameAr);
-      }
-    } catch (error) {
-      console.error('⚠️  Error with section:', sectionData.nameAr, error);
-    }
+    const section = await prisma.section.upsert({
+      where: { slug: sectionData.slug },
+      update: sectionData,
+      create: sectionData,
+    });
+    console.log('✅ Section created:', section.nameAr);
   }
 
-  // Create products with COMPLETE fields including SEO - idempotent
+  // Create products with COMPLETE fields including SEO
   const products = [
     {
       slug: 'takmeem-bila-takmeem',
@@ -480,22 +460,12 @@ async function main() {
   ];
 
   for (const productData of products) {
-    try {
-      const existingProduct = await prisma.product.findUnique({
-        where: { slug: productData.slug },
-      });
-
-      if (existingProduct) {
-        console.log('⏭️  Product already exists, skipping:', productData.nameAr);
-      } else {
-        const product = await prisma.product.create({
-          data: productData,
-        });
-        console.log('✅ Product created:', product.nameAr);
-      }
-    } catch (error) {
-      console.error('⚠️  Error with product:', productData.nameAr, error);
-    }
+    const product = await prisma.product.upsert({
+      where: { slug: productData.slug },
+      update: productData,
+      create: productData,
+    });
+    console.log('✅ Product created:', product.nameAr);
   }
 
   console.log('🎉 Database seed completed!');
