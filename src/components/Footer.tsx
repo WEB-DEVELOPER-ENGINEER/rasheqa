@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, useInView } from 'framer-motion';
@@ -40,9 +40,20 @@ interface FooterProps {
   sections?: Section[];
 }
 
-export default function Footer({ sections = [] }: FooterProps) {
+export default function Footer({ sections: initialSections = [] }: FooterProps) {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, amount: 0.1 });
+  const [sections, setSections] = useState<Section[]>(initialSections);
+
+  // Fetch sections if not provided
+  useEffect(() => {
+    if (initialSections.length === 0) {
+      fetch('/api/sections')
+        .then((res) => res.json())
+        .then((data) => setSections(data))
+        .catch((err) => console.error('Failed to fetch sections:', err));
+    }
+  }, [initialSections]);
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
