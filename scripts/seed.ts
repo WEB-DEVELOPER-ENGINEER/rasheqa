@@ -6,19 +6,97 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('🌱 Starting database seed...');
 
-  // Create admin user
-  const adminPassword = await bcrypt.hash('admin123', 12);
-  const admin = await prisma.adminUser.upsert({
-    where: { email: 'admin@rasheqa.shop' },
-    update: {},
-    create: {
-      email: 'admin@rasheqa.shop',
-      name: 'مدير النظام',
-      passwordHash: adminPassword,
+  // Create admin user (idempotent)
+  try {
+    const existingAdmin = await prisma.adminUser.findUnique({
+      where: { email: 'admin@rasheqa.shop' },
+    });
+
+    if (existingAdmin) {
+      console.log('⏭️  Admin user already exists, skipping...');
+    } else {
+      const adminPassword = await bcrypt.hash('admin123', 12);
+      const admin = await prisma.adminUser.create({
+        data: {
+          email: 'admin@rasheqa.shop',
+          name: 'مدير النظام',
+          passwordHash: adminPassword,
+          isActive: true,
+        },
+      });
+      console.log('✅ Admin user created:', admin.email);
+    }
+  } catch (error) {
+    console.error('⚠️  Error with admin user:', error);
+  }
+
+  // Create sections (categories) - idempotent
+  const sections = [
+    {
+      slug: 'weight-loss-programs',
+      nameAr: 'برامج التخسيس',
+      nameEn: 'Weight Loss Programs',
+      descriptionAr: 'برامج متكاملة لإنقاص الوزن بطرق صحية وفعالة ومجربة',
+      descriptionEn: 'Complete programs for healthy and effective weight loss',
+      displayOrder: 1,
       isActive: true,
     },
-  });
-  console.log('✅ Admin user created:', admin.email);
+    {
+      slug: 'ebooks',
+      nameAr: 'الكتب الإلكترونية',
+      nameEn: 'E-Books',
+      descriptionAr: 'كتب رقمية متخصصة في التغذية والصحة والتخسيس',
+      descriptionEn: 'Digital books specialized in nutrition, health and weight loss',
+      displayOrder: 2,
+      isActive: true,
+    },
+    {
+      slug: 'nutrition-programs',
+      nameAr: 'برامج التغذية',
+      nameEn: 'Nutrition Programs',
+      descriptionAr: 'خطط غذائية متوازنة لحياة صحية ووزن مثالي',
+      descriptionEn: 'Balanced nutrition plans for healthy life and ideal weight',
+      displayOrder: 3,
+      isActive: true,
+    },
+    {
+      slug: 'health-wellness',
+      nameAr: 'الصحة والعافية',
+      nameEn: 'Health & Wellness',
+      descriptionAr: 'محتوى شامل للعناية بصحتك الجسدية والنفسية',
+      descriptionEn: 'Comprehensive content for your physical and mental health',
+      displayOrder: 4,
+      isActive: true,
+    },
+    {
+      slug: 'intermittent-fasting',
+      nameAr: 'برامج الصيام المتقطع',
+      nameEn: 'Intermittent Fasting Programs',
+      descriptionAr: 'دليلك الكامل للصيام المتقطع وفوائده في إنقاص الوزن',
+      descriptionEn: 'Your complete guide to intermittent fasting and weight loss benefits',
+      displayOrder: 5,
+      isActive: true,
+    },
+  ];
+
+  for (const sectionData of sections) {
+    try {
+      const existingSection = await prisma.section.findUnique({
+        where: { slug: sectionData.slug },
+      });
+
+      if (existingSection) {
+        console.log('⏭️  Section already exists, skipping:', sectionData.nameAr);
+      } else {
+        const section = await prisma.section.create({
+          data: sectionData,
+        });
+        console.log('✅ Section created:', section.nameAr);
+      }
+    } catch (error) {
+      console.error('⚠️  Error with section:', sectionData.nameAr, error);
+    }
+  }
 
   // Create products based on PRODUCT_CATALOG.md - Correct Data
   const products = [
@@ -170,12 +248,22 @@ async function main() {
   ];
 
   for (const productData of products) {
-    const product = await prisma.product.upsert({
-      where: { slug: productData.slug },
-      update: productData,
-      create: productData,
-    });
-    console.log('✅ Product created:', product.nameAr);
+    try {
+      const existingProduct = await prisma.product.findUnique({
+        where: { slug: productData.slug },
+      });
+
+      if (existingProduct) {
+        console.log('⏭️  Product already exists, skipping:', productData.nameAr);
+      } else {
+        const product = await prisma.product.create({
+          data: productData,
+        });
+        console.log('✅ Product created:', product.nameAr);
+      }
+    } catch (error) {
+      console.error('⚠️  Error with product:', productData.nameAr, error);
+    }
   }
 
   console.log('🎉 Database seed completed!');
