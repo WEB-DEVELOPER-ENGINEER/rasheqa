@@ -498,7 +498,114 @@ async function main() {
     }
   }
 
-  console.log('🎉 Database seed completed!');
+  // Link products to sections (many-to-many relationships)
+  console.log('\n📎 Linking products to sections...');
+
+  const productSectionMappings = [
+    // Weight Loss Programs section
+    {
+      sectionSlug: 'weight-loss-programs',
+      productSlugs: [
+        'takmeem-bila-takmeem',
+        'al-hemya-al-solokiya',
+        'al-hemya-al-maiya',
+        'hemyet-al-taware',
+      ],
+    },
+    // E-Books section
+    {
+      sectionSlug: 'ebooks',
+      productSlugs: ['kutayeb-al-qurunful'],
+    },
+    // Nutrition Programs section
+    {
+      sectionSlug: 'nutrition-programs',
+      productSlugs: [
+        'takmeem-bila-takmeem',
+        'al-hemya-al-solokiya',
+        'al-hemya-al-maiya',
+      ],
+    },
+    // Health & Wellness section
+    {
+      sectionSlug: 'health-wellness',
+      productSlugs: [
+        'al-hemya-al-maiya',
+        'kutayeb-al-qurunful',
+        'al-hemya-al-solokiya',
+      ],
+    },
+    // Intermittent Fasting section
+    {
+      sectionSlug: 'intermittent-fasting',
+      productSlugs: ['al-hemya-al-maiya', 'hemyet-al-taware'],
+    },
+  ];
+
+  for (const mapping of productSectionMappings) {
+    try {
+      const section = await prisma.section.findUnique({
+        where: { slug: mapping.sectionSlug },
+      });
+
+      if (!section) {
+        console.log('⚠️  Section not found:', mapping.sectionSlug);
+        continue;
+      }
+
+      let displayOrder = 1;
+      for (const productSlug of mapping.productSlugs) {
+        const product = await prisma.product.findUnique({
+          where: { slug: productSlug },
+        });
+
+        if (!product) {
+          console.log('⚠️  Product not found:', productSlug);
+          continue;
+        }
+
+        // Check if relationship already exists
+        const existingLink = await prisma.sectionProduct.findUnique({
+          where: {
+            sectionId_productId: {
+              sectionId: section.id,
+              productId: product.id,
+            },
+          },
+        });
+
+        if (existingLink) {
+          console.log(
+            '⏭️  Link already exists:',
+            section.nameAr,
+            '→',
+            product.nameAr
+          );
+        } else {
+          await prisma.sectionProduct.create({
+            data: {
+              sectionId: section.id,
+              productId: product.id,
+              displayOrder: displayOrder,
+            },
+          });
+          console.log(
+            '✅ Linked:',
+            section.nameAr,
+            '→',
+            product.nameAr,
+            `(order: ${displayOrder})`
+          );
+        }
+
+        displayOrder++;
+      }
+    } catch (error) {
+      console.error('⚠️  Error linking section:', mapping.sectionSlug, error);
+    }
+  }
+
+  console.log('\n🎉 Database seed completed!');
 }
 
 main()
