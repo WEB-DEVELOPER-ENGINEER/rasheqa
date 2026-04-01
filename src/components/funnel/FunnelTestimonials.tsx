@@ -138,9 +138,9 @@ export default function FunnelTestimonials({ testimonials, config }: FunnelTesti
 
   const slideVariants = {
     enter: (dir: number) => ({
-      x: dir > 0 ? 300 : -300,
+      x: dir > 0 ? 100 : -100,
       opacity: 0,
-      scale: 0.9
+      scale: 0.95
     }),
     center: {
       x: 0,
@@ -148,9 +148,9 @@ export default function FunnelTestimonials({ testimonials, config }: FunnelTesti
       scale: 1
     },
     exit: (dir: number) => ({
-      x: dir < 0 ? 300 : -300,
+      x: dir < 0 ? 100 : -100,
       opacity: 0,
-      scale: 0.9
+      scale: 0.95
     })
   };
 
@@ -231,7 +231,7 @@ export default function FunnelTestimonials({ testimonials, config }: FunnelTesti
                   initial="enter"
                   animate="center"
                   exit="exit"
-                  transition={{ duration: 0.5, ease: 'easeOut' }}
+                  transition={{ duration: 0.25, ease: 'easeOut' }}
                 >
                   <TestimonialCard 
                     testimonial={testimonials[currentIndex]} 
