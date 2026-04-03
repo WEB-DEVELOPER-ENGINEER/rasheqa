@@ -73,6 +73,15 @@ export default function TestimonialsSection() {
     return null; // Or a loading skeleton
   }
 
+  // Debug: Log testimonials in browser console
+  if (typeof window !== 'undefined') {
+    console.log('TestimonialsSection render:', {
+      testimonialCount: testimonials.length,
+      testimonials: testimonials.map(t => ({ id: t.id, url: t.imageUrl })),
+      isInView,
+    });
+  }
+
   return (
     <section 
       ref={ref}
@@ -209,6 +218,10 @@ export default function TestimonialsSection() {
                   sizes="(max-width: 1024px) 50vw, 33vw"
                   unoptimized
                 />
+                {/* Debug overlay */}
+                <div className="absolute bottom-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded">
+                  {index + 1}: {testimonial.imageUrl.split('/').pop()}
+                </div>
               </div>
             </motion.div>
           ))}
@@ -233,6 +246,10 @@ export default function TestimonialsSection() {
                   sizes="(max-width: 1024px) 50vw, 40vw"
                   unoptimized
                 />
+                {/* Debug overlay */}
+                <div className="absolute bottom-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded">
+                  {index + 4}: {testimonial.imageUrl.split('/').pop()}
+                </div>
               </div>
             </motion.div>
           ))}
