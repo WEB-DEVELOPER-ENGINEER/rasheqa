@@ -113,13 +113,17 @@ export function generateUniqueFilename(
 
 /**
  * Gets the directory path for testimonial images for a specific funnel
+ * Uses PUBLIC_DIR environment variable in production (standalone mode)
  * 
  * @param funnelId - The ID of the funnel
  * @returns The absolute path to the testimonial images directory
  */
 export function getTestimonialImagesDirectory(funnelId: string): string {
-  // Always use absolute path from process.cwd()
-  return path.join(process.cwd(), 'public', 'images', 'funnels', 'testimonials', funnelId);
+  // In standalone mode, PUBLIC_DIR should point to the actual public directory
+  // Default to process.cwd()/public for development
+  const publicDir = process.env.PUBLIC_DIR || path.join(process.cwd(), 'public');
+  
+  return path.join(publicDir, 'images', 'funnels', 'testimonials', funnelId);
 }
 
 /**

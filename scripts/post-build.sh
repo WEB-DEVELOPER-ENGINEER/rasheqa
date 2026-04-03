@@ -27,5 +27,11 @@ ln -s "$(pwd)/public" .next/standalone/public
 echo "📁 Copying static files to standalone..."
 cp -r .next/static .next/standalone/.next/
 
-echo "✅ Post-build setup complete!"
-echo "📝 Note: Uploaded files will be saved to the main public folder"
+# Create .env file for standalone with PUBLIC_DIR
+echo "📝 Creating environment configuration..."
+if [ -f ".env" ]; then
+  cp .env .next/standalone/.env
+fi
+
+# Add PUBLIC_DIR to standalone .env
+echo "PUBLIC_DIR=$(pwd)/public" >> .next/standalone/.env

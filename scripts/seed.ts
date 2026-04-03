@@ -605,6 +605,64 @@ async function main() {
     }
   }
 
+  // Seed homepage testimonials
+  console.log('\n🎨 Seeding homepage testimonials...');
+  
+  const testimonials = [
+    {
+      imageUrl: '/images/testimonials/testimonial-1.jpeg',
+      altText: 'شهادة عميل - نتائج حقيقية',
+      displayOrder: 1,
+    },
+    {
+      imageUrl: '/images/testimonials/testimonial-2.jpeg',
+      altText: 'شهادة عميل - نتائج حقيقية',
+      displayOrder: 2,
+    },
+    {
+      imageUrl: '/images/testimonials/testimonial-3.jpeg',
+      altText: 'شهادة عميل - نتائج حقيقية',
+      displayOrder: 3,
+    },
+    {
+      imageUrl: '/images/testimonials/testimonial-4.jpeg',
+      altText: 'شهادة عميل - نتائج حقيقية',
+      displayOrder: 4,
+    },
+    {
+      imageUrl: '/images/testimonials/testimonial-5.jpeg',
+      altText: 'شهادة عميل - نتائج حقيقية',
+      displayOrder: 5,
+    },
+    {
+      imageUrl: '/images/testimonials/testimonial-6.jpeg',
+      altText: 'شهادة عميل - نتائج حقيقية',
+      displayOrder: 6,
+    },
+  ];
+
+  for (const testimonial of testimonials) {
+    try {
+      // Check if testimonial already exists
+      const existing = await prisma.homepageTestimonial.findFirst({
+        where: { imageUrl: testimonial.imageUrl },
+      });
+
+      if (existing) {
+        console.log(`⏭️  Testimonial already exists: ${testimonial.imageUrl}`);
+        continue;
+      }
+
+      await prisma.homepageTestimonial.create({
+        data: testimonial,
+      });
+
+      console.log(`✅ Created testimonial: ${testimonial.imageUrl}`);
+    } catch (error) {
+      console.error('⚠️  Error with testimonial:', testimonial.imageUrl, error);
+    }
+  }
+
   console.log('\n🎉 Database seed completed!');
 }
 

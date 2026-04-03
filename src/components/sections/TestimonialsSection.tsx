@@ -1,33 +1,16 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import { Star, Quote, ChevronRight, ChevronLeft, Award, TrendingDown, Users, Download, Heart } from 'lucide-react';
 
-// Real testimonials with images (images contain the full testimonial content)
-const testimonials = [
-  {
-    image: '/images/testimonials/testimonial-1.jpeg',
-    alt: 'شهادة عميل - نتائج حقيقية',
-  },
-  {
-    image: '/images/testimonials/testimonial-2.jpeg',
-    alt: 'شهادة عميل - نتائج حقيقية',
-  },
-  {
-    image: '/images/testimonials/testimonial-3.jpeg',
-    alt: 'شهادة عميل - نتائج حقيقية',
-  },
-  {
-    image: '/images/testimonials/testimonial-4.jpeg',
-    alt: 'شهادة عميل - نتائج حقيقية',
-  },
-  {
-    image: '/images/testimonials/testimonial-5.jpeg',
-    alt: 'شهادة عميل - نتائج حقيقية',
-  },
-];
+interface Testimonial {
+  id: string;
+  imageUrl: string;
+  altText: string;
+  displayOrder: number;
+}
 
 // Social proof stats
 const stats = [
@@ -61,6 +44,22 @@ export default function TestimonialsSection() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, amount: 0.1 });
   const [activeIndex, setActiveIndex] = useState(0);
+  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Fetch testimonials from API
+  useEffect(() => {
+    fetch('/api/testimonials')
+      .then((res) => res.json())
+      .then((data) => {
+        setTestimonials(data.testimonials || []);
+        setLoading(false);
+      })
+      .catch((error) => {
+        console.error('Error fetching testimonials:', error);
+        setLoading(false);
+      });
+  }, []);
 
   const nextTestimonial = () => {
     setActiveIndex((prev) => (prev + 1) % testimonials.length);
@@ -69,6 +68,10 @@ export default function TestimonialsSection() {
   const prevTestimonial = () => {
     setActiveIndex((prev) => (prev - 1 + testimonials.length) % testimonials.length);
   };
+
+  if (loading || testimonials.length === 0) {
+    return null; // Or a loading skeleton
+  }
 
   return (
     <section 
@@ -142,8 +145,8 @@ export default function TestimonialsSection() {
                 className="relative w-full aspect-[3/4]"
               >
                 <Image
-                  src={testimonials[activeIndex].image}
-                  alt={testimonials[activeIndex].alt}
+                  src={testimonials[activeIndex].imageUrl}
+                  alt={testimonials[activeIndex].altText}
                   fill
                   className="object-contain"
                   sizes="(max-width: 768px) 100vw, 400px"
@@ -190,7 +193,7 @@ export default function TestimonialsSection() {
         <div className="hidden lg:grid grid-cols-3 gap-6 mb-8">
           {testimonials.slice(0, 3).map((testimonial, index) => (
             <motion.div
-              key={index}
+              key={testimonial.id}
               initial={{ opacity: 0, y: 30 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.6, delay: 0.1 + index * 0.08 }}
@@ -198,8 +201,8 @@ export default function TestimonialsSection() {
             >
               <div className="relative w-full aspect-[3/4]">
                 <Image
-                  src={testimonial.image}
-                  alt={testimonial.alt}
+                  src={testimonial.imageUrl}
+                  alt={testimonial.altText}
                   fill
                   className="object-contain group-hover:scale-105 transition-transform duration-500"
                   sizes="(max-width: 1024px) 50vw, 33vw"
@@ -213,7 +216,7 @@ export default function TestimonialsSection() {
         <div className="hidden lg:grid grid-cols-2 gap-6 max-w-4xl mx-auto mb-16">
           {testimonials.slice(3, 5).map((testimonial, index) => (
             <motion.div
-              key={index + 3}
+              key={testimonial.id}
               initial={{ opacity: 0, y: 30 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.6, delay: 0.3 + index * 0.08 }}
@@ -221,8 +224,8 @@ export default function TestimonialsSection() {
             >
               <div className="relative w-full aspect-[3/4]">
                 <Image
-                  src={testimonial.image}
-                  alt={testimonial.alt}
+                  src={testimonial.imageUrl}
+                  alt={testimonial.altText}
                   fill
                   className="object-contain group-hover:scale-105 transition-transform duration-500"
                   sizes="(max-width: 1024px) 50vw, 40vw"
