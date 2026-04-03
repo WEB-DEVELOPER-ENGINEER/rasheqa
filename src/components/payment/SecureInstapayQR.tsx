@@ -342,7 +342,7 @@ export default function SecureInstapayQR({
                   </div>
 
                   <p className="text-sm text-gray-600 text-center mb-3">
-                    امسح الرمز بتطبيق المحفظة الإلكترونية
+                    امسح الرمز بتطبيق Instapay
                   </p>
 
                   {/* Direct Payment Link */}

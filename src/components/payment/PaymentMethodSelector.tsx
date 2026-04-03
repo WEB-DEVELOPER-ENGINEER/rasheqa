@@ -58,7 +58,7 @@ export default function PaymentMethodSelector({
           </div>
           <div>
             <h2 className="text-xl font-bold text-gray-900">الدفع عبر InstaPay</h2>
-            <p className="text-sm text-gray-500">محفظة إلكترونية</p>
+            <p className="text-sm text-gray-500">Instapay</p>
           </div>
         </div>
       </div>
@@ -79,8 +79,7 @@ export default function PaymentMethodSelector({
               </div>
               <div className="flex-1">
                 <p className="text-gray-600">
-                  افتح تطبيق المحفظة واختر &quot;تحويل Instapay&quot;
-                </p>
+                  افتح تطبيق رقم الهاتف واختر &quot;تحويل Instapay&quot;                </p>
               </div>
             </div>
 
