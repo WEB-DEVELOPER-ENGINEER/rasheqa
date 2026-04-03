@@ -635,7 +635,7 @@ async function main() {
       displayOrder: 5,
     },
     {
-      imageUrl: '/images/testimonials/testimonial-6.jpeg',
+      imageUrl: '/images/testimonials/testimonial-6.png',
       altText: 'شهادة عميل - نتائج حقيقية',
       displayOrder: 6,
     },

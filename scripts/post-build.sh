@@ -5,8 +5,6 @@
 
 set -e
 
-echo "📦 Running post-build setup..."
-
 # Check if standalone build exists
 if [ ! -d ".next/standalone" ]; then
   echo "⚠️  Standalone build not found. Skipping post-build setup."
@@ -35,5 +33,3 @@ fi
 
 # Set PUBLIC_DIR to the standalone public directory
 echo "PUBLIC_DIR=$(pwd)/.next/standalone/public" >> .next/standalone/.env
-
-echo "✅ Post-build setup complete!"
