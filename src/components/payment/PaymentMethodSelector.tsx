@@ -79,7 +79,8 @@ export default function PaymentMethodSelector({
               </div>
               <div className="flex-1">
                 <p className="text-gray-600">
-                  افتح تطبيق رقم الهاتف واختر &quot;تحويل Instapay&quot;                </p>
+                  افتح تطبيق رقم الهاتف واختر &quot;تحويل Instapay&quot;
+                </p>
               </div>
             </div>
 
