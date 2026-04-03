@@ -13,25 +13,27 @@ if [ ! -d ".next/standalone" ]; then
   exit 0
 fi
 
-# Remove old public folder/symlink in standalone if it exists
+# Remove old public folder in standalone if it exists
 if [ -e ".next/standalone/public" ]; then
-  echo "🗑️  Removing old public folder/symlink..."
+  echo "🗑️  Removing old public folder..."
   rm -rf .next/standalone/public
 fi
 
-# Create symlink to public folder (so uploads work in production)
-echo "🔗 Creating symlink to public folder..."
-ln -s "$(pwd)/public" .next/standalone/public
+# Copy public folder to standalone (instead of symlink for better compatibility)
+echo "📁 Copying public folder to standalone..."
+cp -r public .next/standalone/public
 
 # Copy static files to standalone
 echo "📁 Copying static files to standalone..."
 cp -r .next/static .next/standalone/.next/
 
-# Create .env file for standalone with PUBLIC_DIR
+# Create .env file for standalone
 echo "📝 Creating environment configuration..."
 if [ -f ".env" ]; then
   cp .env .next/standalone/.env
 fi
 
-# Add PUBLIC_DIR to standalone .env
-echo "PUBLIC_DIR=$(pwd)/public" >> .next/standalone/.env
+# Set PUBLIC_DIR to the standalone public directory
+echo "PUBLIC_DIR=$(pwd)/.next/standalone/public" >> .next/standalone/.env
+
+echo "✅ Post-build setup complete!"
