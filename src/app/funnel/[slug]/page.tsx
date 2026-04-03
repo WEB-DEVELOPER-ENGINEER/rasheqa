@@ -57,6 +57,7 @@ export default async function FunnelPage({ params }: FunnelPageProps) {
     heroImages: funnel.heroImages as Array<{ url: string; alt: string; priority?: boolean }> | null,
     benefitsList: funnel.benefitsList as Array<{ icon: string; title: string; description: string }> | null,
     testimonials: funnel.testimonials as Array<{ name: string; avatar?: string; quote: string; rating?: number; location?: string; verified?: boolean }> | null,
+    testimonialImages: funnel.testimonialImages as Array<{ id: string; url: string; alt: string; order: number; uploadedAt?: string }> | null,
     faqItems: funnel.faqItems as Array<{ question: string; answer: string }> | null,
     customBadges: funnel.customBadges as Array<{ text: string; icon?: string; variant?: 'success' | 'warning' | 'info' | 'default' }> | null,
     visualItems: funnel.visualItems as Array<{ imageUrl: string; videoUrl?: string; caption: string; ctaText?: string }> | null,

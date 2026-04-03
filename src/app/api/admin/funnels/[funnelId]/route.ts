@@ -119,6 +119,7 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
         testimonialsEnabled: data.testimonialsEnabled,
         testimonialsHeadline: data.testimonialsHeadline,
         testimonials: data.testimonials,
+        testimonialImages: data.testimonialImages,
         
         // FAQ
         faqEnabled: data.faqEnabled,

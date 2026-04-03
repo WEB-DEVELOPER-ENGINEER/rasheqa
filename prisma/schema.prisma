@@ -295,6 +295,7 @@ model ProductFunnel {
   testimonialsEnabled Boolean  @default(true) @map("testimonials_enabled")
   testimonialsHeadline String? @map("testimonials_headline")
   testimonials        Json?    // Array of {name, avatar, quote, rating}
+  testimonialImages   Json?    @map("testimonial_images") // Array of {id, url, alt, order}
   
   // FAQ Section
   faqEnabled          Boolean  @default(true) @map("faq_enabled")

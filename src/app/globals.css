@@ -325,6 +325,11 @@ h6 {
   color: var(--gray-900);
 }
 
+/* Funnel hero text override - force white color */
+.funnel-hero-text-white {
+  color: #ffffff !important;
+}
+
 .heading-display {
   font-size: clamp(2.5rem, 5vw, 4rem);
   font-weight: 800;

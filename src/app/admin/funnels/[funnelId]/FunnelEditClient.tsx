@@ -24,6 +24,8 @@ import {
   X,
   Loader2
 } from 'lucide-react';
+import TestimonialsImageManager from '@/components/admin/TestimonialsImageManager';
+import type { TestimonialImage } from '@/types/funnel';
 
 interface FunnelData {
   id: string;
@@ -65,6 +67,7 @@ interface FunnelData {
   testimonialsEnabled: boolean;
   testimonialsHeadline: string | null;
   testimonials: Array<{ name: string; quote: string; rating?: number; location?: string }> | null;
+  testimonialImages: TestimonialImage[] | null;
   // FAQ
   faqEnabled: boolean;
   faqHeadline: string | null;
@@ -177,26 +180,6 @@ export default function FunnelEditClient({ funnelId }: { funnelId: string }) {
     const benefits = [...(funnel?.benefitsList || [])];
     benefits.splice(index, 1);
     updateFunnel({ benefitsList: benefits });
-  };
-
-  // Testimonial management
-  const addTestimonial = () => {
-    const testimonials = funnel?.testimonials || [];
-    updateFunnel({
-      testimonials: [...testimonials, { name: '', quote: '', rating: 5, location: '' }]
-    });
-  };
-
-  const updateTestimonial = (index: number, field: string, value: string | number) => {
-    const testimonials = [...(funnel?.testimonials || [])];
-    testimonials[index] = { ...testimonials[index], [field]: value };
-    updateFunnel({ testimonials });
-  };
-
-  const removeTestimonial = (index: number) => {
-    const testimonials = [...(funnel?.testimonials || [])];
-    testimonials.splice(index, 1);
-    updateFunnel({ testimonials });
   };
 
   // FAQ management
@@ -656,15 +639,23 @@ export default function FunnelEditClient({ funnelId }: { funnelId: string }) {
                 <div className="space-y-6">
                   <div className="flex items-center justify-between border-b pb-4">
                     <h2 className="text-lg font-bold text-gray-900">آراء العملاء</h2>
-                    <button
-                      onClick={addTestimonial}
-                      className="flex items-center gap-2 px-4 py-2 bg-[#7DD6A5] text-white rounded-lg hover:bg-[#6BC294] transition-colors"
-                    >
-                      <Plus className="w-4 h-4" />
-                      إضافة رأي
-                    </button>
                   </div>
 
+                  {/* Enable/Disable Toggle */}
+                  <label className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={funnel.testimonialsEnabled}
+                      onChange={(e) => updateFunnel({ testimonialsEnabled: e.target.checked })}
+                      className="w-5 h-5 text-[#7DD6A5] rounded focus:ring-[#7DD6A5]"
+                    />
+                    <div>
+                      <span className="font-medium text-gray-700">تفعيل قسم آراء العملاء</span>
+                      <p className="text-sm text-gray-500">إظهار قسم الشهادات في صفحة الفانل</p>
+                    </div>
+                  </label>
+
+                  {/* Headline Input */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       عنوان القسم
@@ -678,74 +669,14 @@ export default function FunnelEditClient({ funnelId }: { funnelId: string }) {
                     />
                   </div>
 
-                  <div className="space-y-4">
-                    {(funnel.testimonials || []).map((testimonial, index) => (
-                      <div key={index} className="p-4 bg-gray-50 rounded-lg border border-gray-200">
-                        <div className="grid grid-cols-2 gap-4 mb-4">
-                          <div>
-                            <label className="block text-xs text-gray-500 mb-1">اسم العميل</label>
-                            <input
-                              type="text"
-                              value={testimonial.name}
-                              onChange={(e) => updateTestimonial(index, 'name', e.target.value)}
-                              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                              placeholder="أحمد محمد"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-xs text-gray-500 mb-1">الموقع</label>
-                            <input
-                              type="text"
-                              value={testimonial.location || ''}
-                              onChange={(e) => updateTestimonial(index, 'location', e.target.value)}
-                              className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                              placeholder="القاهرة، مصر"
-                            />
-                          </div>
-                        </div>
-                        
-                        <div className="mb-4">
-                          <label className="block text-xs text-gray-500 mb-1">التقييم</label>
-                          <select
-                            value={testimonial.rating || 5}
-                            onChange={(e) => updateTestimonial(index, 'rating', parseInt(e.target.value))}
-                            className="w-32 px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                          >
-                            {[5, 4, 3, 2, 1].map((r) => (
-                              <option key={r} value={r}>{r} نجوم</option>
-                            ))}
-                          </select>
-                        </div>
-                        
-                        <div>
-                          <label className="block text-xs text-gray-500 mb-1">الرأي</label>
-                          <textarea
-                            value={testimonial.quote}
-                            onChange={(e) => updateTestimonial(index, 'quote', e.target.value)}
-                            rows={3}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                            placeholder="رأي العميل..."
-                          />
-                        </div>
-                        
-                        <div className="flex justify-end mt-3">
-                          <button
-                            onClick={() => removeTestimonial(index)}
-                            className="flex items-center gap-1 px-3 py-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors text-sm"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                            حذف
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-
-                    {(!funnel.testimonials || funnel.testimonials.length === 0) && (
-                      <div className="text-center py-8 text-gray-500">
-                        <MessageSquare className="w-12 h-12 mx-auto mb-3 text-gray-300" />
-                        <p>لا توجد آراء. أضف رأي عميل جديد.</p>
-                      </div>
-                    )}
+                  {/* Testimonial Images Manager */}
+                  <div className="border-t pt-6">
+                    <h3 className="text-sm font-semibold text-gray-900 mb-4">صور الشهادات</h3>
+                    <TestimonialsImageManager
+                      funnelId={funnelId}
+                      images={funnel.testimonialImages || []}
+                      onImagesChange={(images) => updateFunnel({ testimonialImages: images })}
+                    />
                   </div>
                 </div>
               )}

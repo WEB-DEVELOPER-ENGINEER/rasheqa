@@ -42,3 +42,7 @@ next-env.d.ts
 
 # uploads (PDF files)
 /uploads/
+
+# uploaded testimonial images (keep directory structure with .gitkeep)
+/public/images/funnels/testimonials/*
+!/public/images/funnels/testimonials/.gitkeep

@@ -25,7 +25,16 @@ export default function FunnelHero({ funnel, product, onCtaClick }: FunnelHeroPr
   const y = useTransform(scrollYProgress, [0, 1], ['0%', '30%']);
   const opacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
 
-  const images = funnel.heroImages || (product.coverImageUrl ? [{ url: product.coverImageUrl, alt: product.nameAr }] : []);
+  // heroImages can be array of objects {url, alt} or array of strings (backward compatibility)
+  const heroImageUrls = funnel.heroImages || [];
+  const images = heroImageUrls.length > 0 
+    ? heroImageUrls.map((img: any) => 
+        typeof img === 'string' 
+          ? { url: img, alt: product.nameAr }
+          : img
+      )
+    : (product.coverImageUrl ? [{ url: product.coverImageUrl, alt: product.nameAr }] : []);
+    
   const headline = funnel.heroHeadline || product.nameAr;
   const subheadline = funnel.heroSubheadline || product.taglineAr || product.shortDescAr;
   const ctaText = funnel.heroCtaText || 'اطلب الآن';
@@ -88,12 +97,12 @@ export default function FunnelHero({ funnel, product, onCtaClick }: FunnelHeroPr
           <div className="absolute inset-0 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900" />
         )}
 
-        {/* Overlay for text readability */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/60" />
+        {/* Very dark overlay for maximum text contrast */}
+        <div className="absolute inset-0 bg-black/95" />
 
-        {/* Animated gradient orbs */}
-        <div className="absolute top-1/4 -left-20 w-96 h-96 bg-primary-500/20 rounded-full blur-3xl animate-pulse-slow" />
-        <div className="absolute bottom-1/4 -right-20 w-96 h-96 bg-secondary-500/20 rounded-full blur-3xl animate-pulse-slow animation-delay-2000" />
+        {/* Animated gradient orbs - reduced opacity */}
+        <div className="absolute top-1/4 -left-20 w-96 h-96 bg-primary-500/10 rounded-full blur-3xl animate-pulse-slow" />
+        <div className="absolute bottom-1/4 -right-20 w-96 h-96 bg-secondary-500/10 rounded-full blur-3xl animate-pulse-slow animation-delay-2000" />
       </motion.div>
 
       <motion.div
@@ -126,7 +135,10 @@ export default function FunnelHero({ funnel, product, onCtaClick }: FunnelHeroPr
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2, duration: 0.7 }}
-              className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold text-white mb-6 leading-tight"
+              className="funnel-hero-text-white text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold mb-6 leading-tight"
+              style={{ 
+                textShadow: '0 2px 20px rgba(0,0,0,0.9), 0 4px 40px rgba(0,0,0,0.7)' 
+              }}
             >
               {headline}
             </motion.h1>
@@ -136,7 +148,10 @@ export default function FunnelHero({ funnel, product, onCtaClick }: FunnelHeroPr
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4, duration: 0.7 }}
-              className="text-xl sm:text-2xl text-gray-300 mb-8 leading-relaxed max-w-xl mx-auto lg:mx-0"
+              className="funnel-hero-text-white text-xl sm:text-2xl mb-8 leading-relaxed max-w-xl mx-auto lg:mx-0"
+              style={{ 
+                textShadow: '0 2px 12px rgba(0,0,0,0.8)' 
+              }}
             >
               {subheadline}
             </motion.p>

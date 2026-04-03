@@ -40,6 +40,14 @@ export interface FunnelTestimonial {
   verified?: boolean;
 }
 
+export interface TestimonialImage {
+  id: string;
+  url: string;
+  alt: string;
+  order: number;
+  uploadedAt?: string;
+}
+
 export interface FunnelFAQ {
   question: string;
   answer: string;
@@ -93,6 +101,7 @@ export interface ProductFunnel {
   testimonialsEnabled: boolean;
   testimonialsHeadline: string | null;
   testimonials: FunnelTestimonial[] | null;
+  testimonialImages: TestimonialImage[] | null;
   
   // FAQ Section
   faqEnabled: boolean;
