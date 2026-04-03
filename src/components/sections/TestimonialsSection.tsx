@@ -190,8 +190,8 @@ export default function TestimonialsSection() {
         </div>
 
         {/* Testimonials grid - Desktop */}
-        <div className="hidden lg:block">
-          <div className="grid grid-cols-3 gap-6 mb-8">
+        <div className="hidden lg:block bg-red-100 p-4">
+          <div className="grid grid-cols-3 gap-6 mb-8 bg-blue-100 p-4">
           {testimonials.slice(0, 3).map((testimonial, index) => (
             <motion.div
               key={testimonial.id}
@@ -215,8 +215,8 @@ export default function TestimonialsSection() {
         </div>
 
         {/* Additional testimonials row - Desktop */}
-        <div className="hidden lg:block mb-16">
-          <div className="grid grid-cols-2 gap-6 max-w-4xl mx-auto">
+        <div className="hidden lg:block mb-16 bg-green-100 p-4">
+          <div className="grid grid-cols-2 gap-6 max-w-4xl mx-auto bg-yellow-100 p-4">
           {testimonials.slice(3, 6).map((testimonial, index) => (
             <motion.div
               key={testimonial.id}
