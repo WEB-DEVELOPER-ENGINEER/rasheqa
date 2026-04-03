@@ -43,7 +43,8 @@ const stats = [
 export default function TestimonialsSection() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, amount: 0.1 });
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeMobileIndex, setActiveMobileIndex] = useState(0);
+  const [activeDesktopSlide, setActiveDesktopSlide] = useState(0);
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -61,16 +62,30 @@ export default function TestimonialsSection() {
       });
   }, []);
 
-  const nextTestimonial = () => {
-    setActiveIndex((prev) => (prev + 1) % testimonials.length);
+  const nextMobileTestimonial = () => {
+    setActiveMobileIndex((prev) => (prev + 1) % testimonials.length);
   };
 
-  const prevTestimonial = () => {
-    setActiveIndex((prev) => (prev - 1 + testimonials.length) % testimonials.length);
+  const prevMobileTestimonial = () => {
+    setActiveMobileIndex((prev) => (prev - 1 + testimonials.length) % testimonials.length);
+  };
+
+  // Desktop: Group testimonials into slides of 3
+  const desktopSlides = [];
+  for (let i = 0; i < testimonials.length; i += 3) {
+    desktopSlides.push(testimonials.slice(i, i + 3));
+  }
+
+  const nextDesktopSlide = () => {
+    setActiveDesktopSlide((prev) => (prev + 1) % desktopSlides.length);
+  };
+
+  const prevDesktopSlide = () => {
+    setActiveDesktopSlide((prev) => (prev - 1 + desktopSlides.length) % desktopSlides.length);
   };
 
   if (loading || testimonials.length === 0) {
-    return null; // Or a loading skeleton
+    return null;
   }
 
   return (
@@ -132,104 +147,136 @@ export default function TestimonialsSection() {
           </div>
         </motion.div>
 
-        {/* Featured testimonial - Mobile carousel */}
+        {/* Mobile carousel - Single image */}
         <div className="block lg:hidden mb-12">
-          <div className="relative bg-white rounded-3xl overflow-hidden shadow-xl border border-gray-100">
+          <div className="relative">
             <AnimatePresence mode="wait">
               <motion.div
-                key={activeIndex}
+                key={activeMobileIndex}
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -20 }}
-                transition={{ duration: 0.15, ease: 'easeOut' }}
-                className="relative w-full aspect-[3/4]"
+                transition={{ duration: 0.3, ease: 'easeInOut' }}
+                className="bg-white rounded-3xl overflow-hidden shadow-xl border border-gray-100"
               >
-                <Image
-                  src={testimonials[activeIndex].imageUrl}
-                  alt={testimonials[activeIndex].altText}
-                  fill
-                  className="object-contain"
-                  sizes="(max-width: 768px) 100vw, 400px"
-                  priority={activeIndex === 0}
-                />
+                <div className="relative w-full aspect-[3/4]">
+                  <Image
+                    src={testimonials[activeMobileIndex].imageUrl}
+                    alt={testimonials[activeMobileIndex].altText}
+                    fill
+                    className="object-contain"
+                    sizes="(max-width: 768px) 100vw, 400px"
+                    priority={activeMobileIndex === 0}
+                  />
+                </div>
               </motion.div>
             </AnimatePresence>
 
-            {/* Navigation */}
-            <div className="flex items-center justify-between px-8 py-6 bg-white">
-              <button
-                onClick={prevTestimonial}
-                className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors"
-                aria-label="السابق"
+            {/* Navigation buttons */}
+            <button
+              onClick={prevMobileTestimonial}
+              className="absolute top-1/2 -translate-y-1/2 -right-4 z-10 p-3 rounded-full bg-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 border border-gray-100"
+              aria-label="السابق"
+            >
+              <ChevronRight className="w-5 h-5 text-gray-700" />
+            </button>
+            
+            <button
+              onClick={nextMobileTestimonial}
+              className="absolute top-1/2 -translate-y-1/2 -left-4 z-10 p-3 rounded-full bg-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 border border-gray-100"
+              aria-label="التالي"
+            >
+              <ChevronLeft className="w-5 h-5 text-gray-700" />
+            </button>
+
+            {/* Dots indicator */}
+            <div className="flex justify-center gap-2 mt-6">
+              {testimonials.map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => setActiveMobileIndex(i)}
+                  className={`transition-all duration-300 rounded-full ${
+                    i === activeMobileIndex 
+                      ? 'bg-primary-500 w-8 h-2' 
+                      : 'bg-gray-300 w-2 h-2 hover:bg-gray-400'
+                  }`}
+                  aria-label={`انتقل إلى الشهادة ${i + 1}`}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Desktop carousel - 3 images per slide */}
+        <div className="hidden lg:block mb-16">
+          <div className="relative">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeDesktopSlide}
+                initial={{ opacity: 0, x: 30 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -30 }}
+                transition={{ duration: 0.4, ease: 'easeInOut' }}
+                className="grid grid-cols-3 gap-6"
               >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-              
-              <div className="flex gap-2">
-                {testimonials.map((_, i) => (
+                {desktopSlides[activeDesktopSlide].map((testimonial, index) => (
+                  <div
+                    key={testimonial.id}
+                    className="group bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 border border-gray-100 hover:border-primary-200"
+                  >
+                    <div className="relative w-full aspect-[3/4]">
+                      <Image
+                        src={testimonial.imageUrl}
+                        alt={testimonial.altText}
+                        fill
+                        className="object-contain group-hover:scale-105 transition-transform duration-500"
+                        sizes="(max-width: 1280px) 33vw, 400px"
+                        loading={activeDesktopSlide === 0 && index === 0 ? 'eager' : 'lazy'}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </motion.div>
+            </AnimatePresence>
+
+            {/* Navigation buttons */}
+            {desktopSlides.length > 1 && (
+              <>
+                <button
+                  onClick={prevDesktopSlide}
+                  className="absolute top-1/2 -translate-y-1/2 -right-6 z-10 p-4 rounded-full bg-white shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-110 border border-gray-100 hover:border-primary-200"
+                  aria-label="الشريحة السابقة"
+                >
+                  <ChevronRight className="w-6 h-6 text-gray-700" />
+                </button>
+                
+                <button
+                  onClick={nextDesktopSlide}
+                  className="absolute top-1/2 -translate-y-1/2 -left-6 z-10 p-4 rounded-full bg-white shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-110 border border-gray-100 hover:border-primary-200"
+                  aria-label="الشريحة التالية"
+                >
+                  <ChevronLeft className="w-6 h-6 text-gray-700" />
+                </button>
+              </>
+            )}
+
+            {/* Dots indicator */}
+            {desktopSlides.length > 1 && (
+              <div className="flex justify-center gap-3 mt-8">
+                {desktopSlides.map((_, i) => (
                   <button
                     key={i}
-                    onClick={() => setActiveIndex(i)}
-                    className={`w-2 h-2 rounded-full transition-all ${
-                      i === activeIndex ? 'bg-primary-500 w-6' : 'bg-gray-300'
+                    onClick={() => setActiveDesktopSlide(i)}
+                    className={`transition-all duration-300 rounded-full ${
+                      i === activeDesktopSlide 
+                        ? 'bg-primary-500 w-12 h-3' 
+                        : 'bg-gray-300 w-3 h-3 hover:bg-gray-400'
                     }`}
-                    aria-label={`انتقل إلى الشهادة ${i + 1}`}
+                    aria-label={`انتقل إلى الشريحة ${i + 1}`}
                   />
                 ))}
               </div>
-              
-              <button
-                onClick={nextTestimonial}
-                className="p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors"
-                aria-label="التالي"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Testimonials grid - Desktop */}
-        <div className="hidden lg:block bg-red-100 p-4">
-          <div className="grid grid-cols-3 gap-6 mb-8 bg-blue-100 p-4">
-          {testimonials.slice(0, 3).map((testimonial, index) => (
-            <div
-              key={testimonial.id}
-              className="group bg-white rounded-2xl overflow-hidden relative shadow-sm hover:shadow-2xl transition-all duration-500 border border-gray-100 hover:border-primary-100"
-            >
-              <div className="relative w-full aspect-[3/4]">
-                <Image
-                  src={testimonial.imageUrl}
-                  alt={testimonial.altText}
-                  fill
-                  className="object-contain group-hover:scale-105 transition-transform duration-500"
-                  sizes="(max-width: 1024px) 50vw, 33vw"
-                />
-              </div>
-            </div>
-          ))}
-          </div>
-        </div>
-
-        {/* Additional testimonials row - Desktop */}
-        <div className="hidden lg:block mb-16 bg-green-100 p-4">
-          <div className="grid grid-cols-2 gap-6 max-w-4xl mx-auto bg-yellow-100 p-4">
-          {testimonials.slice(3, 6).map((testimonial, index) => (
-            <div
-              key={testimonial.id}
-              className="group bg-white rounded-2xl overflow-hidden relative shadow-sm hover:shadow-2xl transition-all duration-500 border border-gray-100 hover:border-primary-100"
-            >
-              <div className="relative w-full aspect-[3/4]">
-                <Image
-                  src={testimonial.imageUrl}
-                  alt={testimonial.altText}
-                  fill
-                  className="object-contain group-hover:scale-105 transition-transform duration-500"
-                  sizes="(max-width: 1024px) 50vw, 40vw"
-                />
-              </div>
-            </div>
-          ))}
+            )}
           </div>
         </div>
 
