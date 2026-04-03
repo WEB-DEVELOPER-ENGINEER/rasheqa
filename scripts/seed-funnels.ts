@@ -143,8 +143,6 @@ async function seedFunnels() {
         }
       ],
       socialProofEnabled: true,
-      purchaseCount: 2500,
-      verifiedBuyers: 2100,
       showStarRating: true,
       customBadges: [
         {
@@ -175,26 +173,6 @@ async function seedFunnels() {
       ],
       testimonialsEnabled: true,
       testimonialsHeadline: 'قصص نجاح حقيقية',
-      testimonials: [
-        {
-          "name": "أم محمد",
-          "avatar": "/images/testimonials/testimonial-1.jpeg",
-          "quote": "نزلت 12 كيلو في شهرين بدون ما أحس بجوع أو حرمان. البرنامج غير حياتي تماماً وخلاني أتحكم في شهيتي بطريقة طبيعية.",
-          "rating": 5
-        },
-        {
-          "name": "خالد العتيبي",
-          "avatar": "/images/testimonials/testimonial-2.jpeg",
-          "quote": "كنت خايف من عملية التكميم، لكن هذا البرنامج عطاني نفس النتائج بدون مخاطر. الحمدلله نزلت 18 كيلو وصحتي تحسنت كثير.",
-          "rating": 5
-        },
-        {
-          "name": "نورة السالم",
-          "avatar": "/images/testimonials/testimonial-3.jpeg",
-          "quote": "أفضل استثمار سويته في صحتي. البرنامج سهل ومناسب لحياتي اليومية، ونزلت 9 كيلو في شهر ونص بدون تعب.",
-          "rating": 5
-        }
-      ],
       testimonialImages: [
         {
           "id": "takmeem-1",
@@ -424,8 +402,6 @@ async function seedFunnels() {
         }
       ],
       socialProofEnabled: true,
-      purchaseCount: 2500,
-      verifiedBuyers: 2100,
       showStarRating: true,
       customBadges: [
         {
@@ -456,26 +432,6 @@ async function seedFunnels() {
       ],
       testimonialsEnabled: true,
       testimonialsHeadline: 'قصص نجاح حقيقية',
-      testimonials: [
-        {
-          "name": "سارة أحمد",
-          "avatar": "/images/testimonials/testimonial-4.jpeg",
-          "quote": "غيرت علاقتي مع الأكل تماماً. تعلمت أكل بوعي وأشبع بكميات أقل. نزلت 7 كيلو وأحس بفرق كبير في طاقتي.",
-          "rating": 5
-        },
-        {
-          "name": "فهد المطيري",
-          "avatar": "/images/testimonials/testimonial-5.jpeg",
-          "quote": "جربت دايتات كثيرة لكن كلها فشلت. الحمية السلوكية علمتني عادات صحية تدوم، مو بس دايت مؤقت. نزلت 11 كيلو والنتيجة مستمرة.",
-          "rating": 5
-        },
-        {
-          "name": "منى الشمري",
-          "avatar": "/images/testimonials/testimonial-1.jpeg",
-          "quote": "كنت أعاني من الأكل العاطفي، لكن البرنامج ساعدني أتحكم في نفسي وأفهم جسمي أكثر. نزلت 8 كيلو وثقتي بنفسي رجعت.",
-          "rating": 5
-        }
-      ],
       testimonialImages: [
         {
           "id": "solokiya-1",
@@ -705,8 +661,6 @@ async function seedFunnels() {
         }
       ],
       socialProofEnabled: true,
-      purchaseCount: 1800,
-      verifiedBuyers: 1500,
       showStarRating: true,
       customBadges: [
         {
@@ -732,26 +686,6 @@ async function seedFunnels() {
       ],
       testimonialsEnabled: true,
       testimonialsHeadline: 'قصص نجاح حقيقية',
-      testimonials: [
-        {
-          "name": "ريم الدوسري",
-          "avatar": "/images/testimonials/testimonial-2.jpeg",
-          "quote": "بسيطة وفعالة! نزلت 4 كيلو في أسبوعين والانتفاخ راح تماماً. أحس بخفة وطاقة ما توقعتها.",
-          "rating": 5
-        },
-        {
-          "name": "عبدالله القحطاني",
-          "avatar": "/images/testimonials/testimonial-3.jpeg",
-          "quote": "كنت أشك في البداية، لكن النتائج فاجأتني. الحمية المائية نظفت جسمي ونزلت 5 كيلو بدون تعب أو حرمان.",
-          "rating": 5
-        },
-        {
-          "name": "هند العمري",
-          "avatar": "/images/testimonials/testimonial-4.jpeg",
-          "quote": "طريقة سهلة وآمنة للبداية. نزلت 3 كيلو ونص في 10 أيام، وبشرتي تحسنت بشكل ملحوظ. أنصح فيها بقوة!",
-          "rating": 5
-        }
-      ],
       testimonialImages: [
         {
           "id": "maiya-1",
@@ -981,8 +915,6 @@ async function seedFunnels() {
         }
       ],
       socialProofEnabled: true,
-      purchaseCount: 800,
-      verifiedBuyers: 650,
       showStarRating: true,
       customBadges: [
         {
@@ -1008,26 +940,6 @@ async function seedFunnels() {
       ],
       testimonialsEnabled: true,
       testimonialsHeadline: 'قصص نجاح حقيقية',
-      testimonials: [
-        {
-          "name": "لطيفة الزهراني",
-          "avatar": "/images/testimonials/testimonial-5.jpeg",
-          "quote": "كان عندي مناسبة بعد أسبوعين، واحتجت حل سريع. نزلت 4 كيلو في أسبوع وكنت جاهزة للمناسبة. شكراً!",
-          "rating": 5
-        },
-        {
-          "name": "ماجد الشهري",
-          "avatar": "/images/testimonials/testimonial-1.jpeg",
-          "quote": "حمية الطوارئ عطتني الدفعة اللي احتاجها. نزلت 5 كيلو في 10 أيام وبديت رحلة التخسيس بحماس.",
-          "rating": 5
-        },
-        {
-          "name": "جواهر الحربي",
-          "avatar": "/images/testimonials/testimonial-2.jpeg",
-          "quote": "سريعة وفعالة! نزلت 3 كيلو ونص في أسبوع، والانتفاخ راح تماماً. مثالية للبداية السريعة.",
-          "rating": 5
-        }
-      ],
       testimonialImages: [
         {
           "id": "taware-1",
@@ -1257,8 +1169,6 @@ async function seedFunnels() {
         }
       ],
       socialProofEnabled: true,
-      purchaseCount: 1200,
-      verifiedBuyers: 950,
       showStarRating: true,
       customBadges: [
         {
@@ -1284,26 +1194,6 @@ async function seedFunnels() {
       ],
       testimonialsEnabled: true,
       testimonialsHeadline: 'قصص نجاح حقيقية',
-      testimonials: [
-        {
-          "name": "أمل الغامدي",
-          "avatar": "/images/testimonials/testimonial-3.jpeg",
-          "quote": "وصفات طبيعية وسهلة التطبيق. القرنفل فعلاً ساعدني أقلل شهيتي وأحسن هضمي. نزلت 3 كيلو في أسبوعين.",
-          "rating": 5
-        },
-        {
-          "name": "سعد البقمي",
-          "avatar": "/images/testimonials/testimonial-4.jpeg",
-          "quote": "كنت أبحث عن حلول طبيعية، والكتيب عطاني وصفات مجربة وفعالة. أحس بفرق واضح في طاقتي وهضمي.",
-          "rating": 5
-        },
-        {
-          "name": "نوف الراشد",
-          "avatar": "/images/testimonials/testimonial-5.jpeg",
-          "quote": "معلومات قيمة وطرق آمنة. استخدمت وصفات القرنفل يومياً ونزلت 4 كيلو في 3 أسابيع. أنصح فيه!",
-          "rating": 5
-        }
-      ],
       testimonialImages: [
         {
           "id": "qurunful-1",

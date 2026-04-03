@@ -128,7 +128,7 @@ const PRODUCTS: ProductInput[] = [
     category: 'premium',
     coverImageUrl: '/images/products/al-hemya-al-maiya.jpeg',
     previewImages: [],
-    averageRating: 4.7,
+    averageRating: 4.8,
     reviewCount: 1923,
   },
   {
