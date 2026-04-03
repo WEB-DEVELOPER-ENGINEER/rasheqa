@@ -151,6 +151,7 @@ export default function TestimonialsSection() {
                   className="object-contain"
                   sizes="(max-width: 768px) 100vw, 400px"
                   priority={activeIndex === 0}
+                  unoptimized
                 />
               </motion.div>
             </AnimatePresence>
@@ -206,6 +207,7 @@ export default function TestimonialsSection() {
                   fill
                   className="object-contain group-hover:scale-105 transition-transform duration-500"
                   sizes="(max-width: 1024px) 50vw, 33vw"
+                  unoptimized
                 />
               </div>
             </motion.div>
@@ -214,7 +216,7 @@ export default function TestimonialsSection() {
 
         {/* Additional testimonials row - Desktop */}
         <div className="hidden lg:grid grid-cols-2 gap-6 max-w-4xl mx-auto mb-16">
-          {testimonials.slice(3, 5).map((testimonial, index) => (
+          {testimonials.slice(3, 6).map((testimonial, index) => (
             <motion.div
               key={testimonial.id}
               initial={{ opacity: 0, y: 30 }}
@@ -229,6 +231,7 @@ export default function TestimonialsSection() {
                   fill
                   className="object-contain group-hover:scale-105 transition-transform duration-500"
                   sizes="(max-width: 1024px) 50vw, 40vw"
+                  unoptimized
                 />
               </div>
             </motion.div>
