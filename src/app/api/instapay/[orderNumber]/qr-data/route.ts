@@ -45,8 +45,8 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ error: 'خطأ في إعدادات الدفع' }, { status: 500 });
     }
 
-    // Calculate amount in EGP
-    const amountEgp = order.total / 100;
+    // Amount is already in EGP (no conversion needed)
+    const amountEgp = order.total;
 
     // Create a timestamp for freshness validation
     const timestamp = Date.now();
