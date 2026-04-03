@@ -94,7 +94,7 @@ export default function PaymentMethodSelector({
                 </p>
                 <div className="bg-gray-50 rounded-xl p-4 space-y-2">
                   <div className="flex justify-between items-center">
-                    <span className="text-gray-500 text-sm">رقم المحفظة</span>
+                    <span className="text-gray-500 text-sm">رقم InstaPay</span>
                     <span className="font-bold font-mono" dir="ltr">{instapayNumber}</span>
                   </div>
                   <div className="flex justify-between items-center">

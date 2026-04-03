@@ -382,7 +382,7 @@ export default function SecureInstapayQR({
                   {/* Phone number */}
                   <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
                     <div>
-                      <p className="text-xs text-gray-500 mb-1">رقم المحفظة</p>
+                      <p className="text-xs text-gray-500 mb-1">رقم InstaPay</p>
                       <p className="font-bold text-lg text-gray-900 font-mono" dir="ltr">
                         {qrData.phone}
                       </p>
