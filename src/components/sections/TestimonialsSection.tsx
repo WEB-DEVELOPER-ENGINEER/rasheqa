@@ -3,7 +3,7 @@
 import { useRef, useState, useEffect } from 'react';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
-import { Star, Quote, ChevronRight, ChevronLeft, Award, TrendingDown, Users, Download, Heart } from 'lucide-react';
+import { Star, ChevronRight, ChevronLeft, Award, TrendingDown, Users, Download, Heart } from 'lucide-react';
 
 interface Testimonial {
   id: string;
@@ -71,15 +71,6 @@ export default function TestimonialsSection() {
 
   if (loading || testimonials.length === 0) {
     return null; // Or a loading skeleton
-  }
-
-  // Debug: Log testimonials in browser console
-  if (typeof window !== 'undefined') {
-    console.log('TestimonialsSection render:', {
-      testimonialCount: testimonials.length,
-      testimonials: testimonials.map(t => ({ id: t.id, url: t.imageUrl })),
-      isInView,
-    });
   }
 
   return (
@@ -160,7 +151,6 @@ export default function TestimonialsSection() {
                   className="object-contain"
                   sizes="(max-width: 768px) 100vw, 400px"
                   priority={activeIndex === 0}
-                  unoptimized
                 />
               </motion.div>
             </AnimatePresence>
@@ -200,7 +190,8 @@ export default function TestimonialsSection() {
         </div>
 
         {/* Testimonials grid - Desktop */}
-        <div className="hidden lg:grid grid-cols-3 gap-6 mb-8">
+        <div className="hidden lg:block">
+          <div className="grid grid-cols-3 gap-6 mb-8">
           {testimonials.slice(0, 3).map((testimonial, index) => (
             <motion.div
               key={testimonial.id}
@@ -216,19 +207,16 @@ export default function TestimonialsSection() {
                   fill
                   className="object-contain group-hover:scale-105 transition-transform duration-500"
                   sizes="(max-width: 1024px) 50vw, 33vw"
-                  unoptimized
                 />
-                {/* Debug overlay */}
-                <div className="absolute bottom-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded">
-                  {index + 1}: {testimonial.imageUrl.split('/').pop()}
-                </div>
               </div>
             </motion.div>
           ))}
+          </div>
         </div>
 
         {/* Additional testimonials row - Desktop */}
-        <div className="hidden lg:grid grid-cols-2 gap-6 max-w-4xl mx-auto mb-16">
+        <div className="hidden lg:block mb-16">
+          <div className="grid grid-cols-2 gap-6 max-w-4xl mx-auto">
           {testimonials.slice(3, 6).map((testimonial, index) => (
             <motion.div
               key={testimonial.id}
@@ -244,15 +232,11 @@ export default function TestimonialsSection() {
                   fill
                   className="object-contain group-hover:scale-105 transition-transform duration-500"
                   sizes="(max-width: 1024px) 50vw, 40vw"
-                  unoptimized
                 />
-                {/* Debug overlay */}
-                <div className="absolute bottom-2 left-2 bg-black/70 text-white text-xs px-2 py-1 rounded">
-                  {index + 4}: {testimonial.imageUrl.split('/').pop()}
-                </div>
               </div>
             </motion.div>
           ))}
+          </div>
         </div>
 
         {/* Trust message with community */}
