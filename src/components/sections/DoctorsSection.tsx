@@ -36,7 +36,7 @@ const experts = [
       'خبير في التغذية الرياضية',
       'معتمد من جمعيات التغذية',
     ],
-    experience: '15+ سنة خبرة',
+    experience: '3+ سنة خبرة',
     quote: 'كل عميل فريد، ولهذا نصمم خطة تناسب احتياجاته تحديداً.',
   },
   {
@@ -186,7 +186,7 @@ export default function DoctorsSection() {
           className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6"
         >
           {[
-            { icon: GraduationCap, value: '15+', label: 'خبير متخصص' },
+            { icon: GraduationCap, value: '3+', label: 'خبير متخصص' },
             { icon: Award, value: '50+', label: 'برنامج ناجح' },
             { icon: Users, value: '+9000', label: 'عميل سعيد' },
             { icon: Award, value: '150+', label: 'سنة خبرة مجتمعة' },

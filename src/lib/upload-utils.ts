@@ -115,10 +115,11 @@ export function generateUniqueFilename(
  * Gets the directory path for testimonial images for a specific funnel
  * 
  * @param funnelId - The ID of the funnel
- * @returns The relative path to the testimonial images directory
+ * @returns The absolute path to the testimonial images directory
  */
 export function getTestimonialImagesDirectory(funnelId: string): string {
-  return path.join('public', 'images', 'funnels', 'testimonials', funnelId);
+  // Always use absolute path from process.cwd()
+  return path.join(process.cwd(), 'public', 'images', 'funnels', 'testimonials', funnelId);
 }
 
 /**

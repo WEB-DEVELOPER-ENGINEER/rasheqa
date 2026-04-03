@@ -1129,8 +1129,8 @@ async function seedFunnels() {
       benefitsList: [
         {
           "icon": "🌿",
-          "title": "15+ وصفة طبيعية باستخدام القرنفل",
-          "description": "15+ وصفة طبيعية باستخدام القرنفل"
+          "title": "وصفات طبيعية لاستخدام القرنفل",
+          "description": "وصفات مجربة وطبيعية 100%"
         },
         {
           "icon": "✨",
