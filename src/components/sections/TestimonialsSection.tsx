@@ -133,7 +133,7 @@ export default function TestimonialsSection() {
         </motion.div>
 
         {/* Featured testimonial - Mobile carousel */}
-        <div className="lg:hidden mb-12">
+        <div className="block lg:hidden mb-12">
           <div className="relative bg-white rounded-3xl overflow-hidden shadow-xl border border-gray-100">
             <AnimatePresence mode="wait">
               <motion.div
