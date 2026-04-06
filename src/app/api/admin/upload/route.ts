@@ -43,12 +43,13 @@ export async function POST(request: NextRequest) {
     const extension = file.name.split('.').pop() || 'jpg';
     const filename = `${timestamp}-${randomStr}.${extension}`;
 
-    // ALWAYS save to project root public directory
-    // This gets copied to standalone during build
-    const uploadDir = path.join(process.cwd(), 'public', 'images', folder);
+    // Save to persistent uploads directory outside the app
+    // This directory is served directly by nginx
+    const uploadsBase = process.env.UPLOADS_DIR || '/var/www/uploads';
+    const uploadDir = path.join(uploadsBase, 'images', folder);
     
     console.log('Upload details:', {
-      cwd: process.cwd(),
+      uploadsBase,
       uploadDir,
       filename,
       folder
@@ -68,7 +69,7 @@ export async function POST(request: NextRequest) {
 
     console.log(`✅ File uploaded successfully: ${filepath}`);
 
-    // Return the public URL
+    // Return the public URL (served by nginx, not Next.js)
     const url = `/images/${folder}/${filename}`;
 
     return NextResponse.json({ 

@@ -2,7 +2,6 @@
 
 import { motion, useInView, useScroll, useTransform } from 'framer-motion';
 import { useRef, useState } from 'react';
-import Image from 'next/image';
 import { 
   Eye,
   ArrowLeft,
@@ -127,11 +126,10 @@ export default function FunnelVisualStorySection({ stories, config }: FunnelVisu
                   className="relative overflow-hidden"
                   style={{ aspectRatio: story.aspectRatio || '4/3' }}
                 >
-                  <Image
+                  <img
                     src={story.imageUrl}
                     alt={story.caption || story.title}
-                    fill
-                    className="object-cover transition-transform duration-700 group-hover:scale-110"
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                   />
                   
                   {/* Gradient overlay */}
@@ -218,11 +216,9 @@ export default function FunnelVisualStorySection({ stories, config }: FunnelVisu
 
             {/* Image */}
             <div className="relative rounded-2xl overflow-hidden bg-gray-900 shadow-2xl">
-              <Image
+              <img
                 src={selectedImage.imageUrl}
                 alt={selectedImage.caption || selectedImage.title}
-                width={1200}
-                height={800}
                 className="w-full h-auto max-h-[80vh] object-contain"
               />
               
