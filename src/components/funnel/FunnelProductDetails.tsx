@@ -145,14 +145,6 @@ export default function FunnelProductDetails({ product, config }: FunnelProductD
             transition={{ delay: 0.3, duration: 0.8 }}
             className="space-y-8"
           >
-            {/* Description card */}
-            <div className="bg-white rounded-2xl p-6 lg:p-8 shadow-xl shadow-gray-200/50 border border-gray-100">
-              <h3 className="text-xl font-bold text-gray-900 mb-4">وصف المنتج</h3>
-              <p className="text-gray-600 leading-relaxed whitespace-pre-line">
-                {product.descriptionAr || product.shortDescAr}
-              </p>
-            </div>
-
             {/* Benefits list */}
             {config?.showBenefitsList !== false && benefitsList.length > 0 && (
               <div className="bg-white rounded-2xl p-6 lg:p-8 shadow-xl shadow-gray-200/50 border border-gray-100">
