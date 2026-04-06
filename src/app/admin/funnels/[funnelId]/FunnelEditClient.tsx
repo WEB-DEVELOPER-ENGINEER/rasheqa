@@ -274,6 +274,48 @@ export default function FunnelEditClient({ funnelId }: { funnelId: string }) {
     updateFunnel({ heroImages: images });
   };
 
+  // Visual item image upload
+  const handleVisualItemImageUpload = async (
+    itemIndex: number,
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploading(true);
+    setError('');
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('folder', 'funnels/visuals');
+
+      const res = await fetch('/api/admin/upload', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || 'فشل رفع الصورة');
+      }
+
+      const data = await res.json();
+
+      // Update the visual item with the uploaded image URL
+      const items = [...(funnel?.visualItems || [])];
+      items[itemIndex] = { ...items[itemIndex], imageUrl: data.url };
+      updateFunnel({ visualItems: items });
+
+      setSuccess('تم رفع الصورة بنجاح. اضغط "حفظ التغييرات" لحفظها.');
+      setTimeout(() => setSuccess(''), 3000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'فشل في رفع الصورة');
+    } finally {
+      setUploading(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center" dir="rtl">
@@ -986,18 +1028,31 @@ export default function FunnelEditClient({ funnelId }: { funnelId: string }) {
                                         <label className="block text-xs font-medium text-gray-700 mb-1">
                                           رابط الصورة
                                         </label>
-                                        <input
-                                          type="text"
-                                          value={item.imageUrl}
-                                          onChange={(e) => {
-                                            const items = [...(funnel.visualItems || [])];
-                                            items[index] = { ...items[index], imageUrl: e.target.value };
-                                            updateFunnel({ visualItems: items });
-                                          }}
-                                          placeholder="https://..."
-                                          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#7DD6A5] focus:border-transparent"
-                                          dir="ltr"
-                                        />
+                                        <div className="flex gap-2">
+                                          <input
+                                            type="text"
+                                            value={item.imageUrl}
+                                            onChange={(e) => {
+                                              const items = [...(funnel.visualItems || [])];
+                                              items[index] = { ...items[index], imageUrl: e.target.value };
+                                              updateFunnel({ visualItems: items });
+                                            }}
+                                            placeholder="https://..."
+                                            className="flex-1 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#7DD6A5] focus:border-transparent"
+                                            dir="ltr"
+                                          />
+                                          <label className="flex-shrink-0 px-3 py-2 bg-[#286CAF] text-white rounded-lg hover:bg-[#1f5a94] transition-colors cursor-pointer flex items-center gap-2 text-sm">
+                                            <Upload className="w-4 h-4" />
+                                            رفع
+                                            <input
+                                              type="file"
+                                              accept="image/jpeg,image/png,image/webp,image/gif"
+                                              onChange={(e) => handleVisualItemImageUpload(index, e)}
+                                              className="hidden"
+                                              disabled={uploading}
+                                            />
+                                          </label>
+                                        </div>
                                       </div>
 
                                       <div>
@@ -1119,7 +1174,8 @@ export default function FunnelEditClient({ funnelId }: { funnelId: string }) {
                             <li>استخدم صور توضح محتوى المنتج أو نتائج استخدامه</li>
                             <li>رتب الصور بشكل منطقي يحكي قصة التحول</li>
                             <li>أضف عناوين ووصف واضح لكل صورة</li>
-                            <li>يمكنك رفع الصور على خدمة استضافة ثم نسخ الرابط هنا</li>
+                            <li>اضغط على زر "رفع" لرفع الصور مباشرة من جهازك</li>
+                            <li>الحد الأقصى لحجم الصورة: 5 ميجابايت</li>
                           </ul>
                         </div>
                       </>
