@@ -2,7 +2,7 @@ module.exports = {
   apps: [{
     name: 'rasheqa',
     script: '.next/standalone/server.js',
-    cwd: '/var/www/rasheqa',
+    cwd: '/var/www/rasheqa/.next/standalone',  // Changed to run from standalone directory
     instances: 1,
     exec_mode: 'fork',
     env: {

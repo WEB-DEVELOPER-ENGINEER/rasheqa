@@ -29,7 +29,17 @@ cp -r .next/static .next/standalone/.next/
 echo "📝 Creating environment configuration..."
 if [ -f ".env" ]; then
   cp .env .next/standalone/.env
+  echo "✅ Copied .env to standalone directory"
 fi
 
-# Set PUBLIC_DIR to the standalone public directory
-echo "PUBLIC_DIR=$(pwd)/.next/standalone/public" >> .next/standalone/.env
+# Ensure upload directories exist
+echo "📁 Creating upload directories..."
+mkdir -p .next/standalone/public/images/funnels/visuals
+mkdir -p .next/standalone/public/images/products
+mkdir -p .next/standalone/public/images/uploads
+mkdir -p .next/standalone/public/images/testimonials
+
+# Set permissions
+chmod -R 755 .next/standalone/public/images
+
+echo "✅ Post-build setup complete!"

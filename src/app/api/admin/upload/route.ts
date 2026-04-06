@@ -43,10 +43,21 @@ export async function POST(request: NextRequest) {
     const extension = file.name.split('.').pop() || 'jpg';
     const filename = `${timestamp}-${randomStr}.${extension}`;
 
-    // Ensure upload directory exists
+    // ALWAYS save to project root public directory
+    // This gets copied to standalone during build
     const uploadDir = path.join(process.cwd(), 'public', 'images', folder);
+    
+    console.log('Upload details:', {
+      cwd: process.cwd(),
+      uploadDir,
+      filename,
+      folder
+    });
+    
+    // Ensure upload directory exists
     if (!existsSync(uploadDir)) {
       await mkdir(uploadDir, { recursive: true });
+      console.log(`Created upload directory: ${uploadDir}`);
     }
 
     // Convert file to buffer and save
@@ -54,6 +65,8 @@ export async function POST(request: NextRequest) {
     const buffer = Buffer.from(bytes);
     const filepath = path.join(uploadDir, filename);
     await writeFile(filepath, buffer);
+
+    console.log(`✅ File uploaded successfully: ${filepath}`);
 
     // Return the public URL
     const url = `/images/${folder}/${filename}`;
@@ -67,9 +80,10 @@ export async function POST(request: NextRequest) {
     });
 
   } catch (error) {
-    console.error('Upload error:', error);
+    console.error('❌ Upload error:', error);
     return NextResponse.json({ 
-      error: 'حدث خطأ أثناء رفع الملف' 
+      error: 'حدث خطأ أثناء رفع الملف',
+      details: error instanceof Error ? error.message : 'Unknown error'
     }, { status: 500 });
   }
 }
