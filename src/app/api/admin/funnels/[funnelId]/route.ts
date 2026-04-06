@@ -101,7 +101,11 @@ export async function PUT(request: NextRequest, { params }: RouteParams) {
         // Visuals Section
         visualsEnabled: data.visualsEnabled,
         visualsHeadline: data.visualsHeadline,
+        visualsSubtitle: data.visualsSubtitle,
         visualItems: data.visualItems,
+        visualsCtaText: data.visualsCtaText,
+        visualsLayout: data.visualsLayout,
+        visualsBgColor: data.visualsBgColor,
         
         // Benefits Section
         benefitsEnabled: data.benefitsEnabled,

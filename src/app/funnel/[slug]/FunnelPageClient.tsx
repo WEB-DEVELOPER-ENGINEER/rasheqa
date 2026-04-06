@@ -450,17 +450,20 @@ export default function FunnelPageClient({ funnel, product }: FunnelPageClientPr
       {/* Visual Storytelling */}
       {funnel.visualsEnabled && visualItems.length > 0 && (
         <FunnelVisualStorySection
-          stories={visualItems.map((item, index) => ({
-            id: String(index),
+          stories={visualItems.map((item) => ({
+            id: item.id || String(item.order),
             imageUrl: item.imageUrl,
-            title: item.caption || '',
+            title: item.title || '',
             caption: item.caption,
-            order: index + 1,
+            order: item.order,
+            aspectRatio: item.aspectRatio,
           }))}
           config={{
             title: funnel.visualsHeadline || undefined,
-            ctaText: 'احصل عليه الآن',
-            layout: 'masonry',
+            subtitle: funnel.visualsSubtitle || undefined,
+            ctaText: funnel.visualsCtaText || 'احصل عليه الآن',
+            layout: (funnel.visualsLayout as 'grid' | 'masonry' | 'carousel') || 'masonry',
+            backgroundColor: funnel.visualsBgColor || undefined,
           }}
         />
       )}

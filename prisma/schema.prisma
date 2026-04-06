@@ -274,10 +274,14 @@ model ProductFunnel {
   detailsContent      String?  @map("details_content") @db.Text
   specifications      Json?    // Array of {label, value} objects
   
-  // Visual Storytelling Section
+  // Visual Storytelling Section (رحلة التحول)
   visualsEnabled      Boolean  @default(true) @map("visuals_enabled")
   visualsHeadline     String?  @map("visuals_headline")
-  visualItems         Json?    @map("visual_items") // Array of {imageUrl, caption, ctaText}
+  visualsSubtitle     String?  @map("visuals_subtitle") @db.Text
+  visualItems         Json?    @map("visual_items") // Array of {id, imageUrl, title, caption, order, aspectRatio}
+  visualsCtaText      String?  @map("visuals_cta_text")
+  visualsLayout       String   @default("masonry") @map("visuals_layout") // masonry, grid, carousel
+  visualsBgColor      String?  @map("visuals_bg_color")
   
   // Benefits Section
   benefitsEnabled     Boolean  @default(true) @map("benefits_enabled")

@@ -54,6 +54,14 @@ interface FunnelData {
   detailsEnabled: boolean;
   detailsHeadline: string | null;
   detailsContent: string | null;
+  // Visuals (رحلة التحول)
+  visualsEnabled: boolean;
+  visualsHeadline: string | null;
+  visualsSubtitle: string | null;
+  visualItems: Array<{ id: string; imageUrl: string; title: string; caption: string; order: number; aspectRatio?: string }> | null;
+  visualsCtaText: string | null;
+  visualsLayout: string;
+  visualsBgColor: string | null;
   // Benefits
   benefitsEnabled: boolean;
   benefitsHeadline: string | null;
@@ -759,81 +767,25 @@ export default function FunnelEditClient({ funnelId }: { funnelId: string }) {
 
               {/* Visuals Tab */}
               {activeTab === 'visuals' && (
-                <div className="space-y-6">
-                  <div className="flex items-center justify-between border-b pb-4">
-                    <h2 className="text-lg font-bold text-gray-900">صور المنتج (Hero Images)</h2>
-                    <label className="flex items-center gap-2 px-4 py-2 bg-[#7DD6A5] text-white rounded-lg hover:bg-[#6BC294] transition-colors cursor-pointer">
-                      {uploading ? (
-                        <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          جاري الرفع...
-                        </>
-                      ) : (
-                        <>
-                          <Upload className="w-4 h-4" />
-                          رفع صور
-                        </>
-                      )}
-                      <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp,image/gif"
-                        multiple
-                        onChange={handleImageUpload}
-                        className="hidden"
-                        disabled={uploading}
-                      />
-                    </label>
-                  </div>
-
-                  <p className="text-sm text-gray-500">
-                    هذه الصور ستظهر في قسم Hero كعرض شرائح. الحد الأقصى لحجم الصورة 5 ميجابايت.
-                  </p>
-
-                  {/* Image Grid */}
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    {(funnel.heroImages || []).map((image, index) => (
-                      <div key={index} className="relative group">
-                        <div className="aspect-square rounded-lg overflow-hidden bg-gray-100 border border-gray-200">
-                          <Image
-                            src={image.url}
-                            alt={image.alt || 'صورة المنتج'}
-                            width={300}
-                            height={300}
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                        
-                        {/* Overlay with actions */}
-                        <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center gap-2">
-                          <button
-                            onClick={() => removeImage(index)}
-                            className="p-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
-                            title="حذف الصورة"
-                          >
-                            <X className="w-5 h-5" />
-                          </button>
-                        </div>
-
-                        {/* Alt text input */}
-                        <div className="mt-2">
-                          <input
-                            type="text"
-                            value={image.alt || ''}
-                            onChange={(e) => updateImageAlt(index, e.target.value)}
-                            placeholder="وصف الصورة (Alt)"
-                            className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#7DD6A5] focus:border-transparent"
-                          />
-                        </div>
-                      </div>
-                    ))}
-
-                    {/* Upload placeholder */}
-                    {(!funnel.heroImages || funnel.heroImages.length === 0) && !uploading && (
-                      <label className="aspect-square rounded-lg border-2 border-dashed border-gray-300 flex flex-col items-center justify-center cursor-pointer hover:border-[#7DD6A5] hover:bg-[#7DD6A5]/5 transition-colors">
-                        <Upload className="w-10 h-10 text-gray-400 mb-2" />
-                        <span className="text-sm text-gray-500">اضغط لرفع صورة</span>
+                <div className="space-y-8">
+                  {/* Hero Images Section */}
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between border-b pb-4">
+                      <h2 className="text-lg font-bold text-gray-900">صور المنتج (Hero Images)</h2>
+                      <label className="flex items-center gap-2 px-4 py-2 bg-[#7DD6A5] text-white rounded-lg hover:bg-[#6BC294] transition-colors cursor-pointer">
+                        {uploading ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                            جاري الرفع...
+                          </>
+                        ) : (
+                          <>
+                            <Upload className="w-4 h-4" />
+                            رفع صور
+                          </>
+                        )}
                         <input
+                          ref={fileInputRef}
                           type="file"
                           accept="image/jpeg,image/png,image/webp,image/gif"
                           multiple
@@ -842,18 +794,336 @@ export default function FunnelEditClient({ funnelId }: { funnelId: string }) {
                           disabled={uploading}
                         />
                       </label>
-                    )}
+                    </div>
+
+                    <p className="text-sm text-gray-500">
+                      هذه الصور ستظهر في قسم Hero كعرض شرائح. الحد الأقصى لحجم الصورة 5 ميجابايت.
+                    </p>
+
+                    {/* Image Grid */}
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                      {(funnel.heroImages || []).map((image, index) => (
+                        <div key={index} className="relative group">
+                          <div className="aspect-square rounded-lg overflow-hidden bg-gray-100 border border-gray-200">
+                            <Image
+                              src={image.url}
+                              alt={image.alt || 'صورة المنتج'}
+                              width={300}
+                              height={300}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                          
+                          <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center gap-2">
+                            <button
+                              onClick={() => removeImage(index)}
+                              className="p-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
+                              title="حذف الصورة"
+                            >
+                              <X className="w-5 h-5" />
+                            </button>
+                          </div>
+
+                          <div className="mt-2">
+                            <input
+                              type="text"
+                              value={image.alt || ''}
+                              onChange={(e) => updateImageAlt(index, e.target.value)}
+                              placeholder="وصف الصورة (Alt)"
+                              className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#7DD6A5] focus:border-transparent"
+                            />
+                          </div>
+                        </div>
+                      ))}
+
+                      {(!funnel.heroImages || funnel.heroImages.length === 0) && !uploading && (
+                        <label className="aspect-square rounded-lg border-2 border-dashed border-gray-300 flex flex-col items-center justify-center cursor-pointer hover:border-[#7DD6A5] hover:bg-[#7DD6A5]/5 transition-colors">
+                          <Upload className="w-10 h-10 text-gray-400 mb-2" />
+                          <span className="text-sm text-gray-500">اضغط لرفع صورة</span>
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp,image/gif"
+                            multiple
+                            onChange={handleImageUpload}
+                            className="hidden"
+                            disabled={uploading}
+                          />
+                        </label>
+                      )}
+                    </div>
                   </div>
 
-                  {/* Tips */}
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                    <h4 className="font-semibold text-blue-800 mb-2">نصائح للصور:</h4>
-                    <ul className="text-sm text-blue-700 space-y-1 list-disc list-inside">
-                      <li>استخدم صور عالية الجودة بأبعاد 1200×800 بكسل على الأقل</li>
-                      <li>الصيغ المدعومة: JPEG, PNG, WebP, GIF</li>
-                      <li>الصورة الأولى ستكون الصورة الرئيسية</li>
-                      <li>أضف وصف (Alt) لكل صورة لتحسين SEO</li>
-                    </ul>
+                  {/* Divider */}
+                  <div className="border-t-4 border-gray-200"></div>
+
+                  {/* Transformation Journey Section (رحلة التحول) */}
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between border-b pb-4">
+                      <div>
+                        <h2 className="text-lg font-bold text-gray-900">قسم رحلة التحول</h2>
+                        <p className="text-sm text-gray-500 mt-1">صور توضح محتوى المنتج والنتائج المتوقعة</p>
+                      </div>
+                      <label className="flex items-center gap-2">
+                        <span className="text-sm text-gray-700">تفعيل القسم</span>
+                        <input
+                          type="checkbox"
+                          checked={funnel.visualsEnabled}
+                          onChange={(e) => updateFunnel({ visualsEnabled: e.target.checked })}
+                          className="w-5 h-5 text-[#7DD6A5] rounded focus:ring-[#7DD6A5]"
+                        />
+                      </label>
+                    </div>
+
+                    {funnel.visualsEnabled && (
+                      <>
+                        {/* Section Settings */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                              عنوان القسم
+                            </label>
+                            <input
+                              type="text"
+                              value={funnel.visualsHeadline || ''}
+                              onChange={(e) => updateFunnel({ visualsHeadline: e.target.value })}
+                              placeholder="رحلة التحول"
+                              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#7DD6A5] focus:border-transparent"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                              نص زر الإجراء (CTA)
+                            </label>
+                            <input
+                              type="text"
+                              value={funnel.visualsCtaText || ''}
+                              onChange={(e) => updateFunnel({ visualsCtaText: e.target.value })}
+                              placeholder="احصل عليه الآن"
+                              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#7DD6A5] focus:border-transparent"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                            وصف القسم (اختياري)
+                          </label>
+                          <textarea
+                            value={funnel.visualsSubtitle || ''}
+                            onChange={(e) => updateFunnel({ visualsSubtitle: e.target.value })}
+                            placeholder="وصف قصير يظهر تحت العنوان"
+                            rows={2}
+                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#7DD6A5] focus:border-transparent"
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                              نمط العرض
+                            </label>
+                            <select
+                              value={funnel.visualsLayout || 'masonry'}
+                              onChange={(e) => updateFunnel({ visualsLayout: e.target.value })}
+                              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#7DD6A5] focus:border-transparent"
+                            >
+                              <option value="masonry">Masonry (متدرج)</option>
+                              <option value="grid">Grid (شبكة منتظمة)</option>
+                              <option value="carousel">Carousel (عرض شرائح)</option>
+                            </select>
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                              لون الخلفية
+                            </label>
+                            <input
+                              type="text"
+                              value={funnel.visualsBgColor || ''}
+                              onChange={(e) => updateFunnel({ visualsBgColor: e.target.value })}
+                              placeholder="bg-white أو bg-gray-50"
+                              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#7DD6A5] focus:border-transparent"
+                            />
+                          </div>
+                        </div>
+
+                        {/* Visual Items Management */}
+                        <div className="space-y-4">
+                          <div className="flex items-center justify-between">
+                            <h3 className="font-semibold text-gray-900">صور رحلة التحول</h3>
+                            <button
+                              onClick={() => {
+                                const newItem = {
+                                  id: Date.now().toString(),
+                                  imageUrl: '',
+                                  title: '',
+                                  caption: '',
+                                  order: (funnel.visualItems || []).length + 1,
+                                  aspectRatio: '4/3'
+                                };
+                                updateFunnel({ visualItems: [...(funnel.visualItems || []), newItem] });
+                              }}
+                              className="flex items-center gap-2 px-4 py-2 bg-[#7DD6A5] text-white rounded-lg hover:bg-[#6BC294] transition-colors"
+                            >
+                              <Plus className="w-4 h-4" />
+                              إضافة صورة
+                            </button>
+                          </div>
+
+                          {/* Visual Items List */}
+                          <div className="space-y-4">
+                            {(funnel.visualItems || []).map((item, index) => (
+                              <div key={item.id} className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                                <div className="flex items-start gap-4">
+                                  <div className="flex-shrink-0">
+                                    <GripVertical className="w-5 h-5 text-gray-400" />
+                                  </div>
+
+                                  <div className="flex-1 space-y-3">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                      <div>
+                                        <label className="block text-xs font-medium text-gray-700 mb-1">
+                                          رابط الصورة
+                                        </label>
+                                        <input
+                                          type="text"
+                                          value={item.imageUrl}
+                                          onChange={(e) => {
+                                            const items = [...(funnel.visualItems || [])];
+                                            items[index] = { ...items[index], imageUrl: e.target.value };
+                                            updateFunnel({ visualItems: items });
+                                          }}
+                                          placeholder="https://..."
+                                          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#7DD6A5] focus:border-transparent"
+                                          dir="ltr"
+                                        />
+                                      </div>
+
+                                      <div>
+                                        <label className="block text-xs font-medium text-gray-700 mb-1">
+                                          العنوان
+                                        </label>
+                                        <input
+                                          type="text"
+                                          value={item.title}
+                                          onChange={(e) => {
+                                            const items = [...(funnel.visualItems || [])];
+                                            items[index] = { ...items[index], title: e.target.value };
+                                            updateFunnel({ visualItems: items });
+                                          }}
+                                          placeholder="عنوان الصورة"
+                                          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#7DD6A5] focus:border-transparent"
+                                        />
+                                      </div>
+                                    </div>
+
+                                    <div>
+                                      <label className="block text-xs font-medium text-gray-700 mb-1">
+                                        الوصف
+                                      </label>
+                                      <textarea
+                                        value={item.caption}
+                                        onChange={(e) => {
+                                          const items = [...(funnel.visualItems || [])];
+                                          items[index] = { ...items[index], caption: e.target.value };
+                                          updateFunnel({ visualItems: items });
+                                        }}
+                                        placeholder="وصف الصورة"
+                                        rows={2}
+                                        className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#7DD6A5] focus:border-transparent"
+                                      />
+                                    </div>
+
+                                    <div className="grid grid-cols-2 gap-3">
+                                      <div>
+                                        <label className="block text-xs font-medium text-gray-700 mb-1">
+                                          الترتيب
+                                        </label>
+                                        <input
+                                          type="number"
+                                          value={item.order}
+                                          onChange={(e) => {
+                                            const items = [...(funnel.visualItems || [])];
+                                            items[index] = { ...items[index], order: parseInt(e.target.value) || 1 };
+                                            updateFunnel({ visualItems: items });
+                                          }}
+                                          min="1"
+                                          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#7DD6A5] focus:border-transparent"
+                                        />
+                                      </div>
+
+                                      <div>
+                                        <label className="block text-xs font-medium text-gray-700 mb-1">
+                                          نسبة العرض
+                                        </label>
+                                        <select
+                                          value={item.aspectRatio || '4/3'}
+                                          onChange={(e) => {
+                                            const items = [...(funnel.visualItems || [])];
+                                            items[index] = { ...items[index], aspectRatio: e.target.value };
+                                            updateFunnel({ visualItems: items });
+                                          }}
+                                          className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#7DD6A5] focus:border-transparent"
+                                        >
+                                          <option value="1/1">مربع (1:1)</option>
+                                          <option value="4/3">أفقي (4:3)</option>
+                                          <option value="16/9">عريض (16:9)</option>
+                                          <option value="3/4">عمودي (3:4)</option>
+                                        </select>
+                                      </div>
+                                    </div>
+
+                                    {/* Image Preview */}
+                                    {item.imageUrl && (
+                                      <div className="mt-2">
+                                        <Image
+                                          src={item.imageUrl}
+                                          alt={item.title || 'معاينة'}
+                                          width={200}
+                                          height={150}
+                                          className="rounded-lg border border-gray-200 object-cover"
+                                        />
+                                      </div>
+                                    )}
+                                  </div>
+
+                                  <button
+                                    onClick={() => {
+                                      const items = [...(funnel.visualItems || [])];
+                                      items.splice(index, 1);
+                                      updateFunnel({ visualItems: items });
+                                    }}
+                                    className="flex-shrink-0 p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                    title="حذف"
+                                  >
+                                    <Trash2 className="w-5 h-5" />
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
+
+                            {(!funnel.visualItems || funnel.visualItems.length === 0) && (
+                              <div className="text-center py-12 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
+                                <ImageIcon className="w-12 h-12 mx-auto mb-3 text-gray-300" />
+                                <p className="text-gray-500">لا توجد صور. اضغط "إضافة صورة" للبدء.</p>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Tips */}
+                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                          <h4 className="font-semibold text-blue-800 mb-2">نصائح لقسم رحلة التحول:</h4>
+                          <ul className="text-sm text-blue-700 space-y-1 list-disc list-inside">
+                            <li>استخدم صور توضح محتوى المنتج أو نتائج استخدامه</li>
+                            <li>رتب الصور بشكل منطقي يحكي قصة التحول</li>
+                            <li>أضف عناوين ووصف واضح لكل صورة</li>
+                            <li>يمكنك رفع الصور على خدمة استضافة ثم نسخ الرابط هنا</li>
+                          </ul>
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
               )}

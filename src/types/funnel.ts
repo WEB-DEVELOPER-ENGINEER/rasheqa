@@ -13,10 +13,12 @@ export interface FunnelSpecification {
 }
 
 export interface FunnelVisualItem {
+  id: string;
   imageUrl: string;
-  videoUrl?: string;
+  title: string;
   caption: string;
-  ctaText?: string;
+  order: number;
+  aspectRatio?: string;
 }
 
 export interface FunnelBenefit {
@@ -80,10 +82,14 @@ export interface ProductFunnel {
   detailsContent: string | null;
   specifications: FunnelSpecification[] | null;
   
-  // Visual Storytelling Section
+  // Visual Storytelling Section (رحلة التحول)
   visualsEnabled: boolean;
   visualsHeadline: string | null;
+  visualsSubtitle: string | null;
   visualItems: FunnelVisualItem[] | null;
+  visualsCtaText: string | null;
+  visualsLayout: string;
+  visualsBgColor: string | null;
   
   // Benefits Section
   benefitsEnabled: boolean;
