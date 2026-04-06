@@ -122,14 +122,11 @@ export default function FunnelVisualStorySection({ stories, config }: FunnelVisu
                 onClick={() => setSelectedImage(story)}
               >
                 {/* Image container */}
-                <div 
-                  className="relative overflow-hidden"
-                  style={{ aspectRatio: story.aspectRatio || '4/3' }}
-                >
+                <div className="relative overflow-hidden">
                   <img
                     src={story.imageUrl}
                     alt={story.caption || story.title}
-                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    className="w-full h-auto object-contain transition-transform duration-700 group-hover:scale-105"
                   />
                   
                   {/* Gradient overlay */}
